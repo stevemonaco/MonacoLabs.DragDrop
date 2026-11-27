@@ -22,4 +22,6 @@ In progress elsewhere: see the proposals listed in [changes/README.md](changes/R
 ## Candidates
 
 - Animating the preview back to its source on cancel.
+- [DD-COLLECTION] Have the drag's own `CollectionDragInfo.Items` list (`RebasingDragItems`) also implement `IList<T>` as read-only, so LINQ's positional fast paths (`ElementAt`, `Last`, `Count()`) index it in app code as they did when it was a `List<T>`.
+- [DD-COLLECTION] Bulk inserts and bulk reorders: dropping or reordering thousands of rows in the middle of a large collection is one `Insert` or `Move` each. The drop side's hooks report the landing index and count to the drag side, so a batch version needs its own design (bulk-removal, 2026-11-27).
 - [DD-WIRING] A template or factory property so a drag or drop operation can be declared once in a style and created per styled control (see DD-WIRING, "Operations are not shareable through styles").
