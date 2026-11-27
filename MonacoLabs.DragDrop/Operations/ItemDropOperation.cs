@@ -20,6 +20,9 @@ public partial class ItemDropOperation : DropOperationBase
     /// </summary>
     protected override DropInfo? Transfer(DragEventArgs e, DragInfo dragInfo, IReadOnlyList<object> values)
     {
+        if (!CanTransfer(e))
+            return null;
+
         var replaced = PayloadTarget;
         SetCurrentValue(PayloadTargetProperty, values[0]);
 
@@ -33,7 +36,8 @@ public partial class ItemDropOperation : DropOperationBase
     }
 
     /// <summary>
-    /// True: every accepted in-process drop replaces <see cref="PayloadTarget"/>.
+    /// True, so every accepted in-process drop replaces <see cref="PayloadTarget"/>, except a Move out of a read-only or fixed-size
+    /// collection, whose original the source can't remove.
     /// </summary>
-    protected override bool CanTransfer(DragEventArgs e) => true;
+    protected override bool CanTransfer(DragEventArgs e) => !MovesOutOfUnchangeableCollection(e);
 }

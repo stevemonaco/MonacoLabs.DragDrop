@@ -275,6 +275,12 @@ public abstract partial class DropOperationBase : AvaloniaObject, IDropOperation
     /// </summary>
     protected virtual bool CanTransfer(DragEventArgs e) => false;
 
+    // The source can't remove such originals, so transferring them would duplicate them
+    private protected bool MovesOutOfUnchangeableCollection(DragEventArgs e) =>
+        GetDropEffect(e) == DragDropEffects.Move
+        && TryGetDragInfo<CollectionDragInfo>(e, out var dragInfo)
+        && dragInfo.Items.Any(x => x.Collection is { } collection && !CollectionRemoval.CanChange(collection));
+
     private protected virtual DropInfo CreateUntransferredDropInfo(DragEventArgs e, IReadOnlyList<object> values) => new()
     {
         DragEventArgs = e,

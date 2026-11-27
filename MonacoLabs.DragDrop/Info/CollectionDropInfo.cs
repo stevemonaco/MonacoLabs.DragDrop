@@ -33,4 +33,9 @@ public class CollectionDropInfo : DropInfo
     /// Data item that owns <see cref="TargetCollection"/>, such as the parent tree node. Null for a flat list or a tree's root.
     /// </summary>
     public object? TargetParent { get; init; }
+
+    /// <summary>
+    /// True when the drop reordered the dragged items within the collection they came from, so the drag source has nothing to remove.
+    /// </summary>
+    public bool MovedWithinCollection { get; init; }
 }

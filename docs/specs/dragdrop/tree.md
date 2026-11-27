@@ -62,8 +62,8 @@ depends:
   - Tests: `TreeDropTests.DroppingBeforeAChildInsertsAmongItsSiblings`, `TreeDropTests.DroppingAfterACollapsedRootInsertsAmongTheRoots`
 - **DD-TREE-012** — While no node is hovered, the location shall append to the `TreeView`'s `ItemsSource` with no parent, or there shall be no location when that is not an `IList`.
   - Tests: `TreeDropTests.DroppingBelowTheNodesAppendsToTheRoots`, `TreeDropTests.WithoutALocationTheDropIsRejected`
-- **DD-TREE-013** — The tree drop operation shall always transfer the payload, ignoring `TargetCollection`.
-  - Tests: `TreeDropTests.TheTreeAlwaysTransfersAndIgnoresTargetCollection`
+- **DD-TREE-013** — The tree drop operation shall transfer the payload to every location whose collection can change (DD-COLLECTION-048), ignoring `TargetCollection`, moving nodes within their sibling collection when DD-COLLECTION-055 applies.
+  - Tests: `TreeDropTests.TheTreeAlwaysTransfersAndIgnoresTargetCollection`, `TreeDropTests.ANodeWithReadOnlyChildrenIsInvalidWithoutACommand`, `EndToEndTests.ReorderingANodeAmongItsSiblingsMovesIt`
 
 ### Drop side: validation
 

@@ -26,6 +26,23 @@ public class ItemDropTests
     }
 
     [AvaloniaFact]
+    public void AMoveOutOfAReadOnlyListIsNotTransferred()
+    {
+        var source = new List<string> { "A" }.AsReadOnly();
+        var drop = new ItemDropOperation { PayloadTarget = "old" };
+        var (window, target) = Show(drop);
+        using var drag = window.SimulateDrag(DragData.For(new CollectionDragOperation { SourceCollection = source }, "A"));
+
+        Assert.Equal(DragDropEffects.None, drag.Enter(window.PointIn(target)));
+        Assert.Equal(DragDropEffects.None, drag.Drop(window.PointIn(target)));
+        Assert.Equal("old", drop.PayloadTarget);
+
+        Assert.Equal(DragDropEffects.Copy, drag.Over(window.PointIn(target), RawInputModifiers.Control));
+        Assert.Equal(DragDropEffects.Copy, drag.Drop(window.PointIn(target), RawInputModifiers.Control));
+        Assert.Equal("A", drop.PayloadTarget);
+    }
+
+    [AvaloniaFact]
     public void ASingleValueTargetRefusesSeveralPayloads()
     {
         var source = new RecordingDragOperation();

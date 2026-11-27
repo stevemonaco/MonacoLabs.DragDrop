@@ -8,7 +8,7 @@ Small fixes that need no design skip the proposal: take the item from [`docs/BAC
 
 | Proposal | Depends on |
 |---|---|
-| [collection-fixes.md](collection-fixes.md): reorders keep their selection, `:dragging` follows items in virtualized lists, read-only and fixed-size collections are never changed | — |
+| [collection-fixes.md](collection-fixes.md): reorders use `Move` and keep their selection, `:dragging` follows items in virtualized lists, read-only and fixed-size collections are never changed | — |
 | [flow-layouts.md](flow-layouts.md): horizontal, wrap and grid items panels (zones, gaps, insertion line, right-to-left), a Layouts sample page | — |
 | [drop-onto-items.md](drop-onto-items.md): drop onto items in flat lists to act on, replace or swap them, a sample page | — |
 | [drag-in-progress.md](drag-in-progress.md): `IsDragging`, drag start and end events, `:dragactive` on the window, `:dropcandidate` on targets | — |

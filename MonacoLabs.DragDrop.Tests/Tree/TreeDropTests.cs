@@ -156,6 +156,35 @@ public class TreeDropTests
     }
 
     [AvaloniaFact]
+    public void ANodeWithReadOnlyChildrenIsInvalidWithoutACommand()
+    {
+        var child = new TreeNode("child");
+        var parent = new TreeNode("parent", new ReadOnlyObservableCollection<TreeNode>([child]));
+        var tree = new TreeView
+        {
+            ItemsSource = new ObservableCollection<TreeNode> { parent },
+            Width = 200,
+            Height = 250,
+            ItemTemplate = new FuncTreeDataTemplate<TreeNode>((_, _) => new TextBlock { Height = 24 }, n => n.Children)
+        };
+        DragDrop.SetDropOperation(tree, new TreeDropOperation { HoverExpandDelay = TimeSpan.Zero });
+        var window = TestWindow.Show(tree);
+        var parentItem = (TreeViewItem)tree.ContainerFromIndex(0)!;
+        parentItem.IsExpanded = true;
+        Dispatcher.UIThread.RunJobs();
+        var parentHeader = TreeDragOperation.FindHeader(parentItem);
+        var childHeader = TreeDragOperation.FindHeader((TreeViewItem)parentItem.ContainerFromIndex(0)!);
+        using var drag = window.SimulateDrag(DragData.For(new TreeDragOperation(), new TreeNode("X")));
+
+        Assert.Equal(DragDropEffects.None, drag.Enter(window.PointIn(parentHeader)));
+        Assert.Equal(DragDropEffects.None, drag.Over(window.PointIn(childHeader, new Point(10, 2))));
+        Assert.Equal(DragDropEffects.Move, drag.Over(window.PointIn(parentHeader, new Point(10, 2))));
+        Assert.Equal(DragDropEffects.None, drag.Drop(window.PointIn(childHeader, new Point(10, 2))));
+
+        Assert.Equal([child], parent.Children);
+    }
+
+    [AvaloniaFact]
     public void DroppingANodeIntoItselfShowsTheSelfDropMessage()
     {
         var parent = new TreeNode("parent", new ObservableCollection<TreeNode> { new("child") });

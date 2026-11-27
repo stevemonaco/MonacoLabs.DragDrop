@@ -8,6 +8,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using MonacoLabs.DragDrop.Abstractions;
 using System.Collections.ObjectModel;
+using System.Collections.Specialized;
 using Xunit;
 
 namespace MonacoLabs.DragDrop.Tests;
@@ -98,6 +99,58 @@ public class EndToEndTests
         window.MouseDrag(window.PointIn(list.ContainerFromIndex(3)!), window.PointIn(target, point));
 
         Assert.Equal(expected, items.Select(x => x.Name));
+    }
+
+    [AvaloniaFact]
+    public void ReorderingAListItemMovesIt()
+    {
+        var items = new ObservableCollection<Card> { new("a"), new("b"), new("c") };
+        var list = CardList(items);
+        DragDrop.SetDragOperation(list, new CollectionDragOperation { SourceCollection = items });
+        DragDrop.SetDropOperation(list, new CollectionDropOperation { TargetCollection = items });
+        var window = TestWindow.Show(list);
+        var changes = new List<NotifyCollectionChangedAction>();
+        items.CollectionChanged += (_, e) => changes.Add(e.Action);
+
+        window.MouseDrag(window.PointIn(list.ContainerFromIndex(2)!), window.PointIn(list.ContainerFromIndex(0)!, new Point(10, 3)));
+
+        Assert.Equal(["c", "a", "b"], items.Select(x => x.Name));
+        Assert.Equal([NotifyCollectionChangedAction.Move], changes);
+    }
+
+    [AvaloniaFact]
+    public void ReorderingANodeAmongItsSiblingsMovesIt()
+    {
+        var tree = new TestTree(new TreeDropOperation());
+        DragDrop.SetDragOperation(tree.View, new TreeDragOperation());
+        tree.Expand(tree.A);
+        var changes = new List<NotifyCollectionChangedAction>();
+        ((INotifyCollectionChanged)tree.A.Children).CollectionChanged += (_, e) => changes.Add(e.Action);
+
+        tree.Window.MouseDrag(tree.At(tree.A2, 0.5), tree.At(tree.A1, 0.1));
+
+        Assert.Equal([tree.A2, tree.A1], tree.A.ChildList);
+        Assert.Equal([NotifyCollectionChangedAction.Move], changes);
+    }
+
+    [AvaloniaFact]
+    public void MovingOutOfAReadOnlySourceNeverDuplicates()
+    {
+        var sourceItems = new ReadOnlyObservableCollection<Card>([new("a"), new("b")]);
+        var targetItems = new ObservableCollection<Card> { new("x") };
+        var source = CardList(sourceItems);
+        var target = CardList(targetItems);
+        DragDrop.SetDragOperation(source, new CollectionDragOperation { SourceCollection = sourceItems, AllowedEffects = DragDropEffects.Copy | DragDropEffects.Move });
+        DragDrop.SetDropOperation(target, new CollectionDropOperation { TargetCollection = targetItems });
+        var window = TestWindow.Show(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 50, Children = { source, target } });
+
+        window.MouseDrag(window.PointIn(source.ContainerFromIndex(0)!), window.PointIn(target, new Point(10, 150)));
+        Assert.Equal(["a", "b"], sourceItems.Select(x => x.Name));
+        Assert.Equal(["x"], targetItems.Select(x => x.Name));
+
+        window.MouseDrag(window.PointIn(source.ContainerFromIndex(0)!), window.PointIn(target, new Point(10, 150)), RawInputModifiers.Control);
+        Assert.Equal(["a", "b"], sourceItems.Select(x => x.Name));
+        Assert.Equal(["x", "a"], targetItems.Select(x => x.Name));
     }
 
     [AvaloniaFact]
@@ -490,7 +543,7 @@ public class EndToEndTests
         return (TestWindow.Show(panel), source, target);
     }
 
-    private static ListBox CardList(ObservableCollection<Card> items) => new()
+    private static ListBox CardList(IEnumerable<Card> items) => new()
     {
         ItemsSource = items,
         Width = 150,

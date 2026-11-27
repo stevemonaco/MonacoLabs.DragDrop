@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Logging;
 using Avalonia.LogicalTree;
 using MonacoLabs.DragDrop.Abstractions;
 using System.Collections;
@@ -184,26 +185,42 @@ public class CollectionDragOperation : DragOperationBase
     }
 
     /// <summary>
-    /// On a Move, removes every original from its collection, checking each recorded index before trusting it.
+    /// On a Move, removes every original from its collection, checking each recorded index before trusting it. Read-only and fixed-size
+    /// collections are skipped with a warning, and nothing is removed when the target already moved the items within their collection.
     /// </summary>
     public override void DropCompleted(DragDropEffects effect, DragInfo dragInfo, DropInfo dropInfo)
     {
         base.DropCompleted(effect, dragInfo, dropInfo);
 
-        if (effect != DragDropEffects.Move || dragInfo is not CollectionDragInfo collectionDragInfo)
+        if (effect != DragDropEffects.Move
+            || dragInfo is not CollectionDragInfo collectionDragInfo
+            || dropInfo is CollectionDropInfo { MovedWithinCollection: true })
             return;
 
+        WarnUnchangeable(collectionDragInfo.Items);
         var collectionDropInfo = dropInfo as CollectionDropInfo;
         CollectionRemoval.RemoveAfterDrop(collectionDragInfo.Items, collectionDropInfo?.TargetCollection, collectionDropInfo?.TargetIndex,
             collectionDropInfo?.TargetCount ?? 0);
     }
 
     /// <summary>
-    /// Removes every original from its collection.
+    /// Removes every original from its collection. Read-only and fixed-size collections are skipped with a warning.
     /// </summary>
     protected override void OnDroppedOutside(DragInfo dragInfo)
     {
-        if (dragInfo is CollectionDragInfo collectionDragInfo)
-            CollectionRemoval.RemoveDroppedOutside(collectionDragInfo.Items);
+        if (dragInfo is not CollectionDragInfo collectionDragInfo)
+            return;
+
+        WarnUnchangeable(collectionDragInfo.Items);
+        CollectionRemoval.RemoveDroppedOutside(collectionDragInfo.Items);
+    }
+
+    private void WarnUnchangeable(IReadOnlyList<CollectionDragItem> originals)
+    {
+        foreach (var collection in CollectionRemoval.UnchangeableCollections(originals))
+        {
+            Logger.TryGet(LogEventLevel.Warning, LogArea)?.Log(this,
+                "Moved items were not removed from {Collection}, which is read-only or fixed-size; remove them in PayloadCommand", collection);
+        }
     }
 }

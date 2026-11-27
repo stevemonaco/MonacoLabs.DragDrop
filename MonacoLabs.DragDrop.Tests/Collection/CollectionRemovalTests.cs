@@ -37,6 +37,22 @@ public class CollectionRemovalTests
     }
 
     [Fact]
+    public void UnchangeableCollectionsAreNeverRemovedFrom()
+    {
+        var readOnly = new List<string> { "a", "b" }.AsReadOnly();
+        string[] fixedSize = ["c", "d"];
+        var writable = new List<string> { "e", "f" };
+        CollectionDragItem[] originals = [new("b", readOnly, 1, null), new("d", fixedSize, 1, null), new("f", writable, 1, null)];
+
+        CollectionRemoval.RemoveAfterDrop(originals, null, null, 0);
+        CollectionRemoval.RemoveDroppedOutside(originals);
+
+        Assert.Equal(["a", "b"], readOnly);
+        Assert.Equal(["c", "d"], fixedSize);
+        Assert.Equal(["e"], writable);
+    }
+
+    [Fact]
     public void AnAppendWithinOneListRemovesThePressedIndex()
     {
         var list = new List<string> { "a", "b", "c" };

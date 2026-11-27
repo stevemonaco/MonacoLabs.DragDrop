@@ -129,12 +129,16 @@ public partial class CollectionDropOperation : DropOperationBase
 
     /// <summary>
     /// Inserts <paramref name="values"/> consecutively, in order, at <see cref="DropLocation"/>, or appends them when the location has no index,
-    /// and reports where the first landed. Transfers nothing when <see cref="TransfersPayload"/> is false or there is no location.
+    /// and reports where the first landed. A Move whose payloads all still sit in the location's collection, when it has a public
+    /// <c>Move(int, int)</c>, moves them with it instead. Transfers nothing when <see cref="CanTransfer"/> is false.
     /// </summary>
     protected override DropInfo? Transfer(DragEventArgs e, DragInfo dragInfo, IReadOnlyList<object> values)
     {
-        if (!TransfersPayload || DropLocation is not { } location)
+        if (!CanTransfer(e) || DropLocation is not { } location)
             return null;
+
+        if (TryReorder(e, dragInfo, values, location) is { } reordered)
+            return reordered;
 
         var origins = (dragInfo as CollectionDragInfo)?.Items;
         int? firstIndex = null;
@@ -155,10 +159,48 @@ public partial class CollectionDropOperation : DropOperationBase
         return CreateDropInfo(e, firstIndex, values.Count);
     }
 
+    // All or nothing: only when every recorded origin is exact are the moves exact
+    private CollectionDropInfo? TryReorder(DragEventArgs e, DragInfo dragInfo, IReadOnlyList<object> values, CollectionDropLocation location)
+    {
+        var collection = location.Collection;
+        if (e.DragEffects != DragDropEffects.Move
+            || dragInfo is not CollectionDragInfo { Items: var origins }
+            || origins.Count != values.Count
+            || CollectionReorder.FindMove(collection) is not { } move)
+            return null;
+
+        var indexes = new int[values.Count];
+        for (var i = 0; i < values.Count; i++)
+        {
+            if (!ReferenceEquals(origins[i].Collection, collection)
+                || origins[i].Index is not int index
+                || index < 0 || index >= collection.Count
+                || !Equals(collection[index], values[i]))
+                return null;
+
+            indexes[i] = index;
+        }
+
+        if (indexes.Distinct().Count() != indexes.Length)
+            return null;
+
+        var insertionIndex = Math.Clamp(location.Index ?? collection.Count, 0, collection.Count);
+        var (moves, firstIndex) = CollectionReorder.Plan(indexes, insertionIndex, collection.Count);
+        foreach (var (from, to) in moves)
+            move(from, to);
+
+        return CreateDropInfo(e, firstIndex, values.Count, movedWithinCollection: true);
+    }
+
     /// <summary>
-    /// True when <see cref="TransfersPayload"/> is true and there is a <see cref="DropLocation"/>.
+    /// True when <see cref="TransfersPayload"/> is true and there is a <see cref="DropLocation"/> whose collection is neither read-only nor fixed-size,
+    /// unless the drop is a Move out of such a collection, whose original the source can't remove.
     /// </summary>
-    protected override bool CanTransfer(DragEventArgs e) => TransfersPayload && DropLocation is not null;
+    protected override bool CanTransfer(DragEventArgs e) =>
+        TransfersPayload
+        && DropLocation is { } location
+        && CollectionRemoval.CanChange(location.Collection)
+        && !MovesOutOfUnchangeableCollection(e);
 
     private protected override DropInfo CreateUntransferredDropInfo(DragEventArgs e, IReadOnlyList<object> values) =>
         CreateDropInfo(e, DropLocation?.Index, values.Count);
@@ -167,8 +209,9 @@ public partial class CollectionDropOperation : DropOperationBase
 
     private protected override CollectionDropLocation? CommandLocation => DropLocation;
 
-    private CollectionDropInfo CreateDropInfo(DragEventArgs e, int? targetIndex, int targetCount) => new()
+    private CollectionDropInfo CreateDropInfo(DragEventArgs e, int? targetIndex, int targetCount, bool movedWithinCollection = false) => new()
     {
+        MovedWithinCollection = movedWithinCollection,
         DragEventArgs = e,
         HoveredControl = HoveredContainer ?? AttachedControl!,
         HoverLocation = e.GetPosition(AttachedControl!),

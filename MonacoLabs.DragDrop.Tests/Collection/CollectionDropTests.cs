@@ -8,6 +8,7 @@ using Avalonia.Media;
 using Avalonia.VisualTree;
 using System.Collections;
 using System.Collections.ObjectModel;
+using System.Collections.Specialized;
 using Xunit;
 using AvaDragDrop = Avalonia.Input.DragDrop;
 
@@ -27,6 +28,103 @@ public class CollectionDropTests
         window.MouseDrag(window.PointIn(Container(list, 2)), Top(window, Container(list, 0)));
 
         Assert.Equal(["c", "a", "b"], items);
+    }
+
+    [AvaloniaFact]
+    public void ReorderingAnObservableCollectionMovesTheItem()
+    {
+        var items = new ObservableCollection<string> { "a", "b", "c" };
+        var (window, list) = ShowList(new CollectionDropOperation { TargetCollection = items }, items);
+        var changes = RecordChanges(items);
+        var source = new RecordingCollectionDragOperation { SourceCollection = items };
+        using var drag = window.SimulateDrag(Reorder(source, ("c", 2)));
+
+        drag.Enter(Top(window, Container(list, 0)));
+        drag.Drop(Top(window, Container(list, 0)));
+
+        Assert.Equal(["c", "a", "b"], items);
+        var change = Assert.Single(changes);
+        Assert.Equal(NotifyCollectionChangedAction.Move, change.Action);
+        Assert.Equal((2, 0), (change.OldStartingIndex, change.NewStartingIndex));
+        var info = Assert.IsType<CollectionDropInfo>(Assert.Single(source.Completions).DropInfo);
+        Assert.True(info.MovedWithinCollection);
+        Assert.Equal(0, info.TargetIndex);
+        Assert.Equal(1, info.TargetCount);
+    }
+
+    [AvaloniaFact]
+    public void ReorderingASelectionMovesEachItemOnce()
+    {
+        var items = new ObservableCollection<string> { "a", "b", "c", "d", "e" };
+        var (window, list) = ShowList(new CollectionDropOperation { TargetCollection = items }, items);
+        var changes = RecordChanges(items);
+        var source = new RecordingCollectionDragOperation { SourceCollection = items };
+        using var drag = window.SimulateDrag(Reorder(source, ("b", 1), ("d", 3)));
+
+        drag.Enter(Top(window, Container(list, 0)));
+        drag.Drop(Top(window, Container(list, 0)));
+
+        Assert.Equal(["b", "d", "a", "c", "e"], items);
+        Assert.Equal([NotifyCollectionChangedAction.Move, NotifyCollectionChangedAction.Move], changes.Select(x => x.Action));
+        var info = Assert.IsType<CollectionDropInfo>(Assert.Single(source.Completions).DropInfo);
+        Assert.Equal(0, info.TargetIndex);
+        Assert.Equal(2, info.TargetCount);
+    }
+
+    [AvaloniaTheory]
+    [InlineData(1, 0.25)]
+    [InlineData(0, 0.75)]
+    public void DroppingAnItemWhereItIsChangesNothing(int container, double height)
+    {
+        var items = new ObservableCollection<string> { "a", "b", "c" };
+        var (window, list) = ShowList(new CollectionDropOperation { TargetCollection = items }, items);
+        var changes = RecordChanges(items);
+        var source = new RecordingCollectionDragOperation { SourceCollection = items };
+        var point = window.PointIn(Container(list, container), new Point(10, Container(list, container).Bounds.Height * height));
+        using var drag = window.SimulateDrag(Reorder(source, ("b", 1)));
+
+        drag.Enter(point);
+        Assert.Equal(DragDropEffects.Move, drag.Drop(point));
+
+        Assert.Equal(["a", "b", "c"], items);
+        Assert.Empty(changes);
+        var info = Assert.IsType<CollectionDropInfo>(Assert.Single(source.Completions).DropInfo);
+        Assert.True(info.MovedWithinCollection);
+        Assert.Equal(1, info.TargetIndex);
+    }
+
+    [AvaloniaFact]
+    public void ACollectionWithoutMoveStillInsertsAndRemoves()
+    {
+        var items = new List<string> { "a", "b", "c" };
+        var (window, list) = ShowList(new CollectionDropOperation { TargetCollection = items }, items);
+        var source = new RecordingCollectionDragOperation { SourceCollection = items };
+        using var drag = window.SimulateDrag(Reorder(source, ("c", 2)));
+
+        drag.Enter(Top(window, Container(list, 0)));
+        drag.Drop(Top(window, Container(list, 0)));
+
+        Assert.Equal(["c", "a", "b"], items);
+        var info = Assert.IsType<CollectionDropInfo>(Assert.Single(source.Completions).DropInfo);
+        Assert.False(info.MovedWithinCollection);
+    }
+
+    [AvaloniaFact]
+    public void AStaleOriginIndexFallsBackToInsertAndRemove()
+    {
+        var items = new ObservableCollection<string> { "a", "b", "c" };
+        var (window, list) = ShowList(new CollectionDropOperation { TargetCollection = items }, items);
+        var changes = RecordChanges(items);
+        var source = new RecordingCollectionDragOperation { SourceCollection = items };
+        using var drag = window.SimulateDrag(Reorder(source, ("c", 0)));
+
+        drag.Enter(Top(window, Container(list, 0)));
+        drag.Drop(Top(window, Container(list, 0)));
+
+        Assert.Equal(["c", "a", "b"], items);
+        Assert.Equal([NotifyCollectionChangedAction.Add, NotifyCollectionChangedAction.Remove], changes.Select(x => x.Action));
+        var info = Assert.IsType<CollectionDropInfo>(Assert.Single(source.Completions).DropInfo);
+        Assert.False(info.MovedWithinCollection);
     }
 
     [AvaloniaFact]
@@ -593,6 +691,95 @@ public class CollectionDropTests
     }
 
     [AvaloniaFact]
+    public void AReadOnlyTargetCollectionIsInvalidWithoutACommand()
+    {
+        var items = new ReadOnlyObservableCollection<string>(["a", "b"]);
+        var (window, list) = ShowList(new CollectionDropOperation { TargetCollection = items }, items);
+        using var drag = window.SimulateDrag(DragData.For(new CollectionDragOperation(), "x"));
+
+        Assert.Equal(DragDropEffects.None, drag.Enter(Top(window, Container(list, 1))));
+        Assert.Equal(DragDropEffects.None, drag.Drop(Top(window, Container(list, 1))));
+
+        Assert.Equal(["a", "b"], items);
+    }
+
+    [AvaloniaFact]
+    public void AFixedSizeTargetCollectionIsInvalidWithoutACommand()
+    {
+        string[] items = ["a", "b"];
+        var (window, list) = ShowList(new CollectionDropOperation { TargetCollection = items }, items);
+        using var drag = window.SimulateDrag(DragData.For(new CollectionDragOperation(), "x"));
+
+        Assert.Equal(DragDropEffects.None, drag.Enter(Top(window, Container(list, 1))));
+        Assert.Equal(DragDropEffects.None, drag.Drop(Top(window, Container(list, 1))));
+
+        Assert.Equal(["a", "b"], items);
+    }
+
+    [AvaloniaFact]
+    public void AReadOnlyTargetCollectionRunsTheCommandInstead()
+    {
+        var items = new ReadOnlyObservableCollection<string>(["a", "b"]);
+        var source = new List<string> { "x", "y" };
+        DropEventArgs? args = null;
+        var operation = new CollectionDropOperation { TargetCollection = items, PayloadCommand = new RelayCommand(a => args = (DropEventArgs?)a) };
+        var (window, list) = ShowList(operation, items);
+        using var drag = window.SimulateDrag(DragData.For(new CollectionDragOperation { SourceCollection = source }, "x"));
+
+        Assert.Equal(DragDropEffects.Move, drag.Enter(Top(window, Container(list, 1))));
+        Assert.Equal(DragDropEffects.Move, drag.Drop(Top(window, Container(list, 1))));
+
+        Assert.Equal(["a", "b"], items);
+        Assert.Same(items, args?.Location?.Collection);
+        Assert.Equal(1, args?.Location?.Index);
+        Assert.Equal(["y"], source);
+    }
+
+    [AvaloniaFact]
+    public void AMoveOutOfAReadOnlySourceIsInvalidWithoutACommand()
+    {
+        var items = new List<string> { "a" };
+        var source = new ReadOnlyObservableCollection<string>(["x"]);
+        var (window, list) = ShowList(new CollectionDropOperation { TargetCollection = items }, items);
+        using var drag = window.SimulateDrag(DragData.For(new CollectionDragOperation { SourceCollection = source }, "x"));
+
+        Assert.Equal(DragDropEffects.None, drag.Enter(Top(window, Container(list, 0))));
+        Assert.Equal(DragDropEffects.None, drag.Drop(Top(window, Container(list, 0))));
+
+        Assert.Equal(["a"], items);
+        Assert.Equal(["x"], source);
+    }
+
+    [AvaloniaFact]
+    public void ACopyOutOfAReadOnlySourceIsInserted()
+    {
+        var items = new List<string> { "a" };
+        var source = new ReadOnlyObservableCollection<string>(["x"]);
+        var (window, list) = ShowList(new CollectionDropOperation { TargetCollection = items }, items);
+        using var drag = window.SimulateDrag(DragData.For(new CollectionDragOperation { SourceCollection = source }, "x"));
+
+        Assert.Equal(DragDropEffects.Copy, drag.Enter(Top(window, Container(list, 0)), RawInputModifiers.Control));
+        Assert.Equal(DragDropEffects.Copy, drag.Drop(Top(window, Container(list, 0)), RawInputModifiers.Control));
+
+        Assert.Equal(["x", "a"], items);
+    }
+
+    [AvaloniaFact]
+    public void ACommandOnlyMoveOutOfAReadOnlySourceRunsTheCommand()
+    {
+        var source = new ReadOnlyObservableCollection<string>(["x"]);
+        DropEventArgs? args = null;
+        var (window, target) = ShowTarget(new CollectionDropOperation { PayloadCommand = new RelayCommand(a => args = (DropEventArgs?)a) });
+        using var drag = window.SimulateDrag(DragData.For(new CollectionDragOperation { SourceCollection = source }, "x"));
+
+        Assert.Equal(DragDropEffects.Move, drag.Enter(window.PointIn(target)));
+        Assert.Equal(DragDropEffects.Move, drag.Drop(window.PointIn(target)));
+
+        Assert.Equal(DragDropEffects.Move, args?.Effect);
+        Assert.Equal(["x"], source);
+    }
+
+    [AvaloniaFact]
     public void ACommandWhoseCanExecuteIsFalseReportsNone()
     {
         var source = new List<string> { "A", "B" };
@@ -680,6 +867,22 @@ public class CollectionDropTests
 
     private static RelayCommand Record(Action<DropEventArgs?> record) => new(a => record(a as DropEventArgs));
 
+    private static List<NotifyCollectionChangedEventArgs> RecordChanges(INotifyCollectionChanged collection)
+    {
+        var changes = new List<NotifyCollectionChangedEventArgs>();
+        collection.CollectionChanged += (_, e) => changes.Add(e);
+        return changes;
+    }
+
+    // A drag out of the source's collection with the recorded index of each payload
+    private static DataTransfer Reorder(CollectionDragOperation source, params (string Item, int Index)[] origins) =>
+        DragData.For(source, [.. origins.Select(x => (object)x.Item)], new CollectionDragInfo
+        {
+            DragOperation = source,
+            DragIds = [.. source.InteractionIds],
+            Items = [.. origins.Select(x => new CollectionDragItem(x.Item, source.SourceCollection, x.Index, null))]
+        });
+
     private static (Window, Border) ShowTarget(CollectionDropOperation operation)
     {
         var target = new Border { Width = 200, Height = 200, Background = Brushes.Blue };
@@ -700,6 +903,17 @@ public class CollectionDropTests
     private sealed class CopyingCollectionDropOperation : CollectionDropOperation
     {
         protected override object CreateCopy(object payload) => $"{payload} copy";
+    }
+
+    private sealed class RecordingCollectionDragOperation : CollectionDragOperation
+    {
+        public List<(DragDropEffects Effect, DropInfo DropInfo)> Completions { get; } = [];
+
+        public override void DropCompleted(DragDropEffects effect, DragInfo dragInfo, DropInfo dropInfo)
+        {
+            Completions.Add((effect, dropInfo));
+            base.DropCompleted(effect, dragInfo, dropInfo);
+        }
     }
 
     private sealed class TransferringCollectionDropOperation : CollectionDropOperation

@@ -5,7 +5,9 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
+using Avalonia.Logging;
 using Avalonia.Media;
+using System.Collections.ObjectModel;
 using Xunit;
 
 namespace MonacoLabs.DragDrop.Tests;
@@ -66,6 +68,27 @@ public class CollectionDragTests
 
         CollectionDragInfo Info(List<string>? collection) =>
             new() { DragOperation = operation, DragIds = ["app:default"], Items = [new CollectionDragItem("b", collection, 1, null)] };
+    }
+
+    [AvaloniaFact]
+    public void AMoveNeverRemovesFromAnUnchangeableCollectionAndLogsAWarning()
+    {
+        var readOnly = new ReadOnlyObservableCollection<string>(["a", "b"]);
+        string[] fixedSize = ["c", "d"];
+        var operation = new CollectionDragOperation();
+        var info = new CollectionDragInfo
+        {
+            DragOperation = operation,
+            DragIds = ["app:default"],
+            Items = [new CollectionDragItem("b", readOnly, 1, null), new CollectionDragItem("d", fixedSize, 1, null)]
+        };
+        using var log = RecordingLogSink.Install();
+
+        operation.DropCompleted(DragDropEffects.Move, info, new DropInfo { HoveredControl = new Border(), DragEventArgs = null! });
+
+        Assert.Equal(["a", "b"], readOnly);
+        Assert.Equal(["c", "d"], fixedSize);
+        Assert.Equal(2, log.Entries.Count(x => x.Area == "DragDrop" && x.Level == LogEventLevel.Warning && ReferenceEquals(x.Source, operation)));
     }
 
     [AvaloniaFact]

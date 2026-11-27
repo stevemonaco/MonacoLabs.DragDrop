@@ -17,7 +17,7 @@ namespace MonacoLabs.DragDrop.Abstractions;
 /// </summary>
 public abstract partial class DragOperationBase : AvaloniaObject, IDragOperation
 {
-    private const string LogArea = "DragDrop";
+    internal const string LogArea = "DragDrop";
 
     private RoutingStrategies _routing = RoutingStrategies.Bubble;
     private bool _handledEventsToo;

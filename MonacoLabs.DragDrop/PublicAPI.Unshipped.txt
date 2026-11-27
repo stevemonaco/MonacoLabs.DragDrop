@@ -93,6 +93,8 @@ MonacoLabs.DragDrop.CollectionDragOperation.SourceCollection.get -> System.Colle
 MonacoLabs.DragDrop.CollectionDragOperation.SourceCollection.set -> void
 MonacoLabs.DragDrop.CollectionDropInfo
 MonacoLabs.DragDrop.CollectionDropInfo.CollectionDropInfo() -> void
+MonacoLabs.DragDrop.CollectionDropInfo.MovedWithinCollection.get -> bool
+MonacoLabs.DragDrop.CollectionDropInfo.MovedWithinCollection.init -> void
 MonacoLabs.DragDrop.CollectionDropInfo.TargetCollection.get -> System.Collections.IList?
 MonacoLabs.DragDrop.CollectionDropInfo.TargetCollection.init -> void
 MonacoLabs.DragDrop.CollectionDropInfo.TargetContainer.get -> Avalonia.Controls.Control?

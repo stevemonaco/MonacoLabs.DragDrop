@@ -482,7 +482,7 @@ public class DropTargetTests
         var target = new Border { Background = Brushes.Blue, Width = 100, Height = 100, Margin = new Thickness(40, 20, 0, 0) };
         var checkedPositions = new List<Point>();
         DropEventArgs? args = null;
-        DragDrop.SetDropOperation(target, new ItemDropOperation
+        DragDrop.SetDropOperation(target, new CollectionDropOperation
         {
             PayloadCommand = new RelayCommand(a => args = (DropEventArgs?)a, a => { checkedPositions.Add(((DropEventArgs)a!).Position); return true; })
         });

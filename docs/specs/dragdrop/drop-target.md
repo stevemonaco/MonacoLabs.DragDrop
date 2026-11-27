@@ -74,8 +74,10 @@ depends:
   - Tests: `DropTargetTests.WithoutACanDropOverrideEveryDragMeantForTheTargetIsAccepted`
 - **DD-DROP-038** — A drag meant for the target shall be valid only when `CanDrop` accepts it and the drop would do something: for an in-process drag, `CanTransfer` is true or `PayloadCommand` can execute; for a platform drag, `PayloadCommand` can execute. `CanExecute` shall receive the `DropEventArgs` the command would receive on a drop at that point, except that `Items` holds the payloads rather than their `CreateCopy` values.
   - Tests: `DropTargetTests.ACommandOnlyTargetShowsNoneWhileItsCommandCannotExecute`, `DropTargetTests.WhileHoveringCanExecuteSeesThePayloadsAndTheEffect`, `DropTargetTests.ATransferringTargetAcceptsDragsItsCommandCannotExecute`, `DropTargetTests.ABaseSubclassWithoutACommandShowsAndReportsNone`, `CollectionDropTests.ACommandOnlyListShowsNoneWhereItsCommandCannotExecuteTheLocation`, `CollectionDropTests.ADropThatNeitherTransfersNorRunsACommandShowsAndReportsNone`, `PlatformDropTests.APlatformDropWithoutACommandThatCanExecuteShowsNone`
-- **DD-DROP-039** (inherited) — When `CanTransfer` is not overridden, it shall be false; a single-value target shall return true.
+- **DD-DROP-039** (inherited) — When `CanTransfer` is not overridden, it shall be false; a single-value target shall return true, except as DD-DROP-040 says.
   - Tests: `DropTargetTests.ABaseSubclassWithoutACommandShowsAndReportsNone`, `DropTargetTests.ATransferringTargetAcceptsDragsItsCommandCannotExecute`
+- **DD-DROP-040** — For a Move whose drag carries an original in a read-only or fixed-size collection, the single-value and collection targets' `CanTransfer` shall be false and their transfer step shall transfer nothing, so the drop is valid only where `PayloadCommand` can execute it, and a Copy (DD-EFFECTS modifiers) still transfers.
+  - Tests: `ItemDropTests.AMoveOutOfAReadOnlyListIsNotTransferred`, `CollectionDropTests.AMoveOutOfAReadOnlySourceIsInvalidWithoutACommand`, `CollectionDropTests.ACopyOutOfAReadOnlySourceIsInserted`, `CollectionDropTests.ACommandOnlyMoveOutOfAReadOnlySourceRunsTheCommand`, `EndToEndTests.MovingOutOfAReadOnlySourceNeverDuplicates`
 
 ### Hover feedback
 

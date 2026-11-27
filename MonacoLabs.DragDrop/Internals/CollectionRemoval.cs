@@ -4,6 +4,19 @@ namespace MonacoLabs.DragDrop;
 
 internal static class CollectionRemoval
 {
+    public static bool CanChange(IList collection) => !collection.IsReadOnly && !collection.IsFixedSize;
+
+    /// <summary>
+    /// The distinct read-only or fixed-size collections of <paramref name="originals"/>, which removal skips.
+    /// </summary>
+    public static IEnumerable<IList> UnchangeableCollections(IReadOnlyList<CollectionDragItem> originals) =>
+        originals
+            .Select(x => x.Collection)
+            .OfType<IList>()
+            .Where(x => !CanChange(x))
+            .Distinct(ReferenceEqualityComparer.Instance)
+            .Cast<IList>();
+
     /// <summary>
     /// Removes moved originals from their collections. Each is removed at its recorded index, shifted past the insertion when the drop inserted
     /// into the same collection at or before it, if that index still holds an equal item; otherwise the first equal item outside the inserted range.
@@ -37,7 +50,7 @@ internal static class CollectionRemoval
 
     private static IEnumerable<(IList Source, IEnumerable<CollectionDragItem> Originals)> GroupByCollection(IReadOnlyList<CollectionDragItem> originals) =>
         originals
-            .Where(x => x.Collection is not null)
+            .Where(x => x.Collection is not null && CanChange(x.Collection))
             .GroupBy(x => (object)x.Collection!, ReferenceEqualityComparer.Instance)
             .Select(g => ((IList)g.Key, (IEnumerable<CollectionDragItem>)g));
 
