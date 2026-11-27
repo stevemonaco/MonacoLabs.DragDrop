@@ -68,6 +68,10 @@
                         Text="{Binding SearchText}"
                         PlaceholderText="Filter names (e.g. otter)" />
                     <CheckBox Content="Sort by score" IsChecked="{Binding SortByScore}" />
+                    <ToggleSwitch
+                        IsChecked="{Binding LiveFeed}"
+                        OffContent="Live feed"
+                        OnContent="Live feed" />
                     <StackPanel Orientation="Horizontal" Spacing="6">
                         <NumericUpDown
                             x:Name="RandomCount"

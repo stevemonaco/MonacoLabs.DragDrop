@@ -77,8 +77,24 @@ public class CollectionDragOperation : DragOperationBase
 
     private protected virtual Control DragVisualOf(Control container) => container;
 
-    private protected override IDisposable? BeginDragging(DragInfo dragInfo) =>
-        dragInfo is CollectionDragInfo { Slots.Count: > 0 } info ? new DraggedContainers(info.Slots, DragVisualOf) : null;
+    private protected override IDisposable? BeginDragging(DragInfo dragInfo)
+    {
+        if (dragInfo is not CollectionDragInfo info)
+            return null;
+
+        var items = info.Items as RebasingDragItems;
+        items?.Start();
+        return new DragTracking(info.Slots.Count > 0 ? new DraggedContainers(info.Slots, DragVisualOf) : null, items);
+    }
+
+    private sealed class DragTracking(DraggedContainers? containers, RebasingDragItems? items) : IDisposable
+    {
+        public void Dispose()
+        {
+            containers?.Dispose();
+            items?.Stop();
+        }
+    }
 
     /// <summary>
     /// Creates a <see cref="CollectionDragInfo"/> with the pressed container and, per payload, its collection, index and container.
@@ -94,7 +110,7 @@ public class CollectionDragOperation : DragOperationBase
             DragOrigin = origin,
             DragIds = InteractionIds.ToList(),
             PointerId = e.Pointer.Id,
-            Items = [.. entries.Select(x => x.Item)],
+            Items = new RebasingDragItems(entries.Select(x => x.Item)),
             PressedContainer = LocatePayloadContainer(e),
             Slots = [.. entries.Select(x => x.Slot).OfType<DraggedSlot>()]
         };

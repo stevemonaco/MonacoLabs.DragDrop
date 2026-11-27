@@ -1,5 +1,3 @@
-using System.Collections;
-using System.Collections.ObjectModel;
 using Xunit;
 
 namespace MonacoLabs.DragDrop.Tests;
@@ -84,28 +82,6 @@ public class DisplayIndexMapTests
 
     private static int? Map(string collection, string view, int displayIndex) =>
         DisplayIndexMap.ToCollectionIndex(Split(view), Split(collection).ToList(), displayIndex);
-
-    // Counts reads by index through either interface the mapping reads a list by
-    private sealed class CountingList(IEnumerable<object?> items) : Collection<object?>(items.ToList()), IReadOnlyList<object?>, IList
-    {
-        public int Reads { get; private set; }
-
-        public IEnumerable<object?> All => Items;
-
-        object? IReadOnlyList<object?>.this[int index] => Read(index);
-
-        object? IList.this[int index]
-        {
-            get => Read(index);
-            set => throw new NotSupportedException();
-        }
-
-        private object? Read(int index)
-        {
-            Reads++;
-            return this[index];
-        }
-    }
 
     private static object?[] Split(string items) => items.Length == 0 ? [] : items.Split(',');
 }

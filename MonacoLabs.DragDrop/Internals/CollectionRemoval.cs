@@ -54,10 +54,13 @@ internal static class CollectionRemoval
             .GroupBy(x => (object)x.Collection!, ReferenceEqualityComparer.Instance)
             .Select(g => ((IList)g.Key, (IEnumerable<CollectionDragItem>)g));
 
-    // Picks every index before removing any, then removes from the highest, so earlier removals don't shift later ones
+    // Picks every index before removing any, then removes from the highest, so earlier removals don't shift later ones. Exact recorded
+    // indexes are claimed first; the other originals then take the first unclaimed equal items, found in one pass
     private static void Remove(IList source, IEnumerable<CollectionDragItem> originals, Func<int, int> shift, Func<int, bool> isInserted)
     {
-        var claimed = new SortedSet<int>();
+        var claimed = new HashSet<int>();
+        var unresolved = new Dictionary<object, int>();
+        var pending = 0;
         foreach (var original in originals)
         {
             if (original.Index is int index && index >= 0 && shift(index) is var shifted && shifted < source.Count
@@ -67,17 +70,21 @@ internal static class CollectionRemoval
                 continue;
             }
 
-            for (var i = 0; i < source.Count; i++)
-            {
-                if (!isInserted(i) && !claimed.Contains(i) && Equals(source[i], original.Item))
-                {
-                    claimed.Add(i);
-                    break;
-                }
-            }
+            unresolved[original.Item] = unresolved.GetValueOrDefault(original.Item) + 1;
+            pending++;
         }
 
-        foreach (var index in claimed.Reverse())
+        for (var i = 0; i < source.Count && pending > 0; i++)
+        {
+            if (isInserted(i) || claimed.Contains(i) || source[i] is not { } item || unresolved.GetValueOrDefault(item) == 0)
+                continue;
+
+            unresolved[item]--;
+            claimed.Add(i);
+            pending--;
+        }
+
+        foreach (var index in claimed.OrderDescending())
             source.RemoveAt(index);
     }
 }

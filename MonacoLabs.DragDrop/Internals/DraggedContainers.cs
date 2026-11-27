@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.VisualTree;
+using System.Collections.Specialized;
 
 namespace MonacoLabs.DragDrop;
 
@@ -16,7 +17,8 @@ internal readonly record struct DraggedSlot(ItemsControl Owner, int Index);
 internal sealed class DraggedContainers : IDisposable
 {
     private readonly Dictionary<ItemsControl, HashSet<int>> _unrealized = [];
-    private readonly Dictionary<Control, (Control Visual, int Index)> _marked = [];
+    private readonly Dictionary<Control, (Control Visual, ItemsControl Owner, int? Index)> _marked = [];
+    private readonly List<(ItemsSourceView Items, NotifyCollectionChangedEventHandler Handler)> _itemsHandlers = [];
     private readonly Func<Control, Control> _visualOf;
 
     /// <param name="slots">The dragged items.</param>
@@ -30,8 +32,10 @@ internal sealed class DraggedContainers : IDisposable
             {
                 _unrealized[owner] = indexes = [];
                 owner.ContainerPrepared += OnContainerPrepared;
-                owner.ContainerIndexChanged += OnContainerIndexChanged;
                 owner.ContainerClearing += OnContainerClearing;
+                NotifyCollectionChangedEventHandler handler = (_, e) => Rebase(owner, e);
+                owner.ItemsView.CollectionChanged += handler;
+                _itemsHandlers.Add((owner.ItemsView, handler));
             }
 
             indexes.Add(index);
@@ -55,21 +59,23 @@ internal sealed class DraggedContainers : IDisposable
             Mark(owner, e.Container, e.Index);
     }
 
-    // Only a collection change moves a container to another index, and it keeps showing the same item
-    private void OnContainerIndexChanged(object? sender, ContainerIndexChangedEventArgs e)
-    {
-        if (_marked.TryGetValue(e.Container, out var mark))
-            _marked[e.Container] = mark with { Index = e.NewIndex };
-    }
-
     private void OnContainerClearing(object? sender, ContainerClearingEventArgs e) => Unmark((ItemsControl)sender!, e.Container);
+
+    // Rebases every index this owner tracks, marked or not, in one step, so it doesn't matter whether the panel handles the change before or
+    // after this; a container whose item was removed keeps :dragging only until the panel clears it
+    private void Rebase(ItemsControl owner, NotifyCollectionChangedEventArgs e)
+    {
+        _unrealized[owner] = [.. _unrealized[owner].Select(x => CollectionIndexRebase.Rebase(x, e)).OfType<int>()];
+        foreach (var (container, mark) in _marked.Where(x => ReferenceEquals(x.Value.Owner, owner)).ToList())
+            _marked[container] = mark with { Index = mark.Index is int index ? CollectionIndexRebase.Rebase(index, e) : null };
+    }
 
     private void Mark(ItemsControl owner, Control container, int index)
     {
         _unrealized[owner].Remove(index);
         var visual = _visualOf(container);
         SetDragging(visual, true);
-        _marked[container] = (visual, index);
+        _marked[container] = (visual, owner, index);
 
         // A new container is prepared before its template is applied, so a part of it can only be found afterwards
         if (container is TemplatedControl templated && !container.GetVisualChildren().Any())
@@ -82,7 +88,9 @@ internal sealed class DraggedContainers : IDisposable
             return;
 
         SetDragging(mark.Visual, false);
-        _unrealized[owner].Add(mark.Index);
+        if (mark.Index is int index)
+            _unrealized[owner].Add(index);
+
         if (container is TemplatedControl templated)
             templated.TemplateApplied -= OnTemplateApplied;
     }
@@ -107,9 +115,11 @@ internal sealed class DraggedContainers : IDisposable
         foreach (var owner in _unrealized.Keys)
         {
             owner.ContainerPrepared -= OnContainerPrepared;
-            owner.ContainerIndexChanged -= OnContainerIndexChanged;
             owner.ContainerClearing -= OnContainerClearing;
         }
+
+        foreach (var (items, handler) in _itemsHandlers)
+            items.CollectionChanged -= handler;
 
         foreach (var (container, mark) in _marked)
         {

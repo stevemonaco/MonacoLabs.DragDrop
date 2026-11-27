@@ -283,6 +283,65 @@ public class CollectionDragTests
     }
 
     [AvaloniaFact]
+    public void InsertingAboveDuringADragKeepsTheRecordedIndexesExact()
+    {
+        var items = new ObservableCollection<string> { "a", "b", "c", "d", "e" };
+        var (window, list, target, drop) = ShowLive(items, 1, 3);
+        using var drag = StartHeldDrag(window, list, 3, target);
+
+        items.Insert(0, "new");
+        items.Insert(0, "newer");
+
+        var info = Assert.IsType<CollectionDragInfo>(drop.LastDragInfo);
+        Assert.Equal([3, 5], info.Items.Select(x => x.Index));
+        Assert.Equal(["b", "d"], info.Items.Select(x => items[x.Index!.Value]));
+    }
+
+    [AvaloniaFact]
+    public void RemovingADraggedItemDuringTheDragForgetsItsIndex()
+    {
+        var items = new ObservableCollection<string> { "a", "b", "c", "d", "e" };
+        var (window, list, target, drop) = ShowLive(items, 1, 3);
+        using var drag = StartHeldDrag(window, list, 3, target);
+
+        items.RemoveAt(1);
+
+        Assert.Equal([null, 2], Assert.IsType<CollectionDragInfo>(drop.LastDragInfo).Items.Select(x => x.Index));
+    }
+
+    [AvaloniaFact]
+    public void ACollectionThatDoesNotNotifyKeepsItsIndexes()
+    {
+        var items = new List<string> { "a", "b", "c", "d", "e" };
+        var (window, list, target, drop) = ShowSelection(items, 1, 3);
+        using var drag = StartHeldDrag(window, list, 3, target);
+
+        items.Insert(0, "new");
+
+        Assert.Equal([1, 3], Assert.IsType<CollectionDragInfo>(drop.LastDragInfo).Items.Select(x => x.Index));
+    }
+
+    [AvaloniaFact]
+    public void ARowInsertedAboveDuringADragKeepsDraggingOnTheDraggedRows()
+    {
+        var items = new ObservableCollection<string>(Enumerable.Range(0, 200).Select(x => $"item {x}"));
+        var (window, list, target, _) = ShowLive(items, 0, 1, 100);
+        using var drag = StartHeldDrag(window, list, 1, target);
+
+        items.Insert(0, "new");
+        items.Insert(0, "newer");
+        window.UpdateLayout();
+        Assert.Equal(["item 0", "item 1"], DraggingRows(list));
+
+        list.ScrollIntoView(items.IndexOf("item 100"));
+        window.UpdateLayout();
+        Assert.Equal(["item 100"], DraggingRows(list));
+
+        drag.Release();
+        Assert.Empty(DraggingRows(list));
+    }
+
+    [AvaloniaFact]
     public void DraggedItemsDefaultsToSelectedItems() => Assert.Equal(DraggedItems.SelectedItems, new CollectionDragOperation().DraggedItems);
 
     [AvaloniaFact]
@@ -402,6 +461,31 @@ public class CollectionDragTests
             return base.ResolveSourceIndexes(collection, displayIndexes);
         }
     }
+
+    private static (Window, ListBox, Border, PayloadsRecordingDropOperation) ShowLive(ObservableCollection<string> items, params int[] selected)
+    {
+        var (window, list, target, drop) = ShowSelection([]);
+        list.ItemsSource = items;
+        list.AutoScrollToSelectedItem = false;
+        DragDrop.SetDragOperation(list, new CollectionDragOperation { SourceCollection = items });
+        window.UpdateLayout();
+        foreach (var index in selected)
+            list.Selection.Select(index);
+
+        return (window, list, target, drop);
+    }
+
+    // A held drag from the item at pressedIndex, moved over the target so its drag info has been seen
+    private static HeldMouseDrag StartHeldDrag(Window window, ListBox list, int pressedIndex, Control target)
+    {
+        var pressed = list.ContainerFromIndex(pressedIndex)!;
+        var drag = HeldMouseDrag.Start(window, window.PointIn(pressed), window.PointIn(pressed, new Point(60, 15)));
+        drag.MoveTo(window.PointIn(target));
+        return drag;
+    }
+
+    private static string[] DraggingRows(ListBox list) =>
+        [.. list.GetRealizedContainers().Where(x => x.IsVisible && x.Classes.Contains(":dragging")).Select(x => (string)x.DataContext!).Order()];
 
     private static (Window, ListBox, Border, PayloadsRecordingDropOperation) ShowSelection(List<string> items, params int[] selected)
     {

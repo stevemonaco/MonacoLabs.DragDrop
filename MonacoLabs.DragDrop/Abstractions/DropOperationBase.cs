@@ -237,6 +237,7 @@ public abstract partial class DropOperationBase : AvaloniaObject, IDropOperation
     {
         if (TryGetDragInfo<DragInfo>(e, out var dragInfo) && TryGetPayloads<object>(e, out var payloads))
         {
+            (dragInfo as CollectionDragInfo)?.FreezeIndexes();
             IReadOnlyList<object> values = e.DragEffects == DragDropEffects.Copy ? [.. payloads.Select(CreateCopy)] : payloads;
 
             if (Transfer(e, dragInfo, values) is { } dropInfo)

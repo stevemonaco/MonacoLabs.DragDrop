@@ -8,7 +8,8 @@ namespace MonacoLabs.DragDrop;
 public class CollectionDragInfo : DragInfo
 {
     /// <summary>
-    /// One entry per payload, in the order of <see cref="DragInfo.Payloads"/>.
+    /// One entry per payload, in the order of <see cref="DragInfo.Payloads"/>. In a drag the library started, each index follows its collection's
+    /// change notifications until the drop begins.
     /// </summary>
     public IReadOnlyList<CollectionDragItem> Items { get; init; } = [];
 
@@ -18,4 +19,7 @@ public class CollectionDragInfo : DragInfo
     public Control? PressedContainer { get; init; }
 
     internal IReadOnlyList<DraggedSlot> Slots { get; init; } = [];
+
+    // The drop's own transfer and removal account for their changes, so indexes stop following the collections when it begins
+    internal void FreezeIndexes() => (Items as RebasingDragItems)?.Stop();
 }

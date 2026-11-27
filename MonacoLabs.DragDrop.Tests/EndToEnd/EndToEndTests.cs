@@ -79,6 +79,30 @@ public class EndToEndTests
         Assert.Equal(["second", "third", "first"], items.Select(x => x.Name));
     }
 
+    [AvaloniaFact]
+    public void ACommandThatInsertsAboveTheOriginalRemovesTheOriginal()
+    {
+        var first = new Card("x");
+        var dragged = new Card("x");
+        var items = new ObservableCollection<Card> { first, new("y"), dragged };
+        var list = CardList(items);
+        DragDrop.SetDragOperation(list, new CollectionDragOperation { SourceCollection = items });
+        DragDrop.SetDropOperation(list, new CollectionDropOperation
+        {
+            PayloadCommand = new RelayCommand(a =>
+            {
+                var args = (DropEventArgs)a!;
+                args.Location!.Collection.Insert(args.Location.Index ?? args.Location.Collection.Count, args.Items[0]);
+            })
+        });
+        var window = TestWindow.Show(list);
+
+        window.MouseDrag(window.PointIn(list.ContainerFromIndex(2)!), window.PointIn(list.ContainerFromIndex(0)!, new Point(10, 6)));
+
+        Assert.Equal([dragged, first, items[2]], items, ReferenceEqualityComparer.Instance);
+        Assert.Equal("y", items[2].Name);
+    }
+
     [AvaloniaTheory]
     [InlineData(0, new[] { "b", "d", "a", "c", "e" })]
     [InlineData(4, new[] { "a", "c", "e", "b", "d" })]
@@ -130,6 +154,55 @@ public class EndToEndTests
         tree.Window.MouseDrag(tree.At(tree.A2, 0.5), tree.At(tree.A1, 0.1));
 
         Assert.Equal([tree.A2, tree.A1], tree.A.ChildList);
+        Assert.Equal([NotifyCollectionChangedAction.Move], changes);
+    }
+
+    [AvaloniaFact]
+    public void MovingFromALiveFeedRemovesTheDraggedRows()
+    {
+        var first = new Card("x");
+        var dragged = new Card("x");
+        var sourceItems = new ObservableCollection<Card> { first, new("y"), dragged };
+        var targetItems = new ObservableCollection<Card>();
+        var source = CardList(sourceItems);
+        var target = CardList(targetItems);
+        DragDrop.SetDragOperation(source, new CollectionDragOperation { SourceCollection = sourceItems });
+        DragDrop.SetDropOperation(target, new CollectionDropOperation { TargetCollection = targetItems });
+        var window = TestWindow.Show(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 50, Children = { source, target } });
+        var pressed = source.ContainerFromIndex(2)!;
+        using var drag = HeldMouseDrag.Start(window, window.PointIn(pressed), window.PointIn(pressed, new Point(60, 15)));
+        drag.MoveTo(window.PointIn(target, new Point(10, 150)));
+
+        var arrived = new Card("x");
+        sourceItems.Insert(0, arrived);
+        drag.MoveTo(window.PointIn(target, new Point(12, 150)));
+        drag.Release();
+
+        Assert.Equal([arrived, first, sourceItems[2]], sourceItems, ReferenceEqualityComparer.Instance);
+        Assert.Equal("y", sourceItems[2].Name);
+        Assert.Same(dragged, Assert.Single(targetItems));
+    }
+
+    [AvaloniaFact]
+    public void ReorderingInALiveFeedStillMovesTheRows()
+    {
+        var items = new ObservableCollection<Card> { new("a"), new("b"), new("c"), new("d") };
+        var list = CardList(items);
+        DragDrop.SetDragOperation(list, new CollectionDragOperation { SourceCollection = items });
+        DragDrop.SetDropOperation(list, new CollectionDropOperation { TargetCollection = items });
+        var window = TestWindow.Show(list);
+        var pressed = list.ContainerFromIndex(3)!;
+        using var drag = HeldMouseDrag.Start(window, window.PointIn(pressed), window.PointIn(pressed, new Point(60, 15)));
+        drag.MoveTo(window.PointIn(list.ContainerFromIndex(0)!, new Point(10, 6)));
+
+        items.Insert(0, new Card("n"));
+        window.UpdateLayout();
+        var changes = new List<NotifyCollectionChangedAction>();
+        items.CollectionChanged += (_, e) => changes.Add(e.Action);
+        drag.MoveTo(window.PointIn(list.ContainerFromIndex(1)!, new Point(10, 6)));
+        drag.Release();
+
+        Assert.Equal(["n", "d", "a", "b", "c"], items.Select(x => x.Name));
         Assert.Equal([NotifyCollectionChangedAction.Move], changes);
     }
 

@@ -213,6 +213,19 @@ public class CollectionRemovalTests
     }
 
     [Fact]
+    public void TheEqualityFallbackReadsTheCollectionOnce()
+    {
+        var list = new CountingList(Enumerable.Range(0, 1_000).Select(x => (object?)$"item {x}"));
+        CollectionDragItem[] originals = [.. Enumerable.Range(0, 100).Select(x => new CollectionDragItem($"item {x * 7}", list, null, null))];
+
+        CollectionRemoval.RemoveDroppedOutside(originals);
+
+        Assert.Equal(900, list.Count);
+        Assert.DoesNotContain("item 693", list);
+        Assert.InRange(list.Reads, 1, 1_000 + originals.Length);
+    }
+
+    [Fact]
     public void ADropOutsideRemovesThePressedIndexWhenItHoldsThePayload()
     {
         var list = new List<string> { "x", "y", "x" };

@@ -1,3 +1,4 @@
+using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using MonacoLabs.DragDrop;
 using System;
@@ -19,6 +20,9 @@ public partial class LargeCollectionPageViewModel : PageViewModel
     private static readonly IComparer<RowItemViewModel> ByScore = Comparer<RowItemViewModel>.Create((x, y) => x.Score.CompareTo(y.Score));
 
     private readonly IncrementalFilteredView<RowItemViewModel> _view;
+    private readonly DispatcherTimer _feed;
+    private readonly Random _feedRandom = new(2);
+    private int _nextId;
 
     public BulkObservableCollection<RowItemViewModel> Rows { get; } = [];
 
@@ -43,6 +47,12 @@ public partial class LargeCollectionPageViewModel : PageViewModel
     [ObservableProperty]
     public partial double LastRefresh { get; set; }
 
+    /// <summary>
+    /// Inserts a row at the top of the collection five times a second, to drag from and into a list that changes during the drag.
+    /// </summary>
+    [ObservableProperty]
+    public partial bool LiveFeed { get; set; }
+
     public ItemOrder RowOrder => SortByScore ? ItemOrder.Sorted : ItemOrder.Positional;
 
     public LargeCollectionPageViewModel()
@@ -52,6 +62,7 @@ public partial class LargeCollectionPageViewModel : PageViewModel
             + "part of a drag. Select many rows (Ctrl+A) to see how drag start and drops scale with the selection.";
         _view = new IncrementalFilteredView<RowItemViewModel>(Rows);
         _view.Updated += Timings.AddViewUpdate;
+        _feed = new DispatcherTimer(TimeSpan.FromMilliseconds(200), DispatcherPriority.Background, (_, _) => Rows.Insert(0, CreateRow(_nextId++, _feedRandom)));
         Size = 100_000;
     }
 
@@ -60,10 +71,21 @@ public partial class LargeCollectionPageViewModel : PageViewModel
         var random = new Random(1);
         var start = Stopwatch.GetTimestamp();
         Picked.Clear();
-        Rows.ResetTo(Enumerable.Range(0, value).Select(i =>
-            new RowItemViewModel(i, $"{Adjectives[random.Next(Adjectives.Length)]} {Nouns[random.Next(Nouns.Length)]}", random.Next(1000))));
+        Rows.ResetTo(Enumerable.Range(0, value).Select(i => CreateRow(i, random)));
+        _nextId = value;
         LastRefresh = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
     }
+
+    partial void OnLiveFeedChanged(bool value)
+    {
+        if (value)
+            _feed.Start();
+        else
+            _feed.Stop();
+    }
+
+    private static RowItemViewModel CreateRow(int id, Random random) =>
+        new(id, $"{Adjectives[random.Next(Adjectives.Length)]} {Nouns[random.Next(Nouns.Length)]}", random.Next(1000));
 
     partial void OnSearchTextChanged(string? value) => UpdateView();
 
