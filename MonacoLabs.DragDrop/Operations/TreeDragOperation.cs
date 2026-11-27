@@ -60,9 +60,10 @@ public class TreeDragOperation : CollectionDragOperation
     }
 
     /// <summary>
-    /// <paramref name="displayIndex"/> unchanged: trees read each node's collection from the tree, and filtered trees aren't supported.
+    /// <paramref name="displayIndexes"/> unchanged: trees read each node's collection from the tree, and filtered trees aren't supported.
     /// </summary>
-    protected override int? ResolveSourceIndex(IList collection, int displayIndex, object item) => displayIndex;
+    protected override IReadOnlyList<int?> ResolveSourceIndexes(IList collection, IReadOnlyList<int> displayIndexes) =>
+        [.. displayIndexes.Select(x => (int?)x)];
 
     /// <summary>
     /// Gets the node's index among its siblings.

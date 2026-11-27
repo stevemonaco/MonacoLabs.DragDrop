@@ -46,8 +46,7 @@ The sample's Large Collection page gets a "Live feed" toggle that inserts a row 
 ## Spec changes
 
 **DD-COLLECTION**
-- Added: "When a drag from a view that is not the collection itself carries several items, the drag operation shall map their display indexes in one call of `ResolveSourceIndexes`, whose default reads the view and the collection once each and gives the same result as mapping each index alone (DD-COLLECTION-050)."
-- Changed **DD-COLLECTION-049**: names `ResolveSourceIndexes` instead of `ResolveSourceIndex`.
+- Done: DD-COLLECTION-057 (one batch per collection), DD-COLLECTION-049 (`ResolveSourceIndexes`), with the decisions "The drag side maps a selection in one batch", "Batch mapping groups requests by item" and the updated "Overridable mappings".
 - Added: "A drag start shall resolve its dragged items once, for both its payloads and its metadata."
 - Added: "While a drag runs, the drag operation shall rebase the recorded index of every original whose collection implements `INotifyCollectionChanged`: shift it by the items inserted at or before it and removed before it, and forget it when the original itself is removed or replaced or the collection resets."
 - Changed **DD-COLLECTION-005**: the display indexes of unrealized dragged rows follow the attached control's items the same way.
@@ -64,11 +63,7 @@ The sample's Large Collection page gets a "Live feed" toggle that inserts a row 
 
 Each task first writes the listed tests and confirms they fail, then changes the code, updates the spec and cites the tests. Cost is tested by counting work (reads of the view and the collection, data transfer reads, hook calls), not by timing.
 
-1. **Map a selection in one pass.** `DisplayIndexMap.ToCollectionIndexes`, the `ResolveSourceIndexes` hook (and the tree's override), `PublicAPI.Unshipped.txt`.
-   - `DisplayIndexMapTests.ABatchMapsEachIndexAsItWouldAlone` (theory: identity, filtered, sorted, repeated values, the position after the last row, items the collection lacks, indexes outside the view)
-   - `DisplayIndexMapTests.ABatchReadsTheViewAndTheCollectionOnce`
-   - `CollectionDragTests.ASelectionFromAFilteredViewIsMappedInOneCall`
-   - `CollectionDragTests.ADragFromAFilteredViewRecordsCollectionIndexes` (existing, still passes)
+1. ~~**Map a selection in one pass.**~~ Done: DD-COLLECTION-057, 049 and their decisions. Headless Release, 1M rows half shown: 1,000 random rows map in 45 ms, 10,000 in 29 ms, all 500,000 in 229 ms.
 2. **Resolve once per drag start.**
    - `CollectionDragTests.ADragStartResolvesItsItemsOnce`
 3. **Follow live collections.** Rebase recorded indexes and unrealized `:dragging` indexes; removal's fallback in one pass; the sample's Live feed toggle.

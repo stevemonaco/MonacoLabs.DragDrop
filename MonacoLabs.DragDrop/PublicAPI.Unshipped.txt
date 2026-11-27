@@ -265,7 +265,7 @@ override MonacoLabs.DragDrop.ItemDropOperation.Transfer(Avalonia.Input.DragEvent
 override MonacoLabs.DragDrop.TreeDragOperation.LocatePayloadContainer(Avalonia.Interactivity.RoutedEventArgs! triggerEvent) -> Avalonia.Controls.Control?
 override MonacoLabs.DragDrop.TreeDragOperation.LocatePayloadContainerIndex(Avalonia.Controls.Control? container) -> int?
 override MonacoLabs.DragDrop.TreeDragOperation.ResolveSourceCollection(Avalonia.Controls.Control? container) -> System.Collections.IList?
-override MonacoLabs.DragDrop.TreeDragOperation.ResolveSourceIndex(System.Collections.IList! collection, int displayIndex, object! item) -> int?
+override MonacoLabs.DragDrop.TreeDragOperation.ResolveSourceIndexes(System.Collections.IList! collection, System.Collections.Generic.IReadOnlyList<int>! displayIndexes) -> System.Collections.Generic.IReadOnlyList<int?>!
 override MonacoLabs.DragDrop.TreeDropOperation.CanDropAtLocation(Avalonia.Input.DragEventArgs! e) -> bool
 override MonacoLabs.DragDrop.TreeDropOperation.GetDropOffset(Avalonia.Controls.Control! container, Avalonia.Point position, Avalonia.Size size) -> MonacoLabs.DragDrop.DropTargetOffset
 override MonacoLabs.DragDrop.TreeDropOperation.GetInsertionTarget(Avalonia.Controls.Control! container) -> Avalonia.Controls.Control!
@@ -356,7 +356,7 @@ virtual MonacoLabs.DragDrop.Abstractions.DropOperationBase.TryGetPayloads<TPaylo
 virtual MonacoLabs.DragDrop.CollectionDragOperation.LocatePayloadContainer(Avalonia.Interactivity.RoutedEventArgs! triggerEvent) -> Avalonia.Controls.Control?
 virtual MonacoLabs.DragDrop.CollectionDragOperation.LocatePayloadContainerIndex(Avalonia.Controls.Control? container) -> int?
 virtual MonacoLabs.DragDrop.CollectionDragOperation.ResolveSourceCollection(Avalonia.Controls.Control? container) -> System.Collections.IList?
-virtual MonacoLabs.DragDrop.CollectionDragOperation.ResolveSourceIndex(System.Collections.IList! collection, int displayIndex, object! item) -> int?
+virtual MonacoLabs.DragDrop.CollectionDragOperation.ResolveSourceIndexes(System.Collections.IList! collection, System.Collections.Generic.IReadOnlyList<int>! displayIndexes) -> System.Collections.Generic.IReadOnlyList<int?>!
 virtual MonacoLabs.DragDrop.CollectionDropOperation.CanDropAtLocation(Avalonia.Input.DragEventArgs! e) -> bool
 virtual MonacoLabs.DragDrop.CollectionDropOperation.GetDropOffset(Avalonia.Controls.Control! container, Avalonia.Point position, Avalonia.Size size) -> MonacoLabs.DragDrop.DropTargetOffset
 virtual MonacoLabs.DragDrop.CollectionDropOperation.GetInsertionTarget(Avalonia.Controls.Control! container) -> Avalonia.Controls.Control!

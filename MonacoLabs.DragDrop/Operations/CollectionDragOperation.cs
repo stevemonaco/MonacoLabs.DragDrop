@@ -95,12 +95,31 @@ public class CollectionDragOperation : DragOperationBase
     private IReadOnlyList<DragEntry> ResolveDragEntries(RoutedEventArgs e)
     {
         if (LocatePayloadContainer(e) is not { } pressed || ItemsControl.ItemsControlFromItemContainer(pressed) is null)
-            return ResolveDefaultPayload() is { } payload ? [new(new CollectionDragItem(payload, ResolveSourceCollection(null), null, null), null)] : [];
+            return ResolveDefaultPayload() is { } payload ? [new(new CollectionDragItem(payload, ResolveSourceCollection(null), null, null), null, null)] : [];
 
         if (DraggedItems == DraggedItems.SelectedItems && ResolveSelectedItems(pressed) is { Count: > 0 } selected)
-            return selected;
+            return MapSourceIndexes(selected);
 
-        return ToDragEntry(pressed) is { } entry ? [entry] : [];
+        return ToDragEntry(pressed) is { } entry ? MapSourceIndexes([entry]) : [];
+    }
+
+    // Entries arrive with display indexes; those shown through a view of their collection are mapped together, one call per collection
+    private DragEntry[] MapSourceIndexes(IReadOnlyList<DragEntry> entries)
+    {
+        var mapped = entries.ToArray();
+        var viewed = Enumerable.Range(0, mapped.Length)
+            .Where(i => mapped[i] is { Owner: { } owner, Item: { Collection: { } collection, Index: >= 0 } } && !ReferenceEquals(owner.ItemsSource, collection))
+            .GroupBy(i => (object)mapped[i].Item.Collection!, ReferenceEqualityComparer.Instance);
+
+        foreach (var group in viewed)
+        {
+            var positions = group.ToArray();
+            var indexes = ResolveSourceIndexes((IList)group.Key, [.. positions.Select(i => mapped[i].Item.Index!.Value)]);
+            for (var j = 0; j < positions.Length; j++)
+                mapped[positions[j]] = mapped[positions[j]] with { Item = mapped[positions[j]].Item with { Index = indexes[j] } };
+        }
+
+        return mapped;
     }
 
     // Null when the drag carries only the pressed item
@@ -119,37 +138,32 @@ public class CollectionDragOperation : DragOperationBase
             .Select(x =>
             {
                 var container = list.ContainerFromIndex(x.First);
-                var collection = ResolveSourceCollection(container);
-                return new DragEntry(new CollectionDragItem(x.Second!, collection, MapSourceIndex(list, collection, x.First, x.Second!), container),
-                    new DraggedSlot(list, x.First));
+                return new DragEntry(new CollectionDragItem(x.Second!, ResolveSourceCollection(container), x.First, container), list, new DraggedSlot(list, x.First));
             })];
     }
 
+    // The entry's index is still the display index; MapSourceIndexes maps it into the collection
     private protected DragEntry? ToDragEntry(Control container)
     {
         if (ItemsControl.ItemsControlFromItemContainer(container) is not { } owner || owner.ItemFromContainer(container) is not { } item)
             return null;
 
-        var collection = ResolveSourceCollection(container);
         var displayIndex = owner.IndexFromContainer(container);
-        return new DragEntry(new CollectionDragItem(item, collection, MapSourceIndex(owner, collection, LocatePayloadContainerIndex(container), item), container),
+        return new DragEntry(new CollectionDragItem(item, ResolveSourceCollection(container), LocatePayloadContainerIndex(container), container), owner,
             displayIndex >= 0 ? new DraggedSlot(owner, displayIndex) : null);
     }
 
-    private protected readonly record struct DragEntry(CollectionDragItem Item, DraggedSlot? Slot);
-
-    private int? MapSourceIndex(ItemsControl owner, IList? collection, int? displayIndex, object item) =>
-        collection is null || displayIndex is not int index || index < 0 || ReferenceEquals(owner.ItemsSource, collection)
-            ? displayIndex
-            : ResolveSourceIndex(collection, index, item);
+    private protected readonly record struct DragEntry(CollectionDragItem Item, ItemsControl? Owner, DraggedSlot? Slot);
 
     /// <summary>
-    /// Maps the position of a dragged <paramref name="item"/> in the attached control's items to its index in <paramref name="collection"/>, when
-    /// the control shows a filtered or sorted view of the collection rather than the collection itself. By default, the index of the item shown at
-    /// <paramref name="displayIndex"/>, equal items matched by occurrence. Null leaves the item to be found by equality when it is removed.
+    /// Maps the positions of dragged items in the attached control's items to their indexes in <paramref name="collection"/>, when the control
+    /// shows a filtered or sorted view of the collection rather than the collection itself; one entry per display index, in order. By default,
+    /// the index of the item shown at each position, equal items matched by occurrence. Null leaves that item to be found by equality when it is removed.
     /// </summary>
-    protected virtual int? ResolveSourceIndex(IList collection, int displayIndex, object item) =>
-        AttachedControl is ItemsControl items ? DisplayIndexMap.ToCollectionIndex(items.ItemsView, collection, displayIndex) : displayIndex;
+    protected virtual IReadOnlyList<int?> ResolveSourceIndexes(IList collection, IReadOnlyList<int> displayIndexes) =>
+        AttachedControl is ItemsControl items
+            ? DisplayIndexMap.ToCollectionIndexes(items.ItemsView, collection, displayIndexes)
+            : [.. displayIndexes.Select(x => (int?)x)];
 
     /// <summary>
     /// Resolves the collection a dragged item is removed from after a Move, given its item container, or null when it isn't realized.

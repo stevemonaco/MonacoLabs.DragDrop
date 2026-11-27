@@ -7,6 +7,7 @@ using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Logging;
 using Avalonia.Media;
+using System.Collections;
 using System.Collections.ObjectModel;
 using Xunit;
 
@@ -310,6 +311,26 @@ public class CollectionDragTests
     }
 
     [AvaloniaFact]
+    public void ASelectionFromAFilteredViewIsMappedInOneCall()
+    {
+        var items = new List<string> { "a", "b", "c", "d", "e", "f" };
+        var (window, list, target, drop) = ShowSelection(items);
+        list.ItemsSource = new List<string> { "b", "d", "f" };
+        var operation = new MappingCountingDragOperation { SourceCollection = items };
+        DragDrop.SetDragOperation(list, operation);
+        window.UpdateLayout();
+        list.Selection.Select(0);
+        list.Selection.Select(2);
+
+        window.MouseDrag(window.PointIn(list.ContainerFromIndex(2)!), window.PointIn(target));
+
+        var info = Assert.IsType<CollectionDragInfo>(drop.LastDragInfo);
+        Assert.Equal([1, 5], info.Items.Select(x => x.Index));
+        Assert.NotEmpty(operation.Calls);
+        Assert.All(operation.Calls, call => Assert.Equal([0, 2], call));
+    }
+
+    [AvaloniaFact]
     public void ByDefaultTheSourceTunnelsAndIgnoresHandledPresses()
     {
         var operation = new CollectionDragOperation();
@@ -348,6 +369,17 @@ public class CollectionDragTests
         window.MouseDrag(window.PointIn(list.ContainerFromIndex(1)!), window.PointIn(target));
 
         Assert.Equal(expected, drop.PayloadTarget);
+    }
+
+    private sealed class MappingCountingDragOperation : CollectionDragOperation
+    {
+        public List<int[]> Calls { get; } = [];
+
+        protected override IReadOnlyList<int?> ResolveSourceIndexes(IList collection, IReadOnlyList<int> displayIndexes)
+        {
+            Calls.Add([.. displayIndexes]);
+            return base.ResolveSourceIndexes(collection, displayIndexes);
+        }
     }
 
     private static (Window, ListBox, Border, PayloadsRecordingDropOperation) ShowSelection(List<string> items, params int[] selected)
