@@ -46,7 +46,7 @@ The indexes are distinct, in ascending order, and valid in `collection` when the
 Each task first writes the listed tests and confirms they fail, then changes the code, updates the spec and cites the tests.
 
 1. ~~**The hook.**~~ Done: DD-COLLECTION-062, 063, 044 (removes through the hook), DD-TREE-023, and the decisions "Removal goes through a protected hook, not detection", "The library picks, the hook removes" and "The default stays one `RemoveAt` per index, and a Reset is the app's trade-off". DD-COLLECTION-008 and 009 still describe which item each original removes, so they were left as they are.
-2. **The sample.** `BulkObservableCollection<T>.RemoveAt(IReadOnlyList<int>)` compacts in one pass and raises one Reset; `TimedCollectionDragOperation` gets a `BulkRemoval` property and overrides `RemoveOriginals` to use it; the Large Collection page binds a "Bulk removal" toggle to it.
+2. ~~**The sample.**~~ Done: `BulkObservableCollection<T>.RemoveAt(IReadOnlyList<int>)` compacts in one pass and raises one Reset; `TimedCollectionDragOperation.BulkRemoval` makes its `RemoveOriginals` override use it for the Rows collection; the Large Collection page's "Bulk removal" toggle binds it. Moves out of Picked still remove per item (it's a plain `ObservableCollection`).
 3. **Manual check on the Large Collection page** (1M rows, Debug build): move 1,000, 10,000 and 100,000 random rows to Picked, unfiltered and with the filter "otter", with Bulk removal off and on; record removal and view updates here.
 4. **Close.** Specs cite every test, CLAUDE.md describes the hook, this proposal is deleted.
 

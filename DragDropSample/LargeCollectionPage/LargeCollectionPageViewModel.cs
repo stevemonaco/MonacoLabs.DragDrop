@@ -53,6 +53,12 @@ public partial class LargeCollectionPageViewModel : PageViewModel
     [ObservableProperty]
     public partial bool LiveFeed { get; set; }
 
+    /// <summary>
+    /// Removes rows moved out of the collection in one pass with one Reset, which rebuilds the filtered view and clears its selection.
+    /// </summary>
+    [ObservableProperty]
+    public partial bool BulkRemoval { get; set; }
+
     public ItemOrder RowOrder => SortByScore ? ItemOrder.Sorted : ItemOrder.Positional;
 
     public LargeCollectionPageViewModel()

@@ -23,6 +23,26 @@ public class TimedCollectionDragOperation : CollectionDragOperation
         set => SetValue(TimingsProperty, value);
     }
 
+    public static readonly StyledProperty<bool> BulkRemovalProperty =
+        AvaloniaProperty.Register<TimedCollectionDragOperation, bool>(nameof(BulkRemoval));
+
+    /// <summary>
+    /// Removes moved originals from a <see cref="BulkObservableCollection{T}"/> in one pass with one Reset, instead of one RemoveAt each.
+    /// </summary>
+    public bool BulkRemoval
+    {
+        get => GetValue(BulkRemovalProperty);
+        set => SetValue(BulkRemovalProperty, value);
+    }
+
+    protected override void RemoveOriginals(IList collection, IReadOnlyList<int> indexes)
+    {
+        if (BulkRemoval && collection is BulkObservableCollection<RowItemViewModel> rows)
+            rows.RemoveAt(indexes);
+        else
+            base.RemoveOriginals(collection, indexes);
+    }
+
     // Resolving the payloads is the first step of a drag start, and the drag visual is resolved once the data transfer is built
     protected override IReadOnlyList<object> ResolvePayloads(PointerPressedEventArgs pressedEventArgs)
     {

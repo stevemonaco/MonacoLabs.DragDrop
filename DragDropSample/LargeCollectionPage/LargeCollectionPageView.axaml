@@ -72,6 +72,10 @@
                         IsChecked="{Binding LiveFeed}"
                         OffContent="Live feed"
                         OnContent="Live feed" />
+                    <ToggleSwitch
+                        IsChecked="{Binding BulkRemoval}"
+                        OffContent="Bulk removal"
+                        OnContent="Bulk removal" />
                     <StackPanel Orientation="Horizontal" Spacing="6">
                         <NumericUpDown
                             x:Name="RandomCount"
@@ -95,6 +99,7 @@
                     <dd:DragDrop.DragOperation>
                         <cdd:TimedCollectionDragOperation
                             AllowedEffects="Move"
+                            BulkRemoval="{Binding BulkRemoval}"
                             InteractionIds="app:row"
                             SourceCollection="{Binding Rows}"
                             Timings="{Binding Timings}" />
