@@ -40,6 +40,8 @@ depends:
   - Tests: `TreeDragTests.TheDragVisualIsTheNodesHeaderRow`, `TreeDragTests.WithoutAHeaderPartTheDragVisualIsTheWholeItem`, `TreeDragTests.ScrollingAVirtualizedTreeDuringADragMovesDraggingWithTheNodes`
 - **DD-TREE-022** — When the pressed node is selected, `DraggedItems` is `SelectedItems` and the `TreeView` has more than one selected item, the drag shall carry the selected nodes that are shown (every ancestor expanded), in top-to-bottom order, leaving out any node whose ancestor is also selected, each with its own parent's collection and index.
   - Tests: `TreeDragTests.DraggingSelectedNodesCarriesThemTopToBottomWithTheirOwnCollections`, `TreeDragTests.ASelectedNodeUnderASelectedAncestorIsNotCarried`, `TreeDragTests.ASelectedNodeUnderACollapsedNodeIsNotCarried`, `EndToEndTests.MovingNodesFromSeveralParentsRemovesEachFromItsParent`
+- **DD-TREE-023** — When moved nodes are removed (DD-COLLECTION-062), the drag operation shall call `RemoveOriginals` once per parent collection.
+  - Tests: `TreeDragTests.MovingNodesFromTwoParentsCallsTheRemovalCallOncePerParent`
 
 ### Drop side: zones
 

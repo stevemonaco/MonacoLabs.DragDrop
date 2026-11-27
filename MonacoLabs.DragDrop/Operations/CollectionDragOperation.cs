@@ -249,7 +249,7 @@ public class CollectionDragOperation : DragOperationBase
         WarnUnchangeable(collectionDragInfo.Items);
         var collectionDropInfo = dropInfo as CollectionDropInfo;
         CollectionRemoval.RemoveAfterDrop(collectionDragInfo.Items, collectionDropInfo?.TargetCollection, collectionDropInfo?.TargetIndex,
-            collectionDropInfo?.TargetCount ?? 0);
+            collectionDropInfo?.TargetCount ?? 0, RemoveOriginals);
     }
 
     /// <summary>
@@ -261,8 +261,15 @@ public class CollectionDragOperation : DragOperationBase
             return;
 
         WarnUnchangeable(collectionDragInfo.Items);
-        CollectionRemoval.RemoveDroppedOutside(collectionDragInfo.Items);
+        CollectionRemoval.RemoveDroppedOutside(collectionDragInfo.Items, RemoveOriginals);
     }
+
+    /// <summary>
+    /// Removes moved originals from <paramref name="collection"/>, once per changeable source collection after a Move or a drop outside. The
+    /// <paramref name="indexes"/> are distinct, ascending and hold the originals when called; by default each is removed with RemoveAt, from the highest down.
+    /// </summary>
+    /// <remarks>Override it to remove a large drag's originals in one batch, such as one compaction pass with a single Reset.</remarks>
+    protected virtual void RemoveOriginals(IList collection, IReadOnlyList<int> indexes) => CollectionRemoval.RemoveFromHighest(collection, indexes);
 
     private void WarnUnchangeable(IReadOnlyList<CollectionDragItem> originals)
     {

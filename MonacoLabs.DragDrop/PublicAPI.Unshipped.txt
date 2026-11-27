@@ -355,6 +355,7 @@ virtual MonacoLabs.DragDrop.Abstractions.DropOperationBase.Transfer(Avalonia.Inp
 virtual MonacoLabs.DragDrop.Abstractions.DropOperationBase.TryGetPayloads<TPayload>(Avalonia.Input.DragEventArgs! e, out System.Collections.Generic.IReadOnlyList<TPayload!>! payloads) -> bool
 virtual MonacoLabs.DragDrop.CollectionDragOperation.LocatePayloadContainer(Avalonia.Interactivity.RoutedEventArgs! triggerEvent) -> Avalonia.Controls.Control?
 virtual MonacoLabs.DragDrop.CollectionDragOperation.LocatePayloadContainerIndex(Avalonia.Controls.Control? container) -> int?
+virtual MonacoLabs.DragDrop.CollectionDragOperation.RemoveOriginals(System.Collections.IList! collection, System.Collections.Generic.IReadOnlyList<int>! indexes) -> void
 virtual MonacoLabs.DragDrop.CollectionDragOperation.ResolveSourceCollection(Avalonia.Controls.Control? container) -> System.Collections.IList?
 virtual MonacoLabs.DragDrop.CollectionDragOperation.ResolveSourceIndexes(System.Collections.IList! collection, System.Collections.Generic.IReadOnlyList<int>! displayIndexes) -> System.Collections.Generic.IReadOnlyList<int?>!
 virtual MonacoLabs.DragDrop.CollectionDropOperation.CanDropAtLocation(Avalonia.Input.DragEventArgs! e) -> bool

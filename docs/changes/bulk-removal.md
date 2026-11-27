@@ -36,25 +36,16 @@ The indexes are distinct, in ascending order, and valid in `collection` when the
 ## Spec changes
 
 **DD-COLLECTION**
-- Added: "When the drag operation removes moved originals (DD-COLLECTION-008, 009), after a drop or a drop outside, it shall pick every index first and then call `RemoveOriginals` once per source collection with the distinct picked indexes in ascending order, valid in that collection when called; it shall not call it for a collection with no index picked, or for a read-only or fixed-size collection (DD-COLLECTION-054)."
-- Added: "By default, `RemoveOriginals` shall remove each index with `RemoveAt`, from the highest down."
-- Changed: DD-COLLECTION-008 and 009 describe the picking; the removal itself moves to the new requirements.
-- Decisions: add the decisions above.
+- Done: DD-COLLECTION-062 (one call per collection), DD-COLLECTION-063 (the default), DD-COLLECTION-044 (removes through the hook), with the decisions above condensed into three.
 
-**DD-TREE**: a tree drag calls `RemoveOriginals` once per parent collection.
+**DD-TREE**
+- Done: DD-TREE-023 (one call per parent collection).
 
 ## Tasks
 
 Each task first writes the listed tests and confirms they fail, then changes the code, updates the spec and cites the tests.
 
-1. **The hook.** `RemoveOriginals` on `CollectionDragOperation`, called from `CollectionRemoval` with the picked indexes; `PublicAPI.Unshipped.txt`.
-   - `CollectionDragTests.MovingASelectionRemovesItThroughOneCallPerCollection`
-   - `CollectionDragTests.TheRemovalCallGetsAscendingIndexesThatHoldTheOriginals` (with a same-collection insert before them, so the indexes are shifted)
-   - `CollectionDragTests.ADropOutsideRemovesThroughTheRemovalCall`
-   - `CollectionDragTests.AMoveOutOfAnUnchangeableCollectionNeverCallsTheRemovalCall`
-   - `CollectionDragTests.AReorderWithMoveNeverCallsTheRemovalCall`
-   - `CollectionDragTests.ByDefaultTheRemovalCallRemovesFromTheHighestIndex` (records the notifications)
-   - `TreeDragTests.MovingNodesFromTwoParentsCallsTheRemovalCallOncePerParent`
+1. ~~**The hook.**~~ Done: DD-COLLECTION-062, 063, 044 (removes through the hook), DD-TREE-023, and the decisions "Removal goes through a protected hook, not detection", "The library picks, the hook removes" and "The default stays one `RemoveAt` per index, and a Reset is the app's trade-off". DD-COLLECTION-008 and 009 still describe which item each original removes, so they were left as they are.
 2. **The sample.** `BulkObservableCollection<T>.RemoveAt(IReadOnlyList<int>)` compacts in one pass and raises one Reset; `TimedCollectionDragOperation` gets a `BulkRemoval` property and overrides `RemoveOriginals` to use it; the Large Collection page binds a "Bulk removal" toggle to it.
 3. **Manual check on the Large Collection page** (1M rows, Debug build): move 1,000, 10,000 and 100,000 random rows to Picked, unfiltered and with the filter "otter", with Bulk removal off and on; record removal and view updates here.
 4. **Close.** Specs cite every test, CLAUDE.md describes the hook, this proposal is deleted.

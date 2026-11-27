@@ -9,6 +9,7 @@ using Avalonia.Logging;
 using Avalonia.Media;
 using System.Collections;
 using System.Collections.ObjectModel;
+using System.Collections.Specialized;
 using Xunit;
 
 namespace MonacoLabs.DragDrop.Tests;
@@ -90,6 +91,118 @@ public class CollectionDragTests
         Assert.Equal(["a", "b"], readOnly);
         Assert.Equal(["c", "d"], fixedSize);
         Assert.Equal(2, log.Entries.Count(x => x.Area == "DragDrop" && x.Level == LogEventLevel.Warning && ReferenceEquals(x.Source, operation)));
+    }
+
+    [AvaloniaFact]
+    public void MovingASelectionRemovesItThroughOneCallPerCollection()
+    {
+        var first = new List<string> { "a", "b", "c", "d" };
+        var second = new List<string> { "x", "y" };
+        var operation = new RemovalRecordingDragOperation();
+        var info = new CollectionDragInfo
+        {
+            DragOperation = operation,
+            DragIds = ["app:default"],
+            Items = [new CollectionDragItem("b", first, 1, null), new CollectionDragItem("x", second, 0, null), new CollectionDragItem("d", first, 3, null)]
+        };
+
+        operation.DropCompleted(DragDropEffects.Move, info, new DropInfo { HoveredControl = new Border(), DragEventArgs = null! });
+
+        Assert.Collection(operation.Calls,
+            call => { Assert.Same(first, call.Collection); Assert.Equal([1, 3], call.Indexes); },
+            call => { Assert.Same(second, call.Collection); Assert.Equal([0], call.Indexes); });
+        Assert.Equal(["a", "c"], first);
+        Assert.Equal(["y"], second);
+    }
+
+    [AvaloniaFact]
+    public void TheRemovalCallGetsAscendingIndexesThatHoldTheOriginals()
+    {
+        var items = new List<string> { "a", "b", "c", "d", "e" };
+        var operation = new RemovalRecordingDragOperation();
+        var info = new CollectionDragInfo
+        {
+            DragOperation = operation,
+            DragIds = ["app:default"],
+            Items = [new CollectionDragItem("d", items, 3, null), new CollectionDragItem("b", items, 1, null)]
+        };
+        items.InsertRange(0, ["d", "b"]);
+
+        operation.DropCompleted(DragDropEffects.Move, info,
+            new CollectionDropInfo { HoveredControl = new Border(), DragEventArgs = null!, TargetCollection = items, TargetIndex = 0, TargetCount = 2 });
+
+        var call = Assert.Single(operation.Calls);
+        Assert.Equal([3, 5], call.Indexes);
+        Assert.Equal(["b", "d"], call.Items);
+        Assert.Equal(["d", "b", "a", "c", "e"], items);
+    }
+
+    [AvaloniaFact]
+    public void ADropOutsideRemovesThroughTheRemovalCall()
+    {
+        var items = new ObservableCollection<string> { "a", "b", "c", "d" };
+        var (window, list, _, _) = ShowLive(items, 1, 3);
+        var operation = new RemovalRecordingDragOperation { SourceCollection = items, RemoveOnDropOutside = true };
+        DragDrop.SetDragOperation(list, operation);
+
+        window.MouseDrag(window.PointIn(list.ContainerFromIndex(3)!), new Point(350, 270));
+
+        var call = Assert.Single(operation.Calls);
+        Assert.Same(items, call.Collection);
+        Assert.Equal([1, 3], call.Indexes);
+        Assert.Equal(["a", "c"], items);
+    }
+
+    [AvaloniaFact]
+    public void AMoveOutOfAnUnchangeableCollectionNeverCallsTheRemovalCall()
+    {
+        var readOnly = new ReadOnlyObservableCollection<string>(["a", "b"]);
+        string[] fixedSize = ["c", "d"];
+        var operation = new RemovalRecordingDragOperation();
+        var info = new CollectionDragInfo
+        {
+            DragOperation = operation,
+            DragIds = ["app:default"],
+            Items = [new CollectionDragItem("b", readOnly, 1, null), new CollectionDragItem("d", fixedSize, 1, null)]
+        };
+
+        operation.DropCompleted(DragDropEffects.Move, info, new DropInfo { HoveredControl = new Border(), DragEventArgs = null! });
+
+        Assert.Empty(operation.Calls);
+    }
+
+    [AvaloniaFact]
+    public void AReorderWithMoveNeverCallsTheRemovalCall()
+    {
+        var items = new ObservableCollection<string> { "b", "a", "c" };
+        var operation = new RemovalRecordingDragOperation();
+        var info = new CollectionDragInfo { DragOperation = operation, DragIds = ["app:default"], Items = [new CollectionDragItem("b", items, 0, null)] };
+
+        operation.DropCompleted(DragDropEffects.Move, info,
+            new CollectionDropInfo { HoveredControl = new Border(), DragEventArgs = null!, TargetCollection = items, TargetIndex = 0, MovedWithinCollection = true });
+
+        Assert.Empty(operation.Calls);
+        Assert.Equal(["b", "a", "c"], items);
+    }
+
+    [AvaloniaFact]
+    public void ByDefaultTheRemovalCallRemovesFromTheHighestIndex()
+    {
+        var items = new ObservableCollection<string> { "a", "b", "c", "d", "e" };
+        var removed = new List<int>();
+        items.CollectionChanged += (_, e) => removed.Add(e.Action == NotifyCollectionChangedAction.Remove ? e.OldStartingIndex : -1);
+        var operation = new CollectionDragOperation();
+        var info = new CollectionDragInfo
+        {
+            DragOperation = operation,
+            DragIds = ["app:default"],
+            Items = [new CollectionDragItem("b", items, 1, null), new CollectionDragItem("d", items, 3, null)]
+        };
+
+        operation.DropCompleted(DragDropEffects.Move, info, new DropInfo { HoveredControl = new Border(), DragEventArgs = null! });
+
+        Assert.Equal([3, 1], removed);
+        Assert.Equal(["a", "c", "e"], items);
     }
 
     [AvaloniaFact]
@@ -474,6 +587,17 @@ public class CollectionDragTests
         {
             Calls.Add([.. displayIndexes]);
             return base.ResolveSourceIndexes(collection, displayIndexes);
+        }
+    }
+
+    private sealed class RemovalRecordingDragOperation : CollectionDragOperation
+    {
+        public List<(object Collection, int[] Indexes, object?[] Items)> Calls { get; } = [];
+
+        protected override void RemoveOriginals(IList collection, IReadOnlyList<int> indexes)
+        {
+            Calls.Add((collection, [.. indexes], [.. indexes.Select(i => collection[i])]));
+            base.RemoveOriginals(collection, indexes);
         }
     }
 

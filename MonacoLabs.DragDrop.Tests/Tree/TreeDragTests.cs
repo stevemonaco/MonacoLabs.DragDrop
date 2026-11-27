@@ -9,6 +9,7 @@ using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using System.Collections;
 using System.Collections.ObjectModel;
 using Xunit;
 
@@ -156,6 +157,39 @@ public class TreeDragTests
         window.MouseDrag(window.PointIn(TreeDragOperation.FindHeader(Item(tree, q))), window.PointIn(target));
 
         Assert.Equal([q, r], drop.LastPayloads);
+    }
+
+    [AvaloniaFact]
+    public void MovingNodesFromTwoParentsCallsTheRemovalCallOncePerParent()
+    {
+        var c1 = new Node("c1");
+        var c3 = new Node("c3");
+        var d1 = new Node("d1");
+        var p = new Node("p", c1, new Node("c2"), c3);
+        var q = new Node("q", d1);
+        var (window, tree, target, drop) = ShowSelection([p, q], [p, q], c1, c3, d1);
+        var operation = new RemovalRecordingTreeDragOperation();
+        DragDrop.SetDragOperation(tree, operation);
+        drop.PayloadCommand = new RelayCommand(_ => { });
+
+        window.MouseDrag(window.PointIn(TreeDragOperation.FindHeader(Item(tree, c3))), window.PointIn(target));
+
+        Assert.Collection(operation.Calls,
+            call => { Assert.Same(p.Children, call.Collection); Assert.Equal([0, 2], call.Indexes); },
+            call => { Assert.Same(q.Children, call.Collection); Assert.Equal([0], call.Indexes); });
+        Assert.Equal(["c2"], p.Children.Select(x => x.Name));
+        Assert.Empty(q.Children);
+    }
+
+    private sealed class RemovalRecordingTreeDragOperation : TreeDragOperation
+    {
+        public List<(object Collection, int[] Indexes)> Calls { get; } = [];
+
+        protected override void RemoveOriginals(IList collection, IReadOnlyList<int> indexes)
+        {
+            Calls.Add((collection, [.. indexes]));
+            base.RemoveOriginals(collection, indexes);
+        }
     }
 
     private static (Window, TreeView, Border, PayloadsRecordingDropOperation) ShowSelection(Node[] roots, Node[] expanded, params Node[] selected)
