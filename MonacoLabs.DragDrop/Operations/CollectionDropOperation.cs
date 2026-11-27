@@ -162,6 +162,8 @@ public partial class CollectionDropOperation : DropOperationBase
         return CreateDropInfo(e, firstIndex, values.Count);
     }
 
+    internal ItemFlow ResolveItemFlow() => ItemFlows.Resolve(ItemFlow, (AttachedControl as ItemsControl)?.ItemsPanelRoot);
+
     // All or nothing: only when every recorded origin is exact are the moves exact
     private CollectionDropInfo? TryReorder(DragEventArgs e, DragInfo dragInfo, IReadOnlyList<object> values, CollectionDropLocation location)
     {

@@ -314,6 +314,23 @@ public class CollectionDropTests
     public void ItemOrderDefaultsToPositional() => Assert.Equal(ItemOrder.Positional, new CollectionDropOperation().ItemOrder);
 
     [AvaloniaFact]
+    public void ItemFlowDefaultsToAuto() => Assert.Equal(ItemFlow.Auto, new CollectionDropOperation().ItemFlow);
+
+    [AvaloniaFact]
+    public void TheFlowPropertyOverridesTheInferredFlow()
+    {
+        var operation = new CollectionDropOperation();
+        var (_, list) = ShowList(operation, new List<string> { "a", "b" });
+        list.ItemsPanel = new FuncTemplate<Panel?>(() => new VirtualizingStackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal });
+        list.UpdateLayout();
+        Assert.Equal(ItemFlow.Horizontal, operation.ResolveItemFlow());
+
+        operation.ItemFlow = ItemFlow.VerticalWrap;
+
+        Assert.Equal(ItemFlow.VerticalWrap, operation.ResolveItemFlow());
+    }
+
+    [AvaloniaFact]
     public void InsertingBeforeTheSelectedItemKeepsTheContainersInStep()
     {
         var items = new ObservableCollection<string> { "a", "b", "c" };

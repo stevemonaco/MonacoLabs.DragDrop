@@ -57,4 +57,16 @@ public partial class CollectionDropOperation
         get => GetValue(ItemOrderProperty);
         set => SetValue(ItemOrderProperty, value);
     }
+
+    public static readonly StyledProperty<ItemFlow> ItemFlowProperty =
+        AvaloniaProperty.Register<CollectionDropOperation, ItemFlow>(nameof(ItemFlow), defaultValue: ItemFlow.Auto);
+
+    /// <summary>
+    /// How the control lays out its items, which decides the insertion zones and line. <c>Auto</c> infers it from the items panel; set it for a custom panel.
+    /// </summary>
+    public ItemFlow ItemFlow
+    {
+        get => GetValue(ItemFlowProperty);
+        set => SetValue(ItemFlowProperty, value);
+    }
 }

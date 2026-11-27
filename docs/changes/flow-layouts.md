@@ -67,9 +67,7 @@ ARCHITECTURE §5 and CLAUDE.md: the new page, and the flow inference in the `Col
 
 Each task first writes the listed tests and confirms they fail, then changes the code, updates the spec and cites the tests.
 
-1. **Flow inference.** A pure helper in `Internals/` mapping a panel to a flow, with plain tests, plus the override property.
-   - `ItemFlowTests` (theory over each panel and orientation)
-   - `CollectionDropTests.TheFlowPropertyOverridesTheInferredFlow`
+1. ~~**Flow inference.**~~ Done: DD-COLLECTION-067 to 072, the inference decisions. `ItemFlowTests` are `[AvaloniaFact]`s, since panels are controls. Nothing uses the flow yet; zones, gaps and the line do from task 2.
 2. **Zones.**
    - `CollectionDropTests.AHorizontalListSplitsItemsLeftAndRight`
    - `CollectionDropTests.RightToLeftMirrorsTheZones`
@@ -87,5 +85,4 @@ Each task first writes the listed tests and confirms they fail, then changes the
 
 ## Open questions
 
-- **The override property's name and values.** Candidates: `ItemFlow` (`Auto`, `Vertical`, `Horizontal`, `HorizontalWrap`, `VerticalWrap`), or `InsertionOrientation` (`Auto`, `Vertical`, `Horizontal`) with wrapping inferred from the panel regardless. Recommended: `ItemFlow`, because a custom wrapping panel needs to say it wraps.
-- **Where the flow helper lives**, given items-hosts.md will need the same inference for `ItemsRepeater` layouts (`StackLayout`, `UniformGridLayout`). Recommended: keep the panel-to-flow mapping in one internal helper that the items-hosts change extends with layouts.
+None. The property is `ItemFlow` (`Auto`, `Vertical`, `Horizontal`, `HorizontalWrap`, `VerticalWrap`), because a custom wrapping panel needs to say it wraps; the panel-to-flow mapping is one internal helper that items-hosts.md extends with `ItemsRepeater` layouts (both settled 2026-11-27).

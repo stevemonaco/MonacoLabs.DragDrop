@@ -12,6 +12,7 @@ sources:
   - MonacoLabs.DragDrop/Info/CollectionDragItem.cs
   - MonacoLabs.DragDrop/Operations/DraggedItems.cs
   - MonacoLabs.DragDrop/Operations/ItemOrder.cs
+  - MonacoLabs.DragDrop/Operations/ItemFlow.cs
   - MonacoLabs.DragDrop/Info/CollectionDropInfo.cs
   - MonacoLabs.DragDrop/Info/CollectionDropLocation.cs
   - MonacoLabs.DragDrop/Info/DropTargetOffset.cs
@@ -23,6 +24,7 @@ sources:
   - MonacoLabs.DragDrop/Internals/TargetIndexMemo.cs
   - MonacoLabs.DragDrop/Internals/AutoScroll.cs
   - MonacoLabs.DragDrop/Internals/DisplayIndexMap.cs
+  - MonacoLabs.DragDrop/Internals/ItemFlows.cs
 types:
   - CollectionDragOperation
   - CollectionDropOperation
@@ -30,6 +32,7 @@ types:
   - CollectionDragItem
   - DraggedItems
   - ItemOrder
+  - ItemFlow
   - CollectionDropInfo
   - CollectionDropLocation
   - DropTargetOffset
@@ -41,6 +44,7 @@ tests:
   - CollectionIndexRebaseTests
   - AutoScrollStepTests
   - DisplayIndexMapTests
+  - ItemFlowTests
   - EndToEndTests
   - AutoScrollTests
   - TreeDropTests
@@ -112,6 +116,19 @@ depends:
   - Tests: `EndToEndTests.ReorderingAnItemKeepsItSelected`, `EndToEndTests.ReorderingASelectionKeepsItSelected`, `EndToEndTests.MovingToAnotherListSelectsNothingThere`
 - **DD-COLLECTION-066** — In the sample, reordering an item or a multiple selection within the Simple Collections list shall leave the moved items selected, and dragging a multiple selection through a long list while it auto-scrolls shall dim only the dragged rows.
   - Tests: manual — real OLE drags on `DragDropSample/SimpleCollectionPage` and a long list in the sample. Checked on Win32 2026-11-27.
+
+### Drop side: flow
+
+- **DD-COLLECTION-067** — When `ItemFlow` is `Auto` and the control's items panel is a `StackPanel` or `VirtualizingStackPanel`, the drop operation's flow shall be `Horizontal` for a horizontal orientation and `Vertical` otherwise.
+  - Tests: `ItemFlowTests.AnOrientedPanelDecidesTheFlow`, `ItemFlowTests.AutoUsesThePanel`, `CollectionDropTests.TheFlowPropertyOverridesTheInferredFlow`
+- **DD-COLLECTION-068** — When `ItemFlow` is `Auto` and the items panel is a `WrapPanel`, the flow shall be `HorizontalWrap` for a horizontal orientation and `VerticalWrap` otherwise.
+  - Tests: `ItemFlowTests.AnOrientedPanelDecidesTheFlow`
+- **DD-COLLECTION-069** — When `ItemFlow` is `Auto` and the items panel is a `UniformGrid`, the flow shall be `HorizontalWrap`.
+  - Tests: `ItemFlowTests.AUniformGridFlowsInHorizontalLines`
+- **DD-COLLECTION-070** — When `ItemFlow` is `Auto` and the items panel is any other panel, or the control has no realized items panel, the flow shall be `Vertical`.
+  - Tests: `ItemFlowTests.AnyOtherPanelFlowsVertically`
+- **DD-COLLECTION-071** — When `ItemFlow` is set to anything but `Auto`, the drop operation shall use it as the flow instead of inferring one.
+  - Tests: `ItemFlowTests.ASetFlowWinsOverThePanel`, `CollectionDropTests.TheFlowPropertyOverridesTheInferredFlow`
 
 ### Drop side: hover
 
@@ -211,6 +228,8 @@ depends:
   - Tests: `CollectionDragTests.ByDefaultTheSourceTunnelsAndIgnoresHandledPresses`, `CollectionDragTests.AnAncestorThatHandlesTunnelingPressesKeepsTheGesture`
 - **DD-COLLECTION-052** (inherited) — When `ItemOrder` is not set, it shall be `Positional`.
   - Tests: `CollectionDropTests.ItemOrderDefaultsToPositional`
+- **DD-COLLECTION-072** (inherited) — When `ItemFlow` is not set, it shall be `Auto`.
+  - Tests: `CollectionDropTests.ItemFlowDefaultsToAuto`
 
 ## Invariants
 
@@ -249,6 +268,10 @@ depends:
 - **Reorders are all or nothing.** `Move` is used only when every payload's recorded origin is exact. Reason: a half-moved, half-inserted drop would need two reports at once, and these are exactly the conditions under which the moves are exact; anything else (a stale index, mixed origins, a transformed payload) inserts and removes as before.
 - **Reorders bypass `TransferPayloadIndexed`.** A subclass that overrides the insert hooks sees them for every drop except same-collection reorders with `Move`. Reason: the hooks insert a single payload, which a move is not.
 - **The reorder planner stays O(moved²).** Planning 10,000 moved items took 73 ms (large-collections, 2026-11-26), far less than the 10,000 `Move` calls it plans on a large collection. Rejected: a cleverer planner for no measurable gain.
+- **The flow is inferred from the items panel, with an override.** Reason: every built-in panel states its flow, so most apps need no setting, and a custom panel can still declare one with `ItemFlow`. Rejected: a required property on every horizontal list (easy to forget, and a missed setting is the vertical-only bug this replaced).
+- **`ItemFlow` names wrapping, not just an orientation.** Its values are `Auto`, `Vertical`, `Horizontal`, `HorizontalWrap` and `VerticalWrap`. Reason: a custom wrapping panel needs to say that it wraps. Rejected: an `InsertionOrientation` of `Vertical` or `Horizontal` with wrapping always inferred from the panel. The panel-to-flow mapping lives in one internal helper (`Internals/ItemFlows`), which items-hosts.md extends with `ItemsRepeater` layouts.
+- **`UniformGrid` flows in horizontal lines.** Reason: it arranges its children row-major.
+- **`Grid` and `Canvas` are not flows.** Items placed by row and column or by coordinates have no insertion order to show, so they fall back to vertical; they belong to custom surfaces (custom-surfaces.md).
 - **Payloads come from the containers and the selection, not `Payload`.** Reason: `Payload` or `SelectedItem` can differ from the items being dragged, and each payload must match its `CollectionDragItem` index or the wrong item is removed.
 - **Drag the selection only when the pressed item is in it.** Reason: pressing an unselected item already makes it the selection (DD-DRAG-009), and dragging a selection the pointer is not on would surprise. Matches Explorer.
 - **What a drag carries is named by an enum.** `DraggedItems` is `SelectedItems` or `PressedItem`. Reason: the setting reads as the choice it makes, in code and XAML. Rejected: a `DragsSelection` bool, whose false value does not say that only the pressed item is dragged.
