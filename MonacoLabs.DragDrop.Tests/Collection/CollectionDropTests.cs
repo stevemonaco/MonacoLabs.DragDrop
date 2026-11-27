@@ -158,7 +158,106 @@ public class CollectionDropTests
         DropOn(window, Top(window, Container(list, 2)));
 
         Assert.Equal(["a", "b", "x", "c"], items);
-        Assert.False(((IndexMappingSpyDropOperation)DragDrop.GetDropOperation(list)!).Mapped);
+        Assert.Empty(((IndexMappingSpyDropOperation)DragDrop.GetDropOperation(list)!).Mapped);
+    }
+
+    [AvaloniaFact]
+    public void HoveringOneRowMapsItOnce()
+    {
+        var items = new List<string> { "a", "b", "c", "d", "e" };
+        var operation = new IndexMappingSpyDropOperation { TargetCollection = items };
+        var (window, list) = ShowList(operation, new List<string> { "b", "d" });
+        using var drag = window.SimulateDrag(DragData.For(new CollectionDragOperation(), "x"));
+
+        drag.Enter(Top(window, Container(list, 1)));
+        drag.Over(Top(window, Container(list, 1)));
+        drag.Over(Top(window, Container(list, 1)));
+        drag.Drop(Top(window, Container(list, 1)));
+
+        Assert.Equal([1], operation.Mapped);
+        Assert.Equal(["a", "b", "c", "x", "d", "e"], items);
+    }
+
+    [AvaloniaFact]
+    public void ReturningToARowReusesItsMapping()
+    {
+        var items = new List<string> { "a", "b", "c", "d", "e" };
+        var operation = new IndexMappingSpyDropOperation { TargetCollection = items };
+        var (window, list) = ShowList(operation, new List<string> { "b", "d" });
+        using var drag = window.SimulateDrag(DragData.For(new CollectionDragOperation(), "x"));
+
+        drag.Enter(Top(window, Container(list, 1)));
+        drag.Over(Top(window, Container(list, 0)));
+        drag.Over(Top(window, Container(list, 1)));
+        drag.Over(Top(window, Container(list, 0)));
+
+        Assert.Equal([1, 0], operation.Mapped);
+    }
+
+    [AvaloniaFact]
+    public void ANewHoverMapsAgain()
+    {
+        var items = new List<string> { "a", "b", "c", "d", "e" };
+        var operation = new IndexMappingSpyDropOperation { TargetCollection = items };
+        var (window, list) = ShowList(operation, new List<string> { "b", "d" });
+        using var drag = window.SimulateDrag(DragData.For(new CollectionDragOperation(), "x"));
+
+        drag.Enter(Top(window, Container(list, 1)));
+        drag.Leave(Top(window, Container(list, 1)));
+        drag.Enter(Top(window, Container(list, 1)));
+
+        Assert.Equal([1, 1], operation.Mapped);
+    }
+
+    [AvaloniaFact]
+    public void AChangeToTheCollectionDuringAHoverMapsAgain()
+    {
+        var items = new ObservableCollection<string> { "a", "b", "c", "d", "e" };
+        var operation = new IndexMappingSpyDropOperation { TargetCollection = items };
+        var (window, list) = ShowList(operation, new List<string> { "b", "d" });
+        using var drag = window.SimulateDrag(DragData.For(new CollectionDragOperation(), "x"));
+
+        drag.Enter(Top(window, Container(list, 1)));
+        items.Move(4, 0);
+        drag.Drop(Top(window, Container(list, 1)));
+
+        Assert.Equal([1, 1], operation.Mapped);
+        Assert.Equal(["e", "a", "b", "c", "x", "d"], items);
+    }
+
+    [AvaloniaFact]
+    public void AChangeToTheShownItemsDuringAHoverMapsAgain()
+    {
+        var items = new List<string> { "a", "b", "c", "d", "e" };
+        var shown = new ObservableCollection<string> { "b", "d" };
+        var operation = new IndexMappingSpyDropOperation { TargetCollection = items };
+        var (window, list) = ShowList(operation, shown);
+        using var drag = window.SimulateDrag(DragData.For(new CollectionDragOperation(), "x"));
+
+        var point = Top(window, Container(list, 1));
+        drag.Enter(point);
+        shown[1] = "e";
+        window.UpdateLayout();
+        drag.Drop(point);
+
+        Assert.Equal([1, 1], operation.Mapped);
+        Assert.Equal(["a", "b", "c", "d", "x", "e"], items);
+    }
+
+    [AvaloniaFact]
+    public void ACountChangeInACollectionThatDoesNotNotifyMapsAgain()
+    {
+        var items = new List<string> { "a", "b", "c", "d", "e" };
+        var operation = new IndexMappingSpyDropOperation { TargetCollection = items };
+        var (window, list) = ShowList(operation, new List<string> { "b", "d" });
+        using var drag = window.SimulateDrag(DragData.For(new CollectionDragOperation(), "x"));
+
+        drag.Enter(Top(window, Container(list, 1)));
+        items.Insert(0, "z");
+        drag.Drop(Top(window, Container(list, 1)));
+
+        Assert.Equal([1, 1], operation.Mapped);
+        Assert.Equal(["z", "a", "b", "c", "x", "d", "e"], items);
     }
 
     [AvaloniaFact]
@@ -923,11 +1022,11 @@ public class CollectionDropTests
 
     private sealed class IndexMappingSpyDropOperation : CollectionDropOperation
     {
-        public bool Mapped { get; private set; }
+        public List<int> Mapped { get; } = [];
 
         protected override int? ResolveTargetIndex(IList collection, int displayIndex)
         {
-            Mapped = true;
+            Mapped.Add(displayIndex);
             return base.ResolveTargetIndex(collection, displayIndex);
         }
     }

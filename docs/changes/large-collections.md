@@ -49,8 +49,7 @@ The sample's Large Collection page gets a "Live feed" toggle that inserts a row 
 - Done: DD-COLLECTION-057 (one batch per collection), DD-COLLECTION-049 (`ResolveSourceIndexes`), with the decisions "The drag side maps a selection in one batch", "Batch mapping groups requests by item" and the updated "Overridable mappings".
 - Done: DD-COLLECTION-058 (a drag start resolves its items once).
 - Done: DD-COLLECTION-059 (rebasing), DD-COLLECTION-060 (frozen when the drop begins), DD-COLLECTION-005 (`:dragging` indexes rebase), DD-COLLECTION-009 (one-pass fallback), with their decisions; the `:dragging` decision no longer assumes collections don't change during a drag.
-- Added: "During a hover, the drop operation shall call `ResolveTargetIndex` at most once per display index, reusing its result until the hover ends, the drop completes, the target collection or the control's items report a change, or, for those that don't notify, their count changes."
-- Decisions: add the decisions above; update "Overridable mappings" for the batch hook; narrow "collections don't change during a drag" (collection-fixes' "Track dragged items by display index") to collections that don't notify.
+- Done: DD-COLLECTION-061 (a hover maps each row once), with the decisions "A hover maps each row once" and "The hover memo listens for changes where it can".
 
 **DD-DROP**
 - Added: "The base `TryGetPayloads` shall read a drag's payloads from its data transfer at most once per drag and target, and run its type check on every call."
@@ -64,12 +63,7 @@ Each task first writes the listed tests and confirms they fail, then changes the
 1. ~~**Map a selection in one pass.**~~ Done: DD-COLLECTION-057, 049 and their decisions. Headless Release, 1M rows half shown: 1,000 random rows map in 45 ms, 10,000 in 29 ms, all 500,000 in 229 ms.
 2. ~~**Resolve once per drag start.**~~ Done: DD-COLLECTION-058.
 3. ~~**Follow live collections.**~~ Done: DD-COLLECTION-059, 060, 005, 009 and their decisions, and the sample's Live feed toggle. Rebasing stops when the drop begins (DD-COLLECTION-060), because the drop's own changes are already accounted for by removal; `EndToEndTests.ACommandThatInsertsAboveTheOriginalRemovesTheOriginal` covers that. `:dragging` now rebases from the items view instead of following `ContainerIndexChanged`.
-4. **Map each hovered row once.**
-   - `CollectionDropTests.HoveringOneRowMapsItOnce`
-   - `CollectionDropTests.ReturningToARowReusesItsMapping`
-   - `CollectionDropTests.ANewHoverMapsAgain`
-   - `CollectionDropTests.AChangeToTheCollectionDuringAHoverMapsAgain`
-   - `CollectionDropTests.ACountChangeInACollectionThatDoesNotNotifyMapsAgain`
+4. ~~**Map each hovered row once.**~~ Done: DD-COLLECTION-061 and its decisions, plus `CollectionDropTests.AChangeToTheShownItemsDuringAHoverMapsAgain` for the control's items.
 5. **Read payloads once per drag.**
    - `DropTargetTests.PayloadsAreReadFromTheDragDataOncePerDrag`
    - `DropTargetTests.TryGetPayloadsOverridesStillRunOnEveryEvaluation`
