@@ -12,6 +12,7 @@ public partial class MainWindowViewModel : ObservableObject
         new SimpleCollectionPageViewModel(),
         new ListBoxPageViewModel(),
         new FilteredCollectionPageViewModel(),
+        new LargeCollectionPageViewModel(),
         new TreeViewPageViewModel(),
         new TreeToTreePageViewModel(),
         new DesktopPageViewModel()
