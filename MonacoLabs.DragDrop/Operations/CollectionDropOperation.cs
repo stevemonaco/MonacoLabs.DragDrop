@@ -284,10 +284,15 @@ public partial class CollectionDropOperation : DropOperationBase
         AttachedControl is ItemsControl items ? DisplayIndexMap.ToCollectionIndex(items.ItemsView, collection, displayIndex) : displayIndex;
 
     /// <summary>
-    /// Decides where the payload lands relative to the hovered container from the pointer position over its insertion target.
+    /// Decides where the payload lands relative to the hovered container from the pointer position over its insertion target: before it in
+    /// the first half along the flow's line (<see cref="ItemFlow"/>), after it in the second.
     /// </summary>
-    protected virtual DropTargetOffset GetDropOffset(Control container, Point position, Size size) =>
-        position.Y < size.Height / 2 ? DropTargetOffset.BeforeTarget : DropTargetOffset.AfterTarget;
+    protected virtual DropTargetOffset GetDropOffset(Control container, Point position, Size size)
+    {
+        // Avalonia mirrors a right-to-left control, so X in the container's own coordinates already runs in its flow direction
+        var first = ResolveItemFlow() is ItemFlow.Horizontal or ItemFlow.HorizontalWrap ? position.X < size.Width / 2 : position.Y < size.Height / 2;
+        return first ? DropTargetOffset.BeforeTarget : DropTargetOffset.AfterTarget;
+    }
 
     /// <summary>
     /// Gets the control that <see cref="ItemDropAdorner"/> is drawn over for a hovered container.

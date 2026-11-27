@@ -388,6 +388,55 @@ public class CollectionDropTests
         Assert.DoesNotContain(":droptop", container.Classes);
     }
 
+    [AvaloniaTheory]
+    [InlineData(0.25, 0.9, "a,x,b,c")]
+    [InlineData(0.75, 0.1, "a,b,x,c")]
+    public void AHorizontalListSplitsItemsLeftAndRight(double fromLeft, double fromTop, string expected)
+    {
+        var items = new List<string> { "a", "b", "c" };
+        var (window, list) = ShowFlowList(new CollectionDropOperation { TargetCollection = items }, items, () => new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal });
+        using var drag = window.SimulateDrag(DragData.For(new CollectionDragOperation(), "x"));
+
+        drag.Enter(OnScreen(window, Container(list, 1), fromLeft, fromTop));
+        drag.Drop(OnScreen(window, Container(list, 1), fromLeft, fromTop));
+
+        Assert.Equal(expected, string.Join(",", items));
+    }
+
+    [AvaloniaTheory]
+    [InlineData(0.75, 0.9, "a,x,b,c")]
+    [InlineData(0.25, 0.1, "a,b,x,c")]
+    public void RightToLeftMirrorsTheZones(double fromLeft, double fromTop, string expected)
+    {
+        var items = new List<string> { "a", "b", "c" };
+        var (window, list) = ShowFlowList(new CollectionDropOperation { TargetCollection = items }, items, () => new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal });
+        list.FlowDirection = FlowDirection.RightToLeft;
+        window.UpdateLayout();
+        using var drag = window.SimulateDrag(DragData.For(new CollectionDragOperation(), "x"));
+
+        drag.Enter(OnScreen(window, Container(list, 1), fromLeft, fromTop));
+        drag.Drop(OnScreen(window, Container(list, 1), fromLeft, fromTop));
+
+        Assert.Equal(expected, string.Join(",", items));
+    }
+
+    [AvaloniaTheory]
+    [InlineData(Avalonia.Layout.Orientation.Horizontal, 0.75, 0.1, "a,b,x,c")]
+    [InlineData(Avalonia.Layout.Orientation.Horizontal, 0.25, 0.9, "a,x,b,c")]
+    [InlineData(Avalonia.Layout.Orientation.Vertical, 0.1, 0.75, "a,b,x,c")]
+    [InlineData(Avalonia.Layout.Orientation.Vertical, 0.9, 0.25, "a,x,b,c")]
+    public void AWrappingListSplitsItemsAlongTheLine(Avalonia.Layout.Orientation orientation, double fromLeft, double fromTop, string expected)
+    {
+        var items = new List<string> { "a", "b", "c" };
+        var (window, list) = ShowFlowList(new CollectionDropOperation { TargetCollection = items }, items, () => new WrapPanel { Orientation = orientation });
+        using var drag = window.SimulateDrag(DragData.For(new CollectionDragOperation(), "x"));
+
+        drag.Enter(OnScreen(window, Container(list, 1), fromLeft, fromTop));
+        drag.Drop(OnScreen(window, Container(list, 1), fromLeft, fromTop));
+
+        Assert.Equal(expected, string.Join(",", items));
+    }
+
     [AvaloniaFact]
     public void WithoutAHoveredContainerTheDropAppendsAfterTheItems()
     {
@@ -991,6 +1040,29 @@ public class CollectionDropTests
         };
         DragDrop.SetDropOperation(list, operation);
         return (TestWindow.Show(list), list);
+    }
+
+    // Items 40 by 30 DIPs in the given panel, so a 150-wide list fits three to a horizontal line
+    private static (Window, ListBox) ShowFlowList(CollectionDropOperation operation, IEnumerable items, Func<Panel> panel)
+    {
+        var list = new ListBox
+        {
+            ItemsSource = items,
+            Width = 150,
+            Height = 250,
+            ItemsPanel = new FuncTemplate<Panel?>(panel),
+            ItemTemplate = new FuncDataTemplate<object>((_, _) => new Border { Width = 40, Height = 30 })
+        };
+        DragDrop.SetDropOperation(list, operation);
+        return (TestWindow.Show(list), list);
+    }
+
+    // A window point at fractions of the container's on-screen extent, measured from its visual left and top whatever the flow direction
+    private static Point OnScreen(Window window, Control container, double fromLeft, double fromTop)
+    {
+        var a = window.PointIn(container, new Point(0, 0));
+        var b = window.PointIn(container, new Point(container.Bounds.Width, container.Bounds.Height));
+        return new Point(Math.Min(a.X, b.X) + Math.Abs(b.X - a.X) * fromLeft, Math.Min(a.Y, b.Y) + Math.Abs(b.Y - a.Y) * fromTop);
     }
 
     private static Control Container(ListBox list, int index) => list.ContainerFromIndex(index)!;

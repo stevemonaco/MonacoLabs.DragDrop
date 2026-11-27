@@ -136,8 +136,8 @@ depends:
   - Tests: `CollectionDropTests.ItemsCanBeReorderedWithinOneList`
 - **DD-COLLECTION-013** — While a drag meant for the target is over it, the drop operation shall find the hovered item container: the topmost logical ancestor of the event source below the attached control, or none when that is part of the attached control's own template.
   - Tests: `CollectionDropTests.TheHoveredContainerIsTheItemContainerUnderThePointer`
-- **DD-COLLECTION-014** — While an item container is hovered, the drop operation shall set the offset to `BeforeTarget` when the pointer is in the top half of the container and `AfterTarget` otherwise.
-  - Tests: `CollectionDropTests.TheTopHalfOfAContainerIsBeforeItAndTheBottomHalfAfterIt`
+- **DD-COLLECTION-014** — While an item container is hovered, the drop operation shall set the offset to `BeforeTarget` when the pointer is in the first half of the container's insertion target along the flow's line direction, and `AfterTarget` otherwise: the top half for a `Vertical` or `VerticalWrap` flow, and for a `Horizontal` or `HorizontalWrap` flow the left half left to right, or the right half when the control's `FlowDirection` is `RightToLeft`.
+  - Tests: `CollectionDropTests.TheTopHalfOfAContainerIsBeforeItAndTheBottomHalfAfterIt`, `CollectionDropTests.AHorizontalListSplitsItemsLeftAndRight`, `CollectionDropTests.RightToLeftMirrorsTheZones`, `CollectionDropTests.AWrappingListSplitsItemsAlongTheLine`
 - **DD-COLLECTION-015** — While no item container is hovered, the offset shall be `AfterTarget`.
   - Tests: `CollectionDropTests.WithoutAHoveredContainerTheDropAppendsAfterTheItems`
 - **DD-COLLECTION-016** — While an item container is hovered, the drop operation shall set `:dropover` on it, plus `:droptop`, `:dropbottom` or `:dropinside` for the `BeforeTarget`, `AfterTarget` or `OnTarget` offset, only while the drop is valid.
@@ -247,6 +247,7 @@ depends:
 - Only a `ListBox` exposes its selection model, so other selecting controls drag the pressed item even with several items selected.
 - The selection is read when the drag starts, after the press has updated it: a plain press on an unselected item makes it the only selection (DD-DRAG-009), so it drags alone, and a Ctrl-press adds it to the selection, which then drags as a whole.
 - A drop into another control doesn't change selection: the target doesn't select the dropped items, and the source keeps whatever selection survives the removal. Only a reorder within one control reselects (DD-COLLECTION-065).
+- An item container (or insertion target) whose own `FlowDirection` differs from its list's is mirrored relative to it, so its horizontal zones follow its own direction rather than the list's.
 - A reorder within a `ListBox` that shows a filtered or sorted view reselects each dragged item at the first position the view shows an equal item, so with repeated equal values it can select another equal row.- The scroll viewer is looked up when a hover starts and kept until it ends, so a control re-templated in the middle of a hover keeps scrolling the old viewer until the drag leaves.
 - DD-COLLECTION-047 covers only what runs inside the drop handler. A `PayloadCommand` that inserts after an `await`, or app code that inserts before the selected item at any other time, still hits the Avalonia bug it works around.
 
@@ -272,6 +273,7 @@ depends:
 - **`ItemFlow` names wrapping, not just an orientation.** Its values are `Auto`, `Vertical`, `Horizontal`, `HorizontalWrap` and `VerticalWrap`. Reason: a custom wrapping panel needs to say that it wraps. Rejected: an `InsertionOrientation` of `Vertical` or `Horizontal` with wrapping always inferred from the panel. The panel-to-flow mapping lives in one internal helper (`Internals/ItemFlows`), which items-hosts.md extends with `ItemsRepeater` layouts.
 - **`UniformGrid` flows in horizontal lines.** Reason: it arranges its children row-major.
 - **`Grid` and `Canvas` are not flows.** Items placed by row and column or by coordinates have no insertion order to show, so they fall back to vertical; they belong to custom surfaces (custom-surfaces.md).
+- **Right-to-left zones come from Avalonia's mirroring.** The split reads the pointer in the insertion target's own coordinates, which Avalonia mirrors for a right-to-left control, so the first half is already on the right. Reason: reading `FlowDirection` as well would mirror twice. Rejected: comparing window coordinates and flipping by `FlowDirection`.
 - **Payloads come from the containers and the selection, not `Payload`.** Reason: `Payload` or `SelectedItem` can differ from the items being dragged, and each payload must match its `CollectionDragItem` index or the wrong item is removed.
 - **Drag the selection only when the pressed item is in it.** Reason: pressing an unselected item already makes it the selection (DD-DRAG-009), and dragging a selection the pointer is not on would surprise. Matches Explorer.
 - **What a drag carries is named by an enum.** `DraggedItems` is `SelectedItems` or `PressedItem`. Reason: the setting reads as the choice it makes, in code and XAML. Rejected: a `DragsSelection` bool, whose false value does not say that only the pressed item is dragged.
@@ -312,7 +314,7 @@ depends:
 ## Non-goals
 
 - Cloning payloads automatically on Copy. `CreateCopy` is the hook (DD-COLLECTION-030).
-- Horizontal insertion zones for wrap or horizontal panels. `GetDropOffset` is virtual for that.
+- `Grid` and `Canvas` items panels: items placed by row and column or by coordinates have no insertion order (see custom-surfaces.md).
 - Filtered or sorted trees. Trees read every collection from the tree (DD-TREE), so `TreeDragOperation` keeps display indexes.
 - Drag sources nested in another drag source's items (a `ListBox` inside an outer `ListBox`'s item). The outer collection operation tunnels first and starts the drag, so the inner list never drags its own items. Too niche to justify arbitrating between sources; a drag handle on the outer item (`RequiresDragHandle`) avoids it.
 

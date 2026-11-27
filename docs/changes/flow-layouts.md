@@ -68,10 +68,7 @@ ARCHITECTURE §5 and CLAUDE.md: the new page, and the flow inference in the `Col
 Each task first writes the listed tests and confirms they fail, then changes the code, updates the spec and cites the tests.
 
 1. ~~**Flow inference.**~~ Done: DD-COLLECTION-067 to 072, the inference decisions. `ItemFlowTests` are `[AvaloniaFact]`s, since panels are controls. Nothing uses the flow yet; zones, gaps and the line do from task 2.
-2. **Zones.**
-   - `CollectionDropTests.AHorizontalListSplitsItemsLeftAndRight`
-   - `CollectionDropTests.RightToLeftMirrorsTheZones`
-   - `CollectionDropTests.AWrappingListSplitsItemsAlongTheLine`
+2. ~~**Zones.**~~ Done: DD-COLLECTION-014, the right-to-left decision, and the `Grid`/`Canvas` non-goal replacing the horizontal-zones one. Right-to-left needed no code: Avalonia mirrors the control, so the container's own X already runs in its flow direction.
 3. **Gaps.**
    - `CollectionDropTests.TheGapBetweenTwoItemsInsertsBetweenThem`
    - `CollectionDropTests.TheGapBetweenLinesUsesTheNearestLine`
