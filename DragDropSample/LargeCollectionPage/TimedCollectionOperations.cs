@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Selection;
 using Avalonia.Input;
 using DragDropSample.ViewModels;
 using MonacoLabs.DragDrop;
@@ -37,10 +38,21 @@ public class TimedCollectionDragOperation : CollectionDragOperation
 
     protected override void RemoveOriginals(IList collection, IReadOnlyList<int> indexes)
     {
-        if (BulkRemoval && collection is BulkObservableCollection<RowItemViewModel> rows)
-            rows.RemoveAt(indexes);
-        else
+        if (!BulkRemoval || collection is not BulkObservableCollection<RowItemViewModel> rows)
+        {
             base.RemoveOriginals(collection, indexes);
+            return;
+        }
+
+        // Avalonia 12.2's ListBox restores its selection after a Reset with an IndexOf per selected item, and clearing it is quadratic,
+        // so the list gets a fresh selection, and the old one stops following the items
+        if (AttachedControl is ListBox { Selection: var selection } list)
+        {
+            list.Selection = new SelectionModel<object?> { SingleSelect = false };
+            selection.Source = null;
+        }
+
+        rows.RemoveAt(indexes);
     }
 
     // Resolving the payloads is the first step of a drag start, and the drag visual is resolved once the data transfer is built

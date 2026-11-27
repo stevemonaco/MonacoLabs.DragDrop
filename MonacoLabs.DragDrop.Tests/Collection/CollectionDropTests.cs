@@ -94,6 +94,26 @@ public class CollectionDropTests
     }
 
     [AvaloniaFact]
+    public void ADropReadsEachDraggedItemAFixedNumberOfTimes()
+    {
+        const int Dragged = 200;
+        var source = Enumerable.Range(0, Dragged).Select(i => $"s{i}").ToList();
+        var target = new ObservableCollection<string> { "a" };
+        var (window, list) = ShowList(new CollectionDropOperation { TargetCollection = target }, target);
+        var operation = new CollectionDragOperation { SourceCollection = source };
+        var origins = new CountingDragItems(source.Select((x, i) => new CollectionDragItem(x, source, i, null)));
+        using var drag = window.SimulateDrag(DragData.For(operation, [.. source],
+            new CollectionDragInfo { DragOperation = operation, DragIds = [.. operation.InteractionIds], Items = origins }));
+        drag.Enter(Top(window, Container(list, 0)));
+        var before = origins.Reads;
+
+        drag.Drop(Top(window, Container(list, 0)));
+
+        Assert.Equal(Dragged + 1, target.Count);
+        Assert.InRange(origins.Reads - before, Dragged, 10 * Dragged);
+    }
+
+    [AvaloniaFact]
     public void ACollectionWithoutMoveStillInsertsAndRemoves()
     {
         var items = new List<string> { "a", "b", "c" };
@@ -911,6 +931,36 @@ public class CollectionDropTests
         Assert.DoesNotContain(":dropover", list.Classes);
         Assert.False(operation.ItemDropAdorner.IsAttached);
         Assert.False(operation.DropAdorner!.IsAttached);
+    }
+
+    // Counts every item read, by index or by enumeration
+    private sealed class CountingDragItems(IEnumerable<CollectionDragItem> items) : IReadOnlyList<CollectionDragItem>
+    {
+        private readonly List<CollectionDragItem> _items = [.. items];
+
+        public int Reads { get; private set; }
+
+        public int Count => _items.Count;
+
+        public CollectionDragItem this[int index]
+        {
+            get
+            {
+                Reads++;
+                return _items[index];
+            }
+        }
+
+        public IEnumerator<CollectionDragItem> GetEnumerator()
+        {
+            foreach (var item in _items)
+            {
+                Reads++;
+                yield return item;
+            }
+        }
+
+        IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
     }
 
     private static (Window, ListBox) ShowList(CollectionDropOperation operation, IEnumerable items)

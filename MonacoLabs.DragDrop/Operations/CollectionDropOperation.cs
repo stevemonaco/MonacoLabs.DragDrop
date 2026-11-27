@@ -149,7 +149,7 @@ public partial class CollectionDropOperation : DropOperationBase
 
         for (var i = 0; i < values.Count; i++)
         {
-            var origin = origins?.ElementAtOrDefault(i);
+            var origin = origins is not null && i < origins.Count ? origins[i] : null;
             var actualIndex = nextIndex is int index
                 ? TransferPayloadIndexed(values[i], location.Collection, index, origin?.Collection, origin?.Index)
                 : TransferPayload(values[i], location.Collection, origin?.Collection, origin?.Index);
