@@ -66,6 +66,7 @@ Each task first writes the listed tests and confirms they fail, then changes the
 4. ~~**Map each hovered row once.**~~ Done: DD-COLLECTION-061 and its decisions, plus `CollectionDropTests.AChangeToTheShownItemsDuringAHoverMapsAgain` for the control's items.
 5. ~~**Read payloads once per drag.**~~ Done: DD-DROP-041 and its decision. The cache is shared by every target, keyed weakly by the data transfer, rather than per target.
 6. **Manual check on the Large Collection page** (1M rows, filter "otter", Debug build): select 1,000 and 10,000 random rows and drag; Ctrl+A on the filtered view and drag; hover across rows; repeat with Live feed on. Record drag start, hover average and max, drop and removal in this proposal before closing. Removing tens of thousands of rows from a 1M list is expected to stay slow (one `RemoveAt` and notification each, see Decisions); if it's unusable, it becomes a follow-up proposal.
+   - 2026-11-27: everything but large drops looked good. Dropping about 100k rows froze: `:dragging` tracking still rebased every tracked index on each removal (5.7 ms per removal with 100k tracked, Release). It now ends when the drop begins, with the index rebasing (DD-COLLECTION-005, 060, `CollectionDragTests.DraggingEndsWhenTheDropBegins`). What remains is per item: 100k `RemoveAt` on a 1M `ObservableCollection` took 3.7 s (Release), and the sample's filtered view does about as much again following each removal. To re-check.
 7. **Close.** Specs cite every test, this proposal is deleted.
 
 ## Open questions

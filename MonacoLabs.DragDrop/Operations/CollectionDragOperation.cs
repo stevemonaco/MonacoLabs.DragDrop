@@ -84,13 +84,20 @@ public class CollectionDragOperation : DragOperationBase
 
         var items = info.Items as RebasingDragItems;
         items?.Start();
-        return new DragTracking(info.Slots.Count > 0 ? new DraggedContainers(info.Slots, DragVisualOf) : null, items);
+        return info.Tracking = new DragTracking(info.Slots.Count > 0 ? new DraggedContainers(info.Slots, DragVisualOf) : null, items);
     }
 
+    // Ends when the drop begins (CollectionDragInfo.EndTracking) or when the drag ends, whichever comes first
     private sealed class DragTracking(DraggedContainers? containers, RebasingDragItems? items) : IDisposable
     {
+        private bool _disposed;
+
         public void Dispose()
         {
+            if (_disposed)
+                return;
+
+            _disposed = true;
             containers?.Dispose();
             items?.Stop();
         }

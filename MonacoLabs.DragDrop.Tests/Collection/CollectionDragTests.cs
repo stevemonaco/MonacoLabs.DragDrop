@@ -342,6 +342,21 @@ public class CollectionDragTests
     }
 
     [AvaloniaFact]
+    public void DraggingEndsWhenTheDropBegins()
+    {
+        var items = new ObservableCollection<string>(Enumerable.Range(0, 10).Select(x => $"item {x}"));
+        var (window, list, target, drop) = ShowLive(items, 1, 3);
+        string[]? draggingAtDrop = null;
+        drop.PayloadCommand = new RelayCommand(_ => draggingAtDrop = DraggingRows(list));
+        using var drag = StartHeldDrag(window, list, 3, target);
+        Assert.Equal(["item 1", "item 3"], DraggingRows(list));
+
+        drag.Release();
+
+        Assert.Equal([], draggingAtDrop!);
+    }
+
+    [AvaloniaFact]
     public void DraggedItemsDefaultsToSelectedItems() => Assert.Equal(DraggedItems.SelectedItems, new CollectionDragOperation().DraggedItems);
 
     [AvaloniaFact]

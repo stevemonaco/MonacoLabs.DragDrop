@@ -265,8 +265,8 @@ public abstract partial class DragOperationBase : AvaloniaObject, IDragOperation
     /// </summary>
     protected virtual Control? ResolveDragVisual(PointerPressedEventArgs pressedEventArgs) => AttachedControl;
 
-    // Keeps :dragging on the other controls that show dragged items, and the drag info in step with its collections, until disposed.
-    // Starts after the session's snapshot, and ends before a drop outside removes anything
+    // Keeps :dragging on the other controls that show dragged items, and the drag info in step with its collections, until disposed or a drop
+    // begins. Starts after the session's snapshot, and ends before a drop outside removes anything
     private protected virtual IDisposable? BeginDragging(DragInfo dragInfo) => null;
 
     /// <summary>

@@ -20,6 +20,9 @@ public class CollectionDragInfo : DragInfo
 
     internal IReadOnlyList<DraggedSlot> Slots { get; init; } = [];
 
-    // The drop's own transfer and removal account for their changes, so indexes stop following the collections when it begins
-    internal void FreezeIndexes() => (Items as RebasingDragItems)?.Stop();
+    // Index rebasing and :dragging, set while the drag runs
+    internal IDisposable? Tracking { get; set; }
+
+    // The drop's own transfer and removal account for their changes, and following each of thousands of removals costs O(dragged) apiece
+    internal void EndTracking() => Tracking?.Dispose();
 }
