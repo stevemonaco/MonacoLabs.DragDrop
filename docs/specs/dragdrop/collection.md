@@ -75,6 +75,8 @@ depends:
   - Tests: `CollectionDragTests.TheDragVisualIsThePressedContainer`, `CollectionDragTests.OnAControlThatIsNotAnItemsControlTheDragVisualIsTheControl`, `CollectionDragTests.EveryRealizedDraggedContainerIsDragging`, `CollectionDragTests.ScrollingDuringADragMovesDraggingWithTheItems`, `CollectionDragTests.ADraggedItemRealizedDuringTheDragIsMarkedDragging`, `TreeDragTests.ScrollingAVirtualizedTreeDuringADragMovesDraggingWithTheNodes`
 - **DD-COLLECTION-006** — The drag's `CollectionDragInfo` shall carry the pressed container and, per payload and in payload order, a `CollectionDragItem` with the item, its collection (`SourceCollection`), its index in that collection (DD-COLLECTION-049) and its container when realized.
   - Tests: `CollectionDragTests.TheDragInfoCarriesTheItemItsCollectionIndexAndContainer`, `CollectionDragTests.DraggingASelectedItemCarriesTheWholeSelectionInIndexOrder`, `CollectionDragTests.ADragFromAFilteredViewRecordsCollectionIndexes`
+- **DD-COLLECTION-058** — A drag start shall resolve its dragged items, and map their indexes (DD-COLLECTION-057), once for both its payloads and its metadata.
+  - Tests: `CollectionDragTests.ADragStartResolvesItsItemsOnce`
 
 ### Drag-side completion
 

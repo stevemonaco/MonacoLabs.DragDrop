@@ -47,7 +47,7 @@ The sample's Large Collection page gets a "Live feed" toggle that inserts a row 
 
 **DD-COLLECTION**
 - Done: DD-COLLECTION-057 (one batch per collection), DD-COLLECTION-049 (`ResolveSourceIndexes`), with the decisions "The drag side maps a selection in one batch", "Batch mapping groups requests by item" and the updated "Overridable mappings".
-- Added: "A drag start shall resolve its dragged items once, for both its payloads and its metadata."
+- Done: DD-COLLECTION-058 (a drag start resolves its items once).
 - Added: "While a drag runs, the drag operation shall rebase the recorded index of every original whose collection implements `INotifyCollectionChanged`: shift it by the items inserted at or before it and removed before it, and forget it when the original itself is removed or replaced or the collection resets."
 - Changed **DD-COLLECTION-005**: the display indexes of unrealized dragged rows follow the attached control's items the same way.
 - Changed **DD-COLLECTION-009**: the equality fallback finds every original that needs it in one pass over the collection.
@@ -64,8 +64,7 @@ The sample's Large Collection page gets a "Live feed" toggle that inserts a row 
 Each task first writes the listed tests and confirms they fail, then changes the code, updates the spec and cites the tests. Cost is tested by counting work (reads of the view and the collection, data transfer reads, hook calls), not by timing.
 
 1. ~~**Map a selection in one pass.**~~ Done: DD-COLLECTION-057, 049 and their decisions. Headless Release, 1M rows half shown: 1,000 random rows map in 45 ms, 10,000 in 29 ms, all 500,000 in 229 ms.
-2. **Resolve once per drag start.**
-   - `CollectionDragTests.ADragStartResolvesItsItemsOnce`
+2. ~~**Resolve once per drag start.**~~ Done: DD-COLLECTION-058.
 3. **Follow live collections.** Rebase recorded indexes and unrealized `:dragging` indexes; removal's fallback in one pass; the sample's Live feed toggle.
    - `CollectionIndexRebaseTests` (theory: inserts and removals before, at and after an original, moves, replacements, resets)
    - `CollectionDragTests.InsertingAboveDuringADragKeepsTheRecordedIndexesExact`

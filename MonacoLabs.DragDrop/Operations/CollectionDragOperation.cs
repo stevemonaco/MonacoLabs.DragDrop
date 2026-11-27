@@ -14,6 +14,8 @@ namespace MonacoLabs.DragDrop;
 /// </summary>
 public class CollectionDragOperation : DragOperationBase
 {
+    private (RoutedEventArgs Pressed, IReadOnlyList<DragEntry> Entries)? _resolved;
+
     public static readonly StyledProperty<IList?> SourceCollectionProperty =
         AvaloniaProperty.Register<CollectionDragOperation, IList?>(nameof(SourceCollection));
 
@@ -60,8 +62,12 @@ public class CollectionDragOperation : DragOperationBase
     /// so the payloads always match <see cref="CollectionDragInfo.Items"/>. Falls back to <see cref="DragOperationBase.Payload"/> when the press
     /// isn't on an item container.
     /// </summary>
-    protected override IReadOnlyList<object> ResolvePayloads(PointerPressedEventArgs pressedEventArgs) =>
-        [.. ResolveDragEntries(pressedEventArgs).Select(x => x.Item.Item)];
+    protected override IReadOnlyList<object> ResolvePayloads(PointerPressedEventArgs pressedEventArgs)
+    {
+        var entries = ResolveDragEntries(pressedEventArgs);
+        _resolved = entries.Count > 0 ? (pressedEventArgs, entries) : null;
+        return [.. entries.Select(x => x.Item.Item)];
+    }
 
     /// <summary>
     /// The pressed item container, or the attached control when the press isn't on one.
@@ -79,7 +85,9 @@ public class CollectionDragOperation : DragOperationBase
     /// </summary>
     protected override DragInfo CreateMetadata(PointerEventArgs e, Point origin)
     {
-        var entries = ResolveDragEntries(e);
+        // The drag start resolves payloads then metadata for the same press, so the entries are reused rather than mapped again
+        var entries = _resolved is var (pressed, resolved) && ReferenceEquals(pressed, e) ? resolved : ResolveDragEntries(e);
+        _resolved = null;
         return new CollectionDragInfo()
         {
             DragOperation = this,

@@ -331,6 +331,27 @@ public class CollectionDragTests
     }
 
     [AvaloniaFact]
+    public void ADragStartResolvesItsItemsOnce()
+    {
+        var items = new List<string> { "a", "b", "c", "d", "e", "f" };
+        var (window, list, target, drop) = ShowSelection(items);
+        list.ItemsSource = new List<string> { "b", "d", "f" };
+        var operation = new MappingCountingDragOperation { SourceCollection = items };
+        DragDrop.SetDragOperation(list, operation);
+        window.UpdateLayout();
+        list.Selection.Select(0);
+        list.Selection.Select(2);
+
+        window.MouseDrag(window.PointIn(list.ContainerFromIndex(2)!), window.PointIn(target));
+        Assert.Single(operation.Calls);
+
+        list.Selection.Deselect(0);
+        window.MouseDrag(window.PointIn(list.ContainerFromIndex(1)!), window.PointIn(target));
+        Assert.Equal([[0, 2], [1]], operation.Calls);
+        Assert.Equal(["d"], drop.LastPayloads);
+    }
+
+    [AvaloniaFact]
     public void ByDefaultTheSourceTunnelsAndIgnoresHandledPresses()
     {
         var operation = new CollectionDragOperation();
