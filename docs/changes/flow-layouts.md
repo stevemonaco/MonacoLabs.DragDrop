@@ -69,10 +69,7 @@ Each task first writes the listed tests and confirms they fail, then changes the
 
 1. ~~**Flow inference.**~~ Done: DD-COLLECTION-067 to 072, the inference decisions. `ItemFlowTests` are `[AvaloniaFact]`s, since panels are controls. Nothing uses the flow yet; zones, gaps and the line do from task 2.
 2. ~~**Zones.**~~ Done: DD-COLLECTION-014, the right-to-left decision, and the `Grid`/`Canvas` non-goal replacing the horizontal-zones one. Right-to-left needed no code: Avalonia mirrors the control, so the container's own X already runs in its flow direction.
-3. **Gaps.**
-   - `CollectionDropTests.TheGapBetweenTwoItemsInsertsBetweenThem`
-   - `CollectionDropTests.TheGapBetweenLinesUsesTheNearestLine`
-   - `CollectionDropTests.PastTheLastItemAppends`
+3. ~~**Gaps.**~~ Done: DD-COLLECTION-015, the gap decisions, and "Trees don't resolve gaps" in DD-TREE. `PastTheLastItemAppends` passed before the change; it guards the append that the nearest-container rule must keep.
 4. **Adorner and pseudo-classes.**
    - `DropAdornerTests.AHorizontalFlowDrawsAVerticalLine` (pixel test, like the existing insertion-line tests)
    - `CollectionDropTests.HorizontalFlowsSetBeforeAfterAndPhysicalClasses`

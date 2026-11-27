@@ -88,7 +88,7 @@ public partial class CollectionDropOperation : DropOperationBase
     private void UpdateHoveredContainer(DragEventArgs e)
     {
         // A sorted collection places the drop itself, so no container is a meaningful position
-        var container = ItemOrder == ItemOrder.Sorted ? null : LocateTargetContainer(e);
+        var (container, offset) = ItemOrder == ItemOrder.Sorted ? (null, DropTargetOffset.AfterTarget) : LocateHover(e);
         if (!ReferenceEquals(container, HoveredContainer))
         {
             ClearHoveredContainer();
@@ -101,15 +101,42 @@ public partial class CollectionDropOperation : DropOperationBase
             }
         }
 
-        if (container is null)
-        {
-            HoveredOffset = DropTargetOffset.AfterTarget;
-            return;
-        }
+        HoveredOffset = offset;
+        if (container is not null)
+            ItemDropAdorner?.Update(offset);
+    }
 
+    private (Control?, DropTargetOffset) LocateHover(DragEventArgs e)
+    {
+        if (LocateTargetContainer(e) is { } hovered)
+            return (hovered, OffsetOver(hovered, e));
+
+        if (LocateGapContainer(e) is not { } nearest)
+            return (null, DropTargetOffset.AfterTarget);
+
+        // Past the last item the drop appends, as with nothing hovered
+        var offset = OffsetOver(nearest, e);
+        return offset == DropTargetOffset.AfterTarget && AttachedControl is ItemsControl { ItemCount: var count } && LocateTargetContainerIndex(nearest) == count - 1
+            ? (null, DropTargetOffset.AfterTarget)
+            : (nearest, offset);
+    }
+
+    private DropTargetOffset OffsetOver(Control container, DragEventArgs e)
+    {
         var insertionTarget = GetInsertionTarget(container);
-        HoveredOffset = GetDropOffset(container, e.GetPosition(insertionTarget), insertionTarget.Bounds.Size);
-        ItemDropAdorner?.Update(HoveredOffset);
+        return GetDropOffset(container, e.GetPosition(insertionTarget), insertionTarget.Bounds.Size);
+    }
+
+    // In the spacing between items, the nearest realized container stands in for the hovered one
+    private protected virtual Control? LocateGapContainer(DragEventArgs e)
+    {
+        if (AttachedControl is not ItemsControl { ItemsPanelRoot: { } panel } items)
+            return null;
+
+        var position = e.GetPosition(panel);
+        return new Rect(panel.Bounds.Size).Contains(position)
+            ? NearestContainer.Find(items.GetRealizedContainers().Where(x => x.IsVisible), position, ResolveItemFlow())
+            : null;
     }
 
     private void ClearHoveredContainer()

@@ -50,6 +50,9 @@ public partial class TreeDropOperation : CollectionDropOperation
             .FirstOrDefault();
     }
 
+    // A root's bounds include its expanded children, so the nearest root isn't where a gap between nested nodes lands
+    private protected override Control? LocateGapContainer(DragEventArgs e) => null;
+
     /// <summary>
     /// Gets the node's index among its siblings.
     /// </summary>

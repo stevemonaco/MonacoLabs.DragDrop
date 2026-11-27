@@ -122,6 +122,7 @@ depends:
 ## Decisions
 
 - **Zones use the header row.** Reason: a `TreeViewItem`'s bounds include its expanded children, so halves and quarters of the whole item would put "before" and "after" far from the row under the pointer.
+- **Trees don't resolve gaps.** A pointer between nodes hovers no node (DD-TREE-012), unlike a flat list's gaps (DD-COLLECTION-015). Reason: the tree's panel holds only the roots, whose bounds include their expanded children, so the nearest root says nothing about a gap between nested nodes; tree rows have no spacing by default.
 - **"After" an expanded node means its first child.** Reason: the gap below an expanded header is visually the gap above its first child. Inserting after the node in the sibling list would land the item below the whole subtree, far from where the line was drawn.
 - **Collections come from the tree.** Reason: every node has its own collection, so one `TargetCollection` cannot describe a tree. The tree's `ItemsSource` bindings already name each collection.
 - **Selected descendants of selected nodes are not dragged separately.** Reason: they move with their ancestor; dragging them too would insert them twice and detach them from the moved subtree.

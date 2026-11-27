@@ -437,6 +437,56 @@ public class CollectionDropTests
         Assert.Equal(expected, string.Join(",", items));
     }
 
+    [AvaloniaTheory]
+    [InlineData(Avalonia.Layout.Orientation.Horizontal, 0.25)]
+    [InlineData(Avalonia.Layout.Orientation.Horizontal, 0.75)]
+    [InlineData(Avalonia.Layout.Orientation.Vertical, 0.25)]
+    [InlineData(Avalonia.Layout.Orientation.Vertical, 0.75)]
+    public void TheGapBetweenTwoItemsInsertsBetweenThem(Avalonia.Layout.Orientation orientation, double fraction)
+    {
+        var items = new List<string> { "a", "b", "c" };
+        var (window, list) = ShowFlowList(new CollectionDropOperation { TargetCollection = items }, items, () => new StackPanel { Orientation = orientation, Spacing = 20 });
+        var a = ScreenBounds(window, Container(list, 0));
+        var b = ScreenBounds(window, Container(list, 1));
+
+        DropOn(window, orientation == Avalonia.Layout.Orientation.Horizontal
+            ? new Point(a.Right + (b.X - a.Right) * fraction, a.Center.Y)
+            : new Point(a.Center.X, a.Bottom + (b.Y - a.Bottom) * fraction));
+
+        Assert.Equal(["a", "x", "b", "c"], items);
+    }
+
+    [AvaloniaTheory]
+    [InlineData(0.25, "a,x,b,c,d")]
+    [InlineData(0.75, "a,b,c,x,d")]
+    public void TheGapBetweenLinesUsesTheNearestLine(double fraction, string expected)
+    {
+        var items = new List<string> { "a", "b", "c", "d" };
+        var (window, list) = ShowFlowList(new CollectionDropOperation { TargetCollection = items }, items, () => new WrapPanel { ItemWidth = 70, LineSpacing = 20 });
+        var a = ScreenBounds(window, Container(list, 0));
+        var c = ScreenBounds(window, Container(list, 2));
+
+        DropOn(window, new Point(a.X + a.Width * 0.75, a.Bottom + (c.Y - a.Bottom) * fraction));
+
+        Assert.Equal(expected, string.Join(",", items));
+    }
+
+    [AvaloniaTheory]
+    [InlineData(1.5, 0.5)]
+    [InlineData(1.5, 1.8)]
+    public void PastTheLastItemAppends(double fromLeft, double fromTop)
+    {
+        var items = new List<string> { "a", "b", "c" };
+        DropEventArgs? args = null;
+        var operation = new CollectionDropOperation { TargetCollection = items, PayloadCommand = Record(a => args = a) };
+        var (window, list) = ShowFlowList(operation, items, () => new WrapPanel { ItemWidth = 70, LineSpacing = 20 });
+
+        DropOn(window, OnScreen(window, Container(list, 2), fromLeft, fromTop));
+
+        Assert.Null(args?.Location?.Index);
+        Assert.Equal(["a", "b", "c", "x"], items);
+    }
+
     [AvaloniaFact]
     public void WithoutAHoveredContainerTheDropAppendsAfterTheItems()
     {
@@ -1060,10 +1110,12 @@ public class CollectionDropTests
     // A window point at fractions of the container's on-screen extent, measured from its visual left and top whatever the flow direction
     private static Point OnScreen(Window window, Control container, double fromLeft, double fromTop)
     {
-        var a = window.PointIn(container, new Point(0, 0));
-        var b = window.PointIn(container, new Point(container.Bounds.Width, container.Bounds.Height));
-        return new Point(Math.Min(a.X, b.X) + Math.Abs(b.X - a.X) * fromLeft, Math.Min(a.Y, b.Y) + Math.Abs(b.Y - a.Y) * fromTop);
+        var bounds = ScreenBounds(window, container);
+        return new Point(bounds.X + bounds.Width * fromLeft, bounds.Y + bounds.Height * fromTop);
     }
+
+    private static Rect ScreenBounds(Window window, Control control) =>
+        new Rect(window.PointIn(control, new Point(0, 0)), window.PointIn(control, new Point(control.Bounds.Width, control.Bounds.Height))).Normalize();
 
     private static Control Container(ListBox list, int index) => list.ContainerFromIndex(index)!;
 
