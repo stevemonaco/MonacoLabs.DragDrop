@@ -427,14 +427,15 @@ public abstract partial class DropOperationBase : AvaloniaObject, IDropOperation
 
     /// <summary>
     /// Tries to get every in-process payload of the drag, in order, from the first of <see cref="InteractionIds"/> that carries any.
-    /// Succeeds only when each is a <typeparamref name="TPayload"/>. Overriding this transforms the payloads a drop transfers.
+    /// Succeeds only when each is a <typeparamref name="TPayload"/>. Overriding this transforms the payloads a drop transfers. The values are read
+    /// from the drag's data once per drag; the type check runs on every call.
     /// </summary>
     protected virtual bool TryGetPayloads<TPayload>(DragEventArgs e, [MaybeNullWhen(false)] out IReadOnlyList<TPayload> payloads)
         where TPayload : class
     {
         var values = InteractionIds
             .Where(x => !DragDropIds.IsPlatform(x))
-            .Select(x => e.DataTransfer.TryGetValues(DragDropIds.PayloadFormat(x)))
+            .Select(x => PayloadReads.TryGetValues(e.DataTransfer, x))
             .FirstOrDefault(x => x is not null && x.Any(v => v is not null));
 
         if (values is not null && values.All(x => x is TPayload))

@@ -7,6 +7,7 @@ namespaces:
 sources:
   - MonacoLabs.DragDrop/Abstractions/DropOperationBase.cs
   - MonacoLabs.DragDrop/Abstractions/DropOperationBase.props.cs
+  - MonacoLabs.DragDrop/Internals/PayloadReads.cs
 types:
   - DropOperationBase
 tests:
@@ -129,6 +130,8 @@ depends:
   - Tests: `DropTargetTests.TryGetPayloadSucceedsForThePayloadsType`, `DropTargetTests.TryGetPayloadsSucceedsOnlyWhenEveryPayloadIsOfTheType`
 - **DD-DROP-036** — `TryGetPayloads<T>` shall succeed only when every in-process payload is a `T`, and return them in order.
   - Tests: `DropTargetTests.TryGetPayloadsSucceedsOnlyWhenEveryPayloadIsOfTheType`
+- **DD-DROP-041** — The base `TryGetPayloads` shall read a drag's payloads from its data transfer at most once per interaction id for as long as that data transfer lives, and run its type check on every call; overrides of `TryGetPayloads` shall still run on every evaluation.
+  - Tests: `DropTargetTests.PayloadsAreReadFromTheDragDataOncePerDrag`, `DropTargetTests.TryGetPayloadsOverridesStillRunOnEveryEvaluation`
 - **DD-DROP-021** — `TryGetDragInfo<T>` shall succeed when the drag's `DragInfo` is a `T`.
   - Tests: `DropTargetTests.TryGetDragInfoSucceedsForTheDragInfosType`
 - **DD-DROP-022** — `TryGetFiles` shall succeed only when `PlatformInteractionIds.Files` is among the target's ids and the drag holds at least one storage item; `TryGetText` only when `PlatformInteractionIds.Text` is among them and the drag holds text.
@@ -174,6 +177,7 @@ depends:
 - **`Routing` is removed from the drop side.** Reason: Avalonia's drag events bubble only, so `Bubble` is the only routing that works, and `Tunnel` left the target deaf to every drag. Rejected: rejecting `Tunnel` in the setter (keeps an option with one valid value); keeping it for symmetry with the drag side, where tunneling does work.
 - **Accepting several payloads is a styled property.** `AcceptsMultiplePayloads` can be set in XAML or a style, and `ItemDropOperation` overrides its default. Reason: a target with logic that handles one item at a time should not need a subclass to say so. Rejected: a protected virtual, which only subclasses can change.
 - **`TryGetPayloads` is the one place to transform payloads.** It is virtual, and `TryGetPayload<T>` reads its first entry and is not. Reason: the drop flow reads every payload through `TryGetPayloads`, so a transform in an override of `TryGetPayload` would reach `CanDrop` but not the transfer. Rejected: keeping both virtual.
+- **Payloads are read once per drag, the raw values cached.** The base `TryGetPayloads` keeps the values it read for each interaction id, keyed weakly by the data transfer instance and shared by every target (DD-DROP-041); the type check and cast still run per call. Reason: the flow reads the payloads several times per event, one data transfer item each, which cost 5.8 ms per DragOver at 100,000 payloads; for in-process drags Avalonia hands every event of a drag the same data transfer (Win32 unwraps its OLE wrapper to the original), and the weak key frees the cache when the drag's data goes. Overrides that transform payloads keep running. Rejected: caching the typed result in the drop flow (would freeze an override's result for the whole drag); caching per target and clearing at hover end (re-reads on every re-entry, and holding the data transfer past the drag keeps its payloads alive).
 - **Copies come from a hook, not `ICloneable`.** `CreateCopy` returns the value a Copy drop transfers. Reason: what a copy of a view model means (deep or shallow, a new id or the same) is a domain decision, and `ICloneable` does not say. Rejected: calling `ICloneable.Clone` automatically; a bindable factory property (XAML cannot easily supply a delegate).
 - **The operation owns the validation message.** `ErrorMessage` lives on the operation and is mirrored to the adorner. Reason: validation belongs to the operation, overrides should not need `DropAdorner!`, and MVVM apps want to show the message outside the adorner, which is why it is also cleared when the drag ends. Rejected: a `Reject` helper that writes only to the adorner (no bindable message); a `CanDrop` that returns a result object (a larger break for every override).
 - **Targeting and validation are separate steps.** `IsDropTargetFor` decides whether the target is involved at all, and `CanDrop` decides whether this particular drop is valid. Reason: a drag meant for another target should leave this one visually untouched, while a meant-for-me drag that fails validation should explain itself with the error adorner.

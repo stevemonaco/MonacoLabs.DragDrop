@@ -52,7 +52,7 @@ The sample's Large Collection page gets a "Live feed" toggle that inserts a row 
 - Done: DD-COLLECTION-061 (a hover maps each row once), with the decisions "A hover maps each row once" and "The hover memo listens for changes where it can".
 
 **DD-DROP**
-- Added: "The base `TryGetPayloads` shall read a drag's payloads from its data transfer at most once per drag and target, and run its type check on every call."
+- Done: DD-DROP-041 (payloads read once per drag), with the decision "Payloads are read once per drag, the raw values cached".
 
 **DD-TREE**: `TreeDragOperation` overrides `ResolveSourceIndexes` (display indexes unchanged).
 
@@ -64,9 +64,7 @@ Each task first writes the listed tests and confirms they fail, then changes the
 2. ~~**Resolve once per drag start.**~~ Done: DD-COLLECTION-058.
 3. ~~**Follow live collections.**~~ Done: DD-COLLECTION-059, 060, 005, 009 and their decisions, and the sample's Live feed toggle. Rebasing stops when the drop begins (DD-COLLECTION-060), because the drop's own changes are already accounted for by removal; `EndToEndTests.ACommandThatInsertsAboveTheOriginalRemovesTheOriginal` covers that. `:dragging` now rebases from the items view instead of following `ContainerIndexChanged`.
 4. ~~**Map each hovered row once.**~~ Done: DD-COLLECTION-061 and its decisions, plus `CollectionDropTests.AChangeToTheShownItemsDuringAHoverMapsAgain` for the control's items.
-5. **Read payloads once per drag.**
-   - `DropTargetTests.PayloadsAreReadFromTheDragDataOncePerDrag`
-   - `DropTargetTests.TryGetPayloadsOverridesStillRunOnEveryEvaluation`
+5. ~~**Read payloads once per drag.**~~ Done: DD-DROP-041 and its decision. The cache is shared by every target, keyed weakly by the data transfer, rather than per target.
 6. **Manual check on the Large Collection page** (1M rows, filter "otter", Debug build): select 1,000 and 10,000 random rows and drag; Ctrl+A on the filtered view and drag; hover across rows; repeat with Live feed on. Record drag start, hover average and max, drop and removal in this proposal before closing. Removing tens of thousands of rows from a 1M list is expected to stay slow (one `RemoveAt` and notification each, see Decisions); if it's unusable, it becomes a follow-up proposal.
 7. **Close.** Specs cite every test, this proposal is deleted.
 

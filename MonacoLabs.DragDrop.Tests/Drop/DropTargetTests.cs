@@ -7,6 +7,7 @@ using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Threading;
 using MonacoLabs.DragDrop.Abstractions;
+using System.Diagnostics.CodeAnalysis;
 using Xunit;
 using AvaDragDrop = Avalonia.Input.DragDrop;
 
@@ -690,6 +691,53 @@ public class DropTargetTests
     }
 
     [AvaloniaFact]
+    public void PayloadsAreReadFromTheDragDataOncePerDrag()
+    {
+        var items = new List<object>();
+        var (window, target) = Show(new CollectionDropOperation { TargetCollection = items });
+        var first = new CountingDataTransfer(DragData.For(new CollectionDragOperation(), ["a", "b", "c"]));
+        var second = new CountingDataTransfer(DragData.For(new CollectionDragOperation(), ["d", "e", "f"]));
+
+        using (var drag = window.SimulateDrag(first))
+        {
+            drag.Enter(window.PointIn(target));
+            drag.Over(window.PointIn(target));
+            drag.Over(window.PointIn(target));
+            drag.Drop(window.PointIn(target));
+        }
+
+        using (var drag = window.SimulateDrag(second))
+        {
+            drag.Enter(window.PointIn(target));
+            drag.Drop(window.PointIn(target));
+        }
+
+        Assert.Equal(3, first.PayloadReads);
+        Assert.Equal(3, second.PayloadReads);
+        Assert.Equal(["a", "b", "c", "d", "e", "f"], items);
+    }
+
+    [AvaloniaFact]
+    public void TryGetPayloadsOverridesStillRunOnEveryEvaluation()
+    {
+        var items = new List<object>();
+        var operation = new UppercasingDropOperation { TargetCollection = items };
+        var (window, target) = Show(operation);
+        using var drag = window.SimulateDrag(DragData.For(new CollectionDragOperation(), ["a", "b"]));
+
+        drag.Enter(window.PointIn(target));
+        var afterEnter = operation.Calls;
+        drag.Over(window.PointIn(target));
+        var afterOver = operation.Calls;
+        drag.Drop(window.PointIn(target));
+
+        Assert.True(afterEnter > 0);
+        Assert.True(afterOver > afterEnter);
+        Assert.True(operation.Calls > afterOver);
+        Assert.Equal(["A", "B"], items);
+    }
+
+    [AvaloniaFact]
     public void AcceptsMultiplePayloadsDefaultsToTrueExceptOnItemTargets()
     {
         Assert.True(new CommandOnlyDropOperation().AcceptsMultiplePayloads);
@@ -730,6 +778,48 @@ public class DropTargetTests
             Objects = TryGetPayloads<object>(e, out var objects) ? objects : null;
             FirstString = TryGetPayload<string>(e, out var first) ? first : null;
             return base.CanDrop(e);
+        }
+    }
+
+    private sealed class UppercasingDropOperation : CollectionDropOperation
+    {
+        public int Calls { get; private set; }
+
+        protected override bool TryGetPayloads<TPayload>(DragEventArgs e, [MaybeNullWhen(false)] out IReadOnlyList<TPayload> payloads)
+        {
+            Calls++;
+            if (base.TryGetPayloads<string>(e, out var strings) && strings.Select(x => x.ToUpperInvariant()).ToList() is IReadOnlyList<TPayload> upper)
+            {
+                payloads = upper;
+                return true;
+            }
+
+            payloads = null;
+            return false;
+        }
+    }
+
+    // Counts reads of payload formats through the data transfer's items
+    private sealed class CountingDataTransfer(IDataTransfer inner) : IDataTransfer
+    {
+        public int PayloadReads { get; private set; }
+
+        public IReadOnlyList<DataFormat> Formats => inner.Formats;
+
+        public IReadOnlyList<IDataTransferItem> Items => field ??= [.. inner.Items.Select(x => new Item(x, this))];
+
+        public void Dispose() => inner.Dispose();
+
+        private sealed class Item(IDataTransferItem inner, CountingDataTransfer owner) : IDataTransferItem
+        {
+            public IReadOnlyList<DataFormat> Formats => inner.Formats;
+
+            public object? TryGetRaw(DataFormat format)
+            {
+                if (!Equals(format, DragDropIds.DragMetadataFormat))
+                    owner.PayloadReads++;
+                return inner.TryGetRaw(format);
+            }
         }
     }
 
