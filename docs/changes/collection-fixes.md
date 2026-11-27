@@ -39,15 +39,13 @@ Three bugs, found by probing the library with headless end-to-end drags on 2026-
 
 **DD-COLLECTION**
 - Added: "When a Move drop lands in the control the drag started from, and that control is a `ListBox` or `TreeView`, the drag operation shall, after removing the originals, select every dragged item that was selected when the drag started."
-- Changed **DD-COLLECTION-005**: "…While the drag runs, every container that shows a dragged item shall have `:dragging`, including containers realized during the drag, and a container that stops showing a dragged item shall lose it."
 - Changed **DD-COLLECTION-048**: "`CanTransfer` shall be true exactly when `TransfersPayload` is true, there is a location, and the location's collection is neither read-only nor fixed-size…"
-- Done: DD-COLLECTION-048 (read-only and fixed-size locations), DD-COLLECTION-054 (read-only sources); DD-DROP-040 (built-in targets don't transfer a Move out of an unchangeable collection); DD-COLLECTION-055 and 056 (reorders use `Move`, `MovedWithinCollection`), with their decisions.
+- Done: DD-COLLECTION-048 (read-only and fixed-size locations), DD-COLLECTION-054 (read-only sources); DD-DROP-040 (built-in targets don't transfer a Move out of an unchangeable collection); DD-COLLECTION-055 and 056 (reorders use `Move`, `MovedWithinCollection`), with their decisions; DD-COLLECTION-005 (`:dragging` follows items) and its decision.
 - Decisions: reword "The library does not select the dropped items" to cover only drops into another control.
 
-**DD-TREE**: the same reselection and `:dragging` rules for nodes (DD-TREE-004 references DD-COLLECTION-005). Done: DD-TREE-013 (read-only locations don't transfer; sibling reorders use `Move`).
+**DD-TREE**: the same reselection rule for nodes. Done: DD-TREE-013 (read-only locations don't transfer; sibling reorders use `Move`), DD-TREE-004 (`:dragging` follows nodes).
 
-**DD-SESSION**
-- Changed **DD-SESSION-001**: the session owns `:dragging` on the drag visual; the containers a collection drag names are kept up to date by the drag operation (DD-COLLECTION-005).
+**DD-SESSION**: Done: DD-SESSION-001 (the session owns `:dragging` on the drag visual only).
 
 ## Tasks
 
@@ -56,10 +54,7 @@ Each task first writes the listed tests and confirms they fail, then changes the
 1. ~~**Read-only and fixed-size targets.**~~ Done.
 2. ~~**Read-only sources.**~~ Done.
 3. ~~**Reorders use `Move`.**~~ Done.
-4. **`:dragging` follows items.**
-   - `CollectionDragTests.ScrollingDuringADragMovesDraggingWithTheItems`
-   - `CollectionDragTests.ADraggedItemRealizedDuringTheDragIsMarkedDragging`
-   - `TreeDragTests.ExpandingANodeDuringADragMarksDraggedChildren`
+4. ~~**`:dragging` follows items.**~~ Done. The planned tree test (expanding a node) was replaced by scrolling a tree with a virtualizing root panel: a dragged node's ancestors are always expanded, so expanding never realizes one.
 5. **Reorders keep their selection.** Reselects after the `Move` (Avalonia deselects moved items either way).
    - `EndToEndTests.ReorderingAnItemKeepsItSelected`
    - `EndToEndTests.ReorderingASelectionKeepsItSelected`

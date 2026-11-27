@@ -20,14 +20,14 @@ depends:
 
 ## Purpose
 
-One internal `DragSession` exists per drag, created by the drag source (DD-DRAG) just before the platform drag starts and disposed after it returns. It owns the source-side visuals: the `:dragging` pseudo-class on the drag visual and the other dragged containers, and the `DragPreviewAdorner` snapshot that follows the pointer within the source's window. It also listens to the window's own drag events so that, with `RemoveOnDropOutside`, a drop on part of the window that is not a drop target can remove the payload.
+One internal `DragSession` exists per drag, created by the drag source (DD-DRAG) just before the platform drag starts and disposed after it returns. It owns the source-side visuals: the `:dragging` pseudo-class on the drag visual (a collection drag source keeps it on the other dragged containers itself, DD-COLLECTION-005), and the `DragPreviewAdorner` snapshot that follows the pointer within the source's window. It also listens to the window's own drag events so that, with `RemoveOnDropOutside`, a drop on part of the window that is not a drop target can remove the payload.
 
 ## Requirements
 
 ### Dragging pseudo-class
 
-- **DD-SESSION-001** — While a drag runs, the drag visual and every other control the drag source names (DD-COLLECTION-005) shall have the `:dragging` pseudo-class, and it shall be removed when the drag ends, whatever its outcome.
-  - Tests: `DragSessionTests.TheDragVisualIsDraggingUntilTheDragEndsWhateverTheOutcome`, `CollectionDragTests.EveryRealizedDraggedContainerIsDragging`
+- **DD-SESSION-001** — While a drag runs, the drag visual shall have the `:dragging` pseudo-class, and it shall be removed when the drag ends, whatever its outcome. The containers of the other items a collection drag carries are the drag operation's (DD-COLLECTION-005).
+  - Tests: `DragSessionTests.TheDragVisualIsDraggingUntilTheDragEndsWhateverTheOutcome`
 
 ### Preview
 

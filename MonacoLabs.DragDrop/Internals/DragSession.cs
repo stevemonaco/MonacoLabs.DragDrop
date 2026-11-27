@@ -9,12 +9,12 @@ using AvaDragDrop = Avalonia.Input.DragDrop;
 namespace MonacoLabs.DragDrop;
 
 /// <summary>
-/// Owns the source-side state of one drag: the <c>:dragging</c> pseudo-class, the pointer-following preview,
+/// Owns the source-side state of one drag: <c>:dragging</c> on the drag visual, the pointer-following preview,
 /// and whether the drag was dropped on a part of the source's window that isn't a drop target.
 /// </summary>
 internal sealed class DragSession : IDisposable
 {
-    private readonly IReadOnlyList<Control> _draggingControls;
+    private readonly Control? _source;
     private readonly TopLevel? _topLevel;
     private readonly AdornerLayer? _layer;
     private readonly DragPreviewAdorner? _preview;
@@ -23,10 +23,9 @@ internal sealed class DragSession : IDisposable
 
     public bool DroppedOutsideTarget { get; private set; }
 
-    public DragSession(TopLevel? topLevel, Control? source, IReadOnlyList<Control> draggingControls, Point grabOffset, int payloadCount,
-        bool showPreview, bool trackDrops)
+    public DragSession(TopLevel? topLevel, Control? source, Point grabOffset, int payloadCount, bool showPreview, bool trackDrops)
     {
-        _draggingControls = draggingControls;
+        _source = source;
         _topLevel = topLevel;
         _trackDrops = trackDrops;
 
@@ -59,8 +58,8 @@ internal sealed class DragSession : IDisposable
             _topLevel.AddHandler(AvaDragDrop.DropEvent, TopLevel_Drop, RoutingStrategies.Bubble, true);
         }
 
-        foreach (var control in _draggingControls)
-            ((IPseudoClasses)control.Classes).Set(":dragging", true);
+        if (source is not null)
+            ((IPseudoClasses)source.Classes).Set(":dragging", true);
     }
 
     private void TopLevel_DragOver(object? sender, DragEventArgs e)
@@ -127,8 +126,8 @@ internal sealed class DragSession : IDisposable
 
     public void Dispose()
     {
-        foreach (var control in _draggingControls)
-            ((IPseudoClasses)control.Classes).Set(":dragging", false);
+        if (_source is not null)
+            ((IPseudoClasses)_source.Classes).Set(":dragging", false);
 
         if (_preview is not null)
         {

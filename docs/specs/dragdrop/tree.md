@@ -36,8 +36,8 @@ depends:
   - Tests: `TreeDragTests.TheSourceCollectionIsTheParentsItemsSource`
 - **DD-TREE-003** — When `SourceCollection` is not set, the drag's payload collection shall be the parent items control's `ItemsSource` when that is an `IList`.
   - Tests: `TreeDragTests.TheSourceCollectionIsTheParentsItemsSource`
-- **DD-TREE-004** — The drag visual shall be the node's `PART_Header` when its template has one, and the whole `TreeViewItem` otherwise. The same part of every other dragged node shall have `:dragging` (DD-COLLECTION-005).
-  - Tests: `TreeDragTests.TheDragVisualIsTheNodesHeaderRow`, `TreeDragTests.WithoutAHeaderPartTheDragVisualIsTheWholeItem`
+- **DD-TREE-004** — The drag visual shall be the node's `PART_Header` when its template has one, and the whole `TreeViewItem` otherwise. The same part of every container that shows a dragged node shall have `:dragging` (DD-COLLECTION-005), each node identified by its parent and its index among its siblings, and found once the container's template is applied.
+  - Tests: `TreeDragTests.TheDragVisualIsTheNodesHeaderRow`, `TreeDragTests.WithoutAHeaderPartTheDragVisualIsTheWholeItem`, `TreeDragTests.ScrollingAVirtualizedTreeDuringADragMovesDraggingWithTheNodes`
 - **DD-TREE-022** — When the pressed node is selected, `DraggedItems` is `SelectedItems` and the `TreeView` has more than one selected item, the drag shall carry the selected nodes that are shown (every ancestor expanded), in top-to-bottom order, leaving out any node whose ancestor is also selected, each with its own parent's collection and index.
   - Tests: `TreeDragTests.DraggingSelectedNodesCarriesThemTopToBottomWithTheirOwnCollections`, `TreeDragTests.ASelectedNodeUnderASelectedAncestorIsNotCarried`, `TreeDragTests.ASelectedNodeUnderACollapsedNodeIsNotCarried`, `EndToEndTests.MovingNodesFromSeveralParentsRemovesEachFromItsParent`
 

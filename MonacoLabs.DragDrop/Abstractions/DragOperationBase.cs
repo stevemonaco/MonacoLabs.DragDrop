@@ -265,8 +265,8 @@ public abstract partial class DragOperationBase : AvaloniaObject, IDragOperation
     /// </summary>
     protected virtual Control? ResolveDragVisual(PointerPressedEventArgs pressedEventArgs) => AttachedControl;
 
-    private protected virtual IEnumerable<Control> ResolveDraggingControls(DragInfo dragInfo, Control? dragVisual) =>
-        dragVisual is null ? [] : [dragVisual];
+    // Keeps :dragging on the other controls that show dragged items until disposed; starts after the session's snapshot
+    private protected virtual IDisposable? BeginDragging(DragInfo dragInfo) => null;
 
     /// <summary>
     /// Resolves the text offered to other applications when <see cref="PlatformInteractionIds.Text"/> is in <see cref="InteractionIds"/>.
@@ -288,8 +288,9 @@ public abstract partial class DragOperationBase : AvaloniaObject, IDragOperation
         var data = CreateDataTransfer(dragInfo);
         var dragVisual = ResolveDragVisual(triggerEvent);
         var grabOffset = dragVisual is null ? default : triggerEvent.GetPosition(dragVisual);
-        using var session = new DragSession(TopLevel.GetTopLevel(AttachedControl), dragVisual, [.. ResolveDraggingControls(dragInfo, dragVisual)],
-            grabOffset, dragInfo.Payloads.Count, ShowDragPreview, RemoveOnDropOutside);
+        using var session = new DragSession(TopLevel.GetTopLevel(AttachedControl), dragVisual, grabOffset, dragInfo.Payloads.Count, ShowDragPreview,
+            RemoveOnDropOutside);
+        using var dragging = BeginDragging(dragInfo);
 
         await AvaDragDrop.DoDragDropAsync(triggerEvent, data, AllowedEffects);
 

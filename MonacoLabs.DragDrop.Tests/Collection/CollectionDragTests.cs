@@ -238,6 +238,50 @@ public class CollectionDragTests
     }
 
     [AvaloniaFact]
+    public void ScrollingDuringADragMovesDraggingWithTheItems()
+    {
+        var items = Enumerable.Range(0, 200).Select(x => $"item {x}").ToList();
+        var (window, list, target, _) = ShowSelection(items, 0, 1, 2);
+        list.AutoScrollToSelectedItem = false;
+        using var drag = HeldMouseDrag.Start(window, window.PointIn(list.ContainerFromIndex(1)!), window.PointIn(list.ContainerFromIndex(1)!, new Point(60, 15)));
+        drag.MoveTo(window.PointIn(target));
+
+        list.ScrollIntoView(60);
+        window.UpdateLayout();
+        Assert.DoesNotContain(list.GetRealizedContainers(), x => x.Classes.Contains(":dragging") && !IsDragged(x));
+
+        list.ScrollIntoView(0);
+        window.UpdateLayout();
+        Assert.All([0, 1, 2], i => Assert.Contains(":dragging", list.ContainerFromIndex(i)!.Classes));
+        Assert.DoesNotContain(list.GetRealizedContainers(), x => x.Classes.Contains(":dragging") && !IsDragged(x));
+
+        drag.Release();
+        Assert.DoesNotContain(list.GetRealizedContainers(), x => x.Classes.Contains(":dragging"));
+
+        static bool IsDragged(Control container) => container.DataContext is "item 0" or "item 1" or "item 2";
+    }
+
+    [AvaloniaFact]
+    public void ADraggedItemRealizedDuringTheDragIsMarkedDragging()
+    {
+        var items = Enumerable.Range(0, 40).Select(x => $"item {x}").ToList();
+        var (window, list, target, _) = ShowSelection(items);
+        list.AutoScrollToSelectedItem = false;
+        list.Selection.Select(0);
+        list.Selection.Select(30);
+        Assert.Null(list.ContainerFromIndex(30));
+        using var drag = HeldMouseDrag.Start(window, window.PointIn(list.ContainerFromIndex(0)!), window.PointIn(list.ContainerFromIndex(0)!, new Point(60, 15)));
+        drag.MoveTo(window.PointIn(target));
+
+        list.ScrollIntoView(30);
+        window.UpdateLayout();
+
+        Assert.Contains(":dragging", list.ContainerFromIndex(30)!.Classes);
+        drag.Release();
+        Assert.DoesNotContain(":dragging", list.ContainerFromIndex(30)!.Classes);
+    }
+
+    [AvaloniaFact]
     public void DraggedItemsDefaultsToSelectedItems() => Assert.Equal(DraggedItems.SelectedItems, new CollectionDragOperation().DraggedItems);
 
     [AvaloniaFact]

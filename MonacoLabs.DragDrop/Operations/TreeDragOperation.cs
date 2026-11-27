@@ -22,12 +22,12 @@ public class TreeDragOperation : CollectionDragOperation
     private protected override Control DragVisualOf(Control container) => container is TreeViewItem item ? FindHeader(item) : container;
 
     // Walks the shown nodes top to bottom and stops at a selected one, whose selected descendants move with it
-    private protected override IReadOnlyList<CollectionDragItem>? ResolveSelectedItems(Control pressedContainer)
+    private protected override IReadOnlyList<DragEntry>? ResolveSelectedItems(Control pressedContainer)
     {
         if (AttachedControl is not TreeView { SelectedItems.Count: > 1 } tree || pressedContainer is not TreeViewItem { IsSelected: true })
             return null;
 
-        var items = new List<CollectionDragItem>();
+        var items = new List<DragEntry>();
         Collect(tree);
         return items;
 
@@ -37,8 +37,8 @@ public class TreeDragOperation : CollectionDragOperation
             {
                 if (node.IsSelected)
                 {
-                    if (ToDragItem(node) is { } item)
-                        items.Add(item);
+                    if (ToDragEntry(node) is { } entry)
+                        items.Add(entry);
                 }
                 else if (node.IsExpanded)
                 {

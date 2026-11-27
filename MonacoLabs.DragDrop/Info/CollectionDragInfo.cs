@@ -16,4 +16,6 @@ public class CollectionDragInfo : DragInfo
     /// Item container the drag started from, or null when the press wasn't on one.
     /// </summary>
     public Control? PressedContainer { get; init; }
+
+    internal IReadOnlyList<DraggedSlot> Slots { get; init; } = [];
 }

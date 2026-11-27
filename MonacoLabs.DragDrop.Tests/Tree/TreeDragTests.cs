@@ -1,3 +1,4 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
@@ -66,6 +67,33 @@ public class TreeDragTests
 
         Assert.NotSame(item, header);
         Assert.Equal([true, false], dragging.Take(2));
+    }
+
+    [AvaloniaFact]
+    public void ScrollingAVirtualizedTreeDuringADragMovesDraggingWithTheNodes()
+    {
+        var roots = Enumerable.Range(0, 100).Select(x => new Node($"node {x}")).ToArray();
+        var (window, tree, target, _) = ShowSelection(roots, [], roots[0], roots[1]);
+        tree.ItemsPanel = new FuncTemplate<Panel?>(() => new VirtualizingStackPanel());
+        tree.AutoScrollToSelectedItem = false;
+        window.UpdateLayout();
+        var pressed = TreeDragOperation.FindHeader(Item(tree, roots[1]));
+        using var drag = HeldMouseDrag.Start(window, window.PointIn(pressed), window.PointIn(pressed, new Point(60, 12)));
+        drag.MoveTo(window.PointIn(target));
+
+        tree.ScrollIntoView(60);
+        window.UpdateLayout();
+        Assert.DoesNotContain(Headers(tree), x => x.Classes.Contains(":dragging") && !IsDragged(x));
+
+        tree.ScrollIntoView(0);
+        window.UpdateLayout();
+        Assert.All(roots[..2], node => Assert.Contains(":dragging", TreeDragOperation.FindHeader(Item(tree, node)).Classes));
+        Assert.DoesNotContain(Headers(tree), x => x.Classes.Contains(":dragging") && !IsDragged(x));
+
+        drag.Release();
+        Assert.DoesNotContain(Headers(tree), x => x.Classes.Contains(":dragging"));
+
+        bool IsDragged(Control header) => header.DataContext == roots[0] || header.DataContext == roots[1];
     }
 
     [AvaloniaFact]
@@ -163,6 +191,9 @@ public class TreeDragTests
 
     private static TreeViewItem Item(TreeView tree, Node node) =>
         tree.GetVisualDescendants().OfType<TreeViewItem>().Single(x => ReferenceEquals(x.DataContext, node));
+
+    private static IEnumerable<Control> Headers(TreeView tree) =>
+        tree.GetRealizedContainers().OfType<TreeViewItem>().Where(x => x.IsVisible).Select(TreeDragOperation.FindHeader);
 
     private static void Expand(TreeView tree, Node node)
     {

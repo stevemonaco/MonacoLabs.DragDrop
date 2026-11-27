@@ -61,7 +61,7 @@ public class CollectionDragOperation : DragOperationBase
     /// isn't on an item container.
     /// </summary>
     protected override IReadOnlyList<object> ResolvePayloads(PointerPressedEventArgs pressedEventArgs) =>
-        [.. ResolveDragItems(pressedEventArgs).Select(x => x.Item)];
+        [.. ResolveDragEntries(pressedEventArgs).Select(x => x.Item.Item)];
 
     /// <summary>
     /// The pressed item container, or the attached control when the press isn't on one.
@@ -71,41 +71,40 @@ public class CollectionDragOperation : DragOperationBase
 
     private protected virtual Control DragVisualOf(Control container) => container;
 
-    private protected override IEnumerable<Control> ResolveDraggingControls(DragInfo dragInfo, Control? dragVisual)
-    {
-        var containers = (dragInfo as CollectionDragInfo)?.Items.Select(x => x.Container).OfType<Control>().Select(DragVisualOf) ?? [];
-        return base.ResolveDraggingControls(dragInfo, dragVisual).Concat(containers).Distinct();
-    }
+    private protected override IDisposable? BeginDragging(DragInfo dragInfo) =>
+        dragInfo is CollectionDragInfo { Slots.Count: > 0 } info ? new DraggedContainers(info.Slots, DragVisualOf) : null;
 
     /// <summary>
     /// Creates a <see cref="CollectionDragInfo"/> with the pressed container and, per payload, its collection, index and container.
     /// </summary>
     protected override DragInfo CreateMetadata(PointerEventArgs e, Point origin)
     {
+        var entries = ResolveDragEntries(e);
         return new CollectionDragInfo()
         {
             DragOperation = this,
             DragOrigin = origin,
             DragIds = InteractionIds.ToList(),
             PointerId = e.Pointer.Id,
-            Items = ResolveDragItems(e),
-            PressedContainer = LocatePayloadContainer(e)
+            Items = [.. entries.Select(x => x.Item)],
+            PressedContainer = LocatePayloadContainer(e),
+            Slots = [.. entries.Select(x => x.Slot).OfType<DraggedSlot>()]
         };
     }
 
-    private IReadOnlyList<CollectionDragItem> ResolveDragItems(RoutedEventArgs e)
+    private IReadOnlyList<DragEntry> ResolveDragEntries(RoutedEventArgs e)
     {
         if (LocatePayloadContainer(e) is not { } pressed || ItemsControl.ItemsControlFromItemContainer(pressed) is null)
-            return ResolveDefaultPayload() is { } payload ? [new CollectionDragItem(payload, ResolveSourceCollection(null), null, null)] : [];
+            return ResolveDefaultPayload() is { } payload ? [new(new CollectionDragItem(payload, ResolveSourceCollection(null), null, null), null)] : [];
 
         if (DraggedItems == DraggedItems.SelectedItems && ResolveSelectedItems(pressed) is { Count: > 0 } selected)
             return selected;
 
-        return ToDragItem(pressed) is { } item ? [item] : [];
+        return ToDragEntry(pressed) is { } entry ? [entry] : [];
     }
 
     // Null when the drag carries only the pressed item
-    private protected virtual IReadOnlyList<CollectionDragItem>? ResolveSelectedItems(Control pressedContainer)
+    private protected virtual IReadOnlyList<DragEntry>? ResolveSelectedItems(Control pressedContainer)
     {
         if (AttachedControl is not ListBox { Selection: { Count: > 1 } selection } list
             || LocatePayloadContainerIndex(pressedContainer) is not int pressedIndex
@@ -121,18 +120,23 @@ public class CollectionDragOperation : DragOperationBase
             {
                 var container = list.ContainerFromIndex(x.First);
                 var collection = ResolveSourceCollection(container);
-                return new CollectionDragItem(x.Second!, collection, MapSourceIndex(list, collection, x.First, x.Second!), container);
+                return new DragEntry(new CollectionDragItem(x.Second!, collection, MapSourceIndex(list, collection, x.First, x.Second!), container),
+                    new DraggedSlot(list, x.First));
             })];
     }
 
-    private protected CollectionDragItem? ToDragItem(Control container)
+    private protected DragEntry? ToDragEntry(Control container)
     {
         if (ItemsControl.ItemsControlFromItemContainer(container) is not { } owner || owner.ItemFromContainer(container) is not { } item)
             return null;
 
         var collection = ResolveSourceCollection(container);
-        return new CollectionDragItem(item, collection, MapSourceIndex(owner, collection, LocatePayloadContainerIndex(container), item), container);
+        var displayIndex = owner.IndexFromContainer(container);
+        return new DragEntry(new CollectionDragItem(item, collection, MapSourceIndex(owner, collection, LocatePayloadContainerIndex(container), item), container),
+            displayIndex >= 0 ? new DraggedSlot(owner, displayIndex) : null);
     }
+
+    private protected readonly record struct DragEntry(CollectionDragItem Item, DraggedSlot? Slot);
 
     private int? MapSourceIndex(ItemsControl owner, IList? collection, int? displayIndex, object item) =>
         collection is null || displayIndex is not int index || index < 0 || ReferenceEquals(owner.ItemsSource, collection)
