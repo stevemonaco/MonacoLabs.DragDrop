@@ -7,6 +7,7 @@ using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 using MonacoLabs.DragDrop.Abstractions;
+using System.Collections;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using Xunit;
@@ -181,6 +182,76 @@ public class EndToEndTests
         Assert.Equal([arrived, first, sourceItems[2]], sourceItems, ReferenceEqualityComparer.Instance);
         Assert.Equal("y", sourceItems[2].Name);
         Assert.Same(dragged, Assert.Single(targetItems));
+    }
+
+    [AvaloniaFact]
+    public void ReorderingAnItemKeepsItSelected()
+    {
+        var items = new ObservableCollection<Card> { new("a"), new("b"), new("c"), new("d") };
+        var list = CardList(items);
+        DragDrop.SetDragOperation(list, new CollectionDragOperation { SourceCollection = items });
+        DragDrop.SetDropOperation(list, new CollectionDropOperation { TargetCollection = items });
+        var window = TestWindow.Show(list);
+        var below = list.ContainerFromIndex(2)!;
+
+        window.MouseDrag(window.PointIn(list.ContainerFromIndex(0)!), window.PointIn(below, new Point(10, below.Bounds.Height - 3)));
+
+        Assert.Equal(["b", "c", "a", "d"], items.Select(x => x.Name));
+        Assert.Equal([2], list.Selection.SelectedIndexes);
+    }
+
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ReorderingASelectionKeepsItSelected(bool withoutMove)
+    {
+        var cards = new[] { "a", "b", "c", "d", "e" }.Select(x => new Card(x));
+        IList<Card> items = withoutMove ? new ObservableCollectionWithoutMove<Card>(cards) : new ObservableCollection<Card>(cards);
+        var list = CardList(items);
+        list.SelectionMode = SelectionMode.Multiple;
+        list.Height = 300;
+        DragDrop.SetDragOperation(list, new CollectionDragOperation { SourceCollection = (IList)items });
+        DragDrop.SetDropOperation(list, new CollectionDropOperation { TargetCollection = (IList)items });
+        var window = TestWindow.Show(list);
+        list.Selection.Select(1);
+        list.Selection.Select(3);
+        var last = list.ContainerFromIndex(4)!;
+
+        window.MouseDrag(window.PointIn(list.ContainerFromIndex(3)!), window.PointIn(last, new Point(10, last.Bounds.Height - 3)));
+
+        Assert.Equal(["a", "c", "e", "b", "d"], items.Select(x => x.Name));
+        Assert.Equal([3, 4], list.Selection.SelectedIndexes.Order());
+    }
+
+    [AvaloniaFact]
+    public void MovingToAnotherListSelectsNothingThere()
+    {
+        var sourceItems = new ObservableCollection<Card> { new("a"), new("b") };
+        var targetItems = new ObservableCollection<Card> { new("x") };
+        var source = CardList(sourceItems);
+        var target = CardList(targetItems);
+        DragDrop.SetDragOperation(source, new CollectionDragOperation { SourceCollection = sourceItems });
+        DragDrop.SetDropOperation(target, new CollectionDropOperation { TargetCollection = targetItems });
+        var window = TestWindow.Show(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 50, Children = { source, target } });
+
+        window.MouseDrag(window.PointIn(source.ContainerFromIndex(0)!), window.PointIn(target, new Point(10, 150)));
+
+        Assert.Equal(["x", "a"], targetItems.Select(x => x.Name));
+        Assert.Empty(target.Selection.SelectedIndexes);
+        Assert.Empty(source.Selection.SelectedIndexes);
+    }
+
+    [AvaloniaFact]
+    public void ReorderingANodeKeepsItSelected()
+    {
+        var tree = new TestTree(new TreeDropOperation());
+        DragDrop.SetDragOperation(tree.View, new TreeDragOperation());
+        tree.Expand(tree.A);
+
+        tree.Window.MouseDrag(tree.At(tree.A2, 0.5), tree.BelowTheNodes);
+
+        Assert.Equal([tree.A, tree.B, tree.L, tree.A2], tree.RootList);
+        Assert.Same(tree.A2, Assert.Single(tree.View.SelectedItems));
     }
 
     [AvaloniaFact]
@@ -625,6 +696,24 @@ public class EndToEndTests
     };
 
     private sealed record Card(string Name);
+
+    private sealed class ObservableCollectionWithoutMove<T>(IEnumerable<T> items) : Collection<T>(items.ToList()), INotifyCollectionChanged
+    {
+        public event NotifyCollectionChangedEventHandler? CollectionChanged;
+
+        protected override void InsertItem(int index, T item)
+        {
+            base.InsertItem(index, item);
+            CollectionChanged?.Invoke(this, new NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Add, item, index));
+        }
+
+        protected override void RemoveItem(int index)
+        {
+            var item = this[index];
+            base.RemoveItem(index);
+            CollectionChanged?.Invoke(this, new NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Remove, item, index));
+        }
+    }
 
     private sealed class CardCopyingDropOperation : CollectionDropOperation
     {

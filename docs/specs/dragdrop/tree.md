@@ -42,6 +42,8 @@ depends:
   - Tests: `TreeDragTests.DraggingSelectedNodesCarriesThemTopToBottomWithTheirOwnCollections`, `TreeDragTests.ASelectedNodeUnderASelectedAncestorIsNotCarried`, `TreeDragTests.ASelectedNodeUnderACollapsedNodeIsNotCarried`, `EndToEndTests.MovingNodesFromSeveralParentsRemovesEachFromItsParent`
 - **DD-TREE-023** — When moved nodes are removed (DD-COLLECTION-062), the drag operation shall call `RemoveOriginals` once per parent collection.
   - Tests: `TreeDragTests.MovingNodesFromTwoParentsCallsTheRemovalCallOncePerParent`
+- **DD-TREE-024** — When a Move drop completes in the `TreeView` the drag started from, the drag operation shall reselect nodes as DD-COLLECTION-065 says, adding each to `SelectedItems` when it isn't already there.
+  - Tests: `EndToEndTests.ReorderingANodeKeepsItSelected`
 
 ### Drop side: zones
 
@@ -107,6 +109,7 @@ depends:
 - A selection drag can carry nodes from several parents; each is removed from its own parent's collection (DD-COLLECTION-007).
 - A selected node under a collapsed node stays where it is when the rest of the selection is dragged.
 - When the pressed node is under a selected ancestor, the ancestor is dragged and the pressed node moves with it; the preview still shows the pressed node.
+- A sibling reorder with `Move` keeps the node selected even without DD-TREE-024: `TreeView` selects by item, and the node never leaves its collection. A move to another parent removes it, which deselects it until DD-TREE-024 adds it back.
 
 ## Threading and lifetime
 

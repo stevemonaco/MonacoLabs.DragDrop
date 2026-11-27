@@ -119,14 +119,15 @@ public class CollectionDragOperation : DragOperationBase
             PointerId = e.Pointer.Id,
             Items = new RebasingDragItems(entries.Select(x => x.Item)),
             PressedContainer = LocatePayloadContainer(e),
-            Slots = [.. entries.Select(x => x.Slot).OfType<DraggedSlot>()]
+            Slots = [.. entries.Select(x => x.Slot).OfType<DraggedSlot>()],
+            Selected = [.. entries.Select(x => x.Selected)]
         };
     }
 
     private IReadOnlyList<DragEntry> ResolveDragEntries(RoutedEventArgs e)
     {
         if (LocatePayloadContainer(e) is not { } pressed || ItemsControl.ItemsControlFromItemContainer(pressed) is null)
-            return ResolveDefaultPayload() is { } payload ? [new(new CollectionDragItem(payload, ResolveSourceCollection(null), null, null), null, null)] : [];
+            return ResolveDefaultPayload() is { } payload ? [new(new CollectionDragItem(payload, ResolveSourceCollection(null), null, null), null, null, false)] : [];
 
         if (DraggedItems == DraggedItems.SelectedItems && ResolveSelectedItems(pressed) is { Count: > 0 } selected)
             return MapSourceIndexes(selected);
@@ -169,7 +170,7 @@ public class CollectionDragOperation : DragOperationBase
             .Select(x =>
             {
                 var container = list.ContainerFromIndex(x.First);
-                return new DragEntry(new CollectionDragItem(x.Second!, ResolveSourceCollection(container), x.First, container), list, new DraggedSlot(list, x.First));
+                return new DragEntry(new CollectionDragItem(x.Second!, ResolveSourceCollection(container), x.First, container), list, new DraggedSlot(list, x.First), true);
             })];
     }
 
@@ -181,10 +182,10 @@ public class CollectionDragOperation : DragOperationBase
 
         var displayIndex = owner.IndexFromContainer(container);
         return new DragEntry(new CollectionDragItem(item, ResolveSourceCollection(container), LocatePayloadContainerIndex(container), container), owner,
-            displayIndex >= 0 ? new DraggedSlot(owner, displayIndex) : null);
+            displayIndex >= 0 ? new DraggedSlot(owner, displayIndex) : null, container is ISelectable { IsSelected: true });
     }
 
-    private protected readonly record struct DragEntry(CollectionDragItem Item, ItemsControl? Owner, DraggedSlot? Slot);
+    private protected readonly record struct DragEntry(CollectionDragItem Item, ItemsControl? Owner, DraggedSlot? Slot, bool Selected);
 
     /// <summary>
     /// Maps the positions of dragged items in the attached control's items to their indexes in <paramref name="collection"/>, when the control
@@ -236,20 +237,81 @@ public class CollectionDragOperation : DragOperationBase
     /// <summary>
     /// On a Move, removes every original from its collection, checking each recorded index before trusting it. Read-only and fixed-size
     /// collections are skipped with a warning, and nothing is removed when the target already moved the items within their collection.
+    /// When the drop landed in the attached control, the dragged items that were selected are selected again where they landed.
     /// </summary>
     public override void DropCompleted(DragDropEffects effect, DragInfo dragInfo, DropInfo dropInfo)
     {
         base.DropCompleted(effect, dragInfo, dropInfo);
 
-        if (effect != DragDropEffects.Move
-            || dragInfo is not CollectionDragInfo collectionDragInfo
-            || dropInfo is CollectionDropInfo { MovedWithinCollection: true })
+        if (effect != DragDropEffects.Move || dragInfo is not CollectionDragInfo collectionDragInfo)
             return;
 
-        WarnUnchangeable(collectionDragInfo.Items);
-        var collectionDropInfo = dropInfo as CollectionDropInfo;
-        CollectionRemoval.RemoveAfterDrop(collectionDragInfo.Items, collectionDropInfo?.TargetCollection, collectionDropInfo?.TargetIndex,
-            collectionDropInfo?.TargetCount ?? 0, RemoveOriginals);
+        var drop = dropInfo as CollectionDropInfo;
+        var removedBeforeTarget = 0;
+        if (drop is not { MovedWithinCollection: true })
+        {
+            WarnUnchangeable(collectionDragInfo.Items);
+            CollectionRemoval.RemoveAfterDrop(collectionDragInfo.Items, drop?.TargetCollection, drop?.TargetIndex, drop?.TargetCount ?? 0, (collection, indexes) =>
+            {
+                if (ReferenceEquals(collection, drop?.TargetCollection) && drop.TargetIndex is int target)
+                    removedBeforeTarget = indexes.Count(x => x < target);
+
+                RemoveOriginals(collection, indexes);
+            });
+        }
+
+        if (drop is { TargetCollection: { } landed, TargetIndex: int index } && IsInAttachedControl(drop.HoveredControl))
+            Reselect(collectionDragInfo, landed, index - removedBeforeTarget);
+    }
+
+    // Avalonia's selection deselects an item that is removed or moved, so a reorder would otherwise end with nothing selected
+    private void Reselect(CollectionDragInfo info, IList landed, int start)
+    {
+        if (info.Selected.Count != info.Items.Count || !info.Selected.Contains(true))
+            return;
+
+        var reselected = new List<(int Index, object Item)>();
+        for (var i = 0; i < info.Items.Count; i++)
+        {
+            // A command may have placed the items elsewhere than the location it was given
+            if (start + i < 0 || start + i >= landed.Count || !Equals(landed[start + i], info.Items[i].Item))
+                return;
+
+            if (info.Selected[i])
+                reselected.Add((start + i, info.Items[i].Item));
+        }
+
+        SelectDropped(landed, reselected);
+    }
+
+    private protected virtual bool IsInAttachedControl(Control hovered) =>
+        ReferenceEquals(hovered, AttachedControl) || ReferenceEquals(ItemsControl.ItemsControlFromItemContainer(hovered), AttachedControl);
+
+    // The items arrive ascending by index in the collection they landed in
+    private protected virtual void SelectDropped(IList landed, IReadOnlyList<(int Index, object Item)> items)
+    {
+        if (AttachedControl is not ListBox list)
+            return;
+
+        var shown = ReferenceEquals(list.ItemsSource, landed);
+        var displayIndexes = items.Select(x => shown ? x.Index : list.ItemsView.IndexOf(x.Item)).Where(x => x >= 0).Order().ToArray();
+        list.Selection.BeginBatchUpdate();
+        try
+        {
+            for (var first = 0; first < displayIndexes.Length;)
+            {
+                var last = first;
+                while (last + 1 < displayIndexes.Length && displayIndexes[last + 1] == displayIndexes[last] + 1)
+                    last++;
+
+                list.Selection.SelectRange(displayIndexes[first], displayIndexes[last]);
+                first = last + 1;
+            }
+        }
+        finally
+        {
+            list.Selection.EndBatchUpdate();
+        }
     }
 
     /// <summary>

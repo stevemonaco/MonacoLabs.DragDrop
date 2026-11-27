@@ -14,8 +14,8 @@ On both, `CollectionDragOperation` today falls back to `Payload` or the control'
 **An items-host abstraction inside the library.** Everything the collection operations ask of their control goes through one internal adapter, the *items host*:
 
 - the container for an event source, its display index and its item; the container for an index, if realized;
-- container lifecycle notifications (realized, re-indexed, recycled), which collection-fixes.md's `:dragging` tracking needs;
-- the selected items with their display indexes, and whether an index is selected (the press logic in DD-DRAG uses `ISelectable` today, which `DataGridRow` is not);
+- container lifecycle notifications (prepared, cleared), which the `:dragging` tracking of DD-COLLECTION-005 needs;
+- the selected items with their display indexes, whether an index is selected (the press logic in DD-DRAG and the drag start's record of DD-COLLECTION-065 use `ISelectable` today, which `DataGridRow` is not), and selecting items again after a reorder (DD-COLLECTION-065, DD-TREE-024);
 - the items view, for display-index mapping (DD-COLLECTION-049);
 - the flow (flow-layouts.md) and the insertion target of a container;
 - how to auto-scroll.

@@ -68,7 +68,9 @@ public partial class LargeCollectionPageViewModel : PageViewModel
             + "part of a drag. Select many rows (Ctrl+A) to see how drag start and drops scale with the selection.";
         _view = new IncrementalFilteredView<RowItemViewModel>(Rows);
         _view.Updated += Timings.AddViewUpdate;
-        _feed = new DispatcherTimer(TimeSpan.FromMilliseconds(200), DispatcherPriority.Background, (_, _) => Rows.Insert(0, CreateRow(_nextId++, _feedRandom)));
+        // The constructor that takes a callback also starts the timer
+        _feed = new DispatcherTimer(TimeSpan.FromMilliseconds(200), DispatcherPriority.Background, Dispatcher.UIThread);
+        _feed.Tick += (_, _) => Rows.Insert(0, CreateRow(_nextId++, _feedRandom));
         Size = 100_000;
     }
 

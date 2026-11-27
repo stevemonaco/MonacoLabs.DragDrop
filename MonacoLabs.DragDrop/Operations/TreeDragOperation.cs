@@ -48,6 +48,21 @@ public class TreeDragOperation : CollectionDragOperation
         }
     }
 
+    private protected override bool IsInAttachedControl(Control hovered) =>
+        ReferenceEquals(hovered.FindLogicalAncestorOfType<TreeView>(includeSelf: true), AttachedControl);
+
+    private protected override void SelectDropped(IList landed, IReadOnlyList<(int Index, object Item)> items)
+    {
+        if (AttachedControl is not TreeView tree)
+            return;
+
+        foreach (var (_, item) in items)
+        {
+            if (!tree.SelectedItems.Contains(item))
+                tree.SelectedItems.Add(item);
+        }
+    }
+
     /// <summary>
     /// Finds the nearest <see cref="TreeViewItem"/> at or above the event's source.
     /// </summary>

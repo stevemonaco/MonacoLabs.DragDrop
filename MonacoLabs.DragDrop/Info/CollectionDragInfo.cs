@@ -20,6 +20,9 @@ public class CollectionDragInfo : DragInfo
 
     internal IReadOnlyList<DraggedSlot> Slots { get; init; } = [];
 
+    // Per entry of Items, whether it was selected when the drag started
+    internal IReadOnlyList<bool> Selected { get; init; } = [];
+
     // Index rebasing and :dragging, set while the drag runs
     internal IDisposable? Tracking { get; set; }
 
