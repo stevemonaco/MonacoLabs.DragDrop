@@ -53,8 +53,7 @@ ARCHITECTURE §5 and CLAUDE.md: the new pseudo-classes in the styling hooks list
 Each task first writes the listed tests and confirms they fail, then changes the code, updates the spec and cites the tests.
 
 1. ~~**Drag-side state and events.**~~ Done: DD-DRAG-032 to 035, the decisions "A bindable property and events, not commands" and "`DragEnded` follows `DragFailed`", and edge cases (a `DoDragDrop` override that skips the base reports None; handler exceptions). New `DragStartedEventArgs` and `DragEndedEventArgs` (`DragInfo`, `Effect`, `DroppedOutsideTarget`). A platform failure is now caught where the drag runs, not only in the moved handler, so `DragEnded` can follow `DragFailed`; the base `DoDragDrop` records the effect and the drop outside for it.
-2. **Window pseudo-class.**
-   - `DragSessionTests.TheWindowIsDragActiveWhileADragRuns`
+2. ~~**Window pseudo-class.**~~ Done: DD-SESSION-027, the decisions on the name and on drags from other applications, an edge case (only the source's window), and the invariant. The session sets `:dragactive` whether or not it shows a preview or tracks drops.
 3. **Available targets.**
    - `DropTargetTests.TargetsTheDragIsMeantForAreAvailable`
    - `DropTargetTests.TargetsWithoutAMatchingIdAreNotAvailable`

@@ -9,8 +9,8 @@ using AvaDragDrop = Avalonia.Input.DragDrop;
 namespace MonacoLabs.DragDrop;
 
 /// <summary>
-/// Owns the source-side state of one drag: <c>:dragging</c> on the drag visual, the pointer-following preview,
-/// and whether the drag was dropped on a part of the source's window that isn't a drop target.
+/// Owns the source-side state of one drag: <c>:dragging</c> on the drag visual, <c>:dragactive</c> on its window, the pointer-following
+/// preview, and whether the drag was dropped on a part of the source's window that isn't a drop target.
 /// </summary>
 internal sealed class DragSession : IDisposable
 {
@@ -59,6 +59,9 @@ internal sealed class DragSession : IDisposable
 
         if (source is not null)
             ((IPseudoClasses)source.Classes).Set(":dragging", true);
+
+        if (topLevel is not null)
+            ((IPseudoClasses)topLevel.Classes).Set(":dragactive", true);
     }
 
     private void TopLevel_DragOver(object? sender, DragEventArgs e)
@@ -137,6 +140,7 @@ internal sealed class DragSession : IDisposable
         if (_topLevel is null)
             return;
 
+        ((IPseudoClasses)_topLevel.Classes).Set(":dragactive", false);
         _topLevel.RemoveHandler(AvaDragDrop.DragEnterEvent, TopLevel_DragOver);
         _topLevel.RemoveHandler(AvaDragDrop.DragOverEvent, TopLevel_DragOver);
         _topLevel.RemoveHandler(AvaDragDrop.DragLeaveEvent, TopLevel_DragLeave);

@@ -56,6 +56,28 @@ public class DragSessionTests
     }
 
     [AvaloniaTheory]
+    [InlineData(Outcome.DropOnTarget, true)]
+    [InlineData(Outcome.DropOnBackground, true)]
+    [InlineData(Outcome.Cancel, true)]
+    [InlineData(Outcome.DropOnTarget, false)]
+    public void TheWindowIsDragActiveWhileADragRuns(Outcome outcome, bool showPreview)
+    {
+        var scene = Scene.Show(new ItemDragOperation { Payload = "A", ShowDragPreview = showPreview, RemoveOnDropOutside = outcome == Outcome.DropOnBackground });
+        Assert.DoesNotContain(":dragactive", scene.Window.Classes);
+
+        using (var drag = HeldMouseDrag.Start(scene.Window, scene.InSource, scene.InTarget))
+        {
+            drag.MoveTo(outcome == Outcome.DropOnBackground ? scene.OnBackground : scene.InTarget);
+            Assert.Contains(":dragactive", scene.Window.Classes);
+
+            if (outcome == Outcome.Cancel)
+                drag.Cancel();
+        }
+
+        Assert.DoesNotContain(":dragactive", scene.Window.Classes);
+    }
+
+    [AvaloniaTheory]
     [InlineData(true)]
     [InlineData(false)]
     public void ThePreviewIsAddedToTheSourcesAdornerLayerWhenShown(bool showPreview)

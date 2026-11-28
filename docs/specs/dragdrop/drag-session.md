@@ -21,7 +21,7 @@ depends:
 
 ## Purpose
 
-One internal `DragSession` exists per drag, created by the drag source (DD-DRAG) just before the platform drag starts and disposed after it returns. It owns the source-side visuals: the `:dragging` pseudo-class on the drag visual (a collection drag source keeps it on the other dragged containers itself, DD-COLLECTION-005), and the `DragPreviewAdorner` snapshot that follows the pointer within the source's window. A `DragPreviewAdorner` can also show content built for the drag (`ForContent`), either by the drag source's `CreateDragPreview` override or from its `DragPreviewTemplate`. It also listens to the window's own drag events so that, with `RemoveOnDropOutside`, a drop on part of the window that is not a drop target can remove the payload.
+One internal `DragSession` exists per drag, created by the drag source (DD-DRAG) just before the platform drag starts and disposed after it returns. It owns the source-side visuals: the `:dragactive` pseudo-class on the source's window, the `:dragging` pseudo-class on the drag visual (a collection drag source keeps it on the other dragged containers itself, DD-COLLECTION-005), and the `DragPreviewAdorner` snapshot that follows the pointer within the source's window. A `DragPreviewAdorner` can also show content built for the drag (`ForContent`), either by the drag source's `CreateDragPreview` override or from its `DragPreviewTemplate`. It also listens to the window's own drag events so that, with `RemoveOnDropOutside`, a drop on part of the window that is not a drop target can remove the payload.
 
 ## Requirements
 
@@ -29,6 +29,8 @@ One internal `DragSession` exists per drag, created by the drag source (DD-DRAG)
 
 - **DD-SESSION-001** — While a drag runs, the drag visual shall have the `:dragging` pseudo-class, and it shall be removed when the drag ends, whatever its outcome. The containers of the other items a collection drag carries are the drag operation's (DD-COLLECTION-005).
   - Tests: `DragSessionTests.TheDragVisualIsDraggingUntilTheDragEndsWhateverTheOutcome`
+- **DD-SESSION-027** — While a drag runs, the source's top level shall have the `:dragactive` pseudo-class, whether or not a preview is shown or drops outside are tracked, and it shall be removed when the drag ends, whatever its outcome.
+  - Tests: `DragSessionTests.TheWindowIsDragActiveWhileADragRuns`
 
 ### Preview
 
@@ -92,7 +94,7 @@ One internal `DragSession` exists per drag, created by the drag source (DD-DRAG)
 
 ## Invariants
 
-- After the drag ends, the drag visual has no `:dragging`, the preview is out of the adorner layer, the window handlers are removed and the window's `AllowDrop` is as it was.
+- After the drag ends, the drag visual has no `:dragging`, its window has no `:dragactive`, the preview is out of the adorner layer, the window handlers are removed and the window's `AllowDrop` is as it was.
 
 ## Edge cases
 
@@ -100,6 +102,7 @@ One internal `DragSession` exists per drag, created by the drag source (DD-DRAG)
 - A drag visual with no adorner layer (not in a visual tree with one) gets no preview, but still gets `:dragging`. A preview `CreateDragPreview` built for it is disposed unshown, which releases a content preview's content.
 - An override of `CreateDragPreview` that returns the same `DragPreviewAdorner` instance for every drag gets it disposed after the first; build a new adorner per drag, wrapping a reused control if wanted (DD-SESSION-020).
 - The preview lives only in the source window. Over other windows and other applications, only the platform cursor shows.
+- `:dragactive` is set on the source's window only: another window of the app the drag crosses doesn't get it. A drag from another application never sets it.
 - The preview's snapshot is static: changes to the drag visual during the drag do not appear.
 - A snapshot preview of several payloads shows only the pressed container, with the count badge; the other dragged containers show only `:dragging`. A template preview shows only the first payload; an override of `CreateDragPreview` can summarize them all.
 - A `DragPreviewTemplate` that builds no content (`Build` returns null) leaves the snapshot. The template's `Match` is not called, so it is built for whatever the first payload is.
@@ -126,6 +129,8 @@ One internal `DragSession` exists per drag, created by the drag source (DD-DRAG)
 - **A template preview is placed from its laid-out size.** The preview moves again when the layout pass that first sizes it runs, before it renders. Reason: content measured before it is in the window misses the window's styles and theme, so its size could be wrong. Rejected: measuring the detached content.
 - **The template lives on the drag side.** Reason: the preview belongs to the source's session and window, and the source knows the payload type. Rejected: a target-side preview (targets don't own the preview, and it would change as the drag crosses targets).
 - **The preview is translucent at 0.6.** Reason: it sits under the pointer, right over the drop adorners that show where the drop goes; at 0.9 the onto outline and insertion lines behind it were hard to see. Apps restyle `Opacity` on `DragPreviewAdorner` for another value.
+- **The window's pseudo-class is `:dragactive`.** Agreed 2026-11-28. Reason: `:dragging` on the window would make `Window:dragging ListBoxItem:dragging` ambiguous, since the dragged item has `:dragging` too. Rejected: `:dragging` on the window.
+- **Drags from other applications don't set `:dragactive`.** Agreed 2026-11-28. Reason: they become known only when they enter a window and leave without a reliable signal per window, so the pseudo-class couldn't be cleared reliably. A later change could set it while an external drag is over a window.
 - **Removing on drop outside is limited to the source window.** Reason: outside the window the library cannot tell a drop on the desktop from a cancel (Platform behavior), and removing on cancel would lose data.
 - **The preview owns its snapshot.** `DragPreviewAdorner` implements `IDisposable` and disposes its bitmap. Reason: the adorner creates the bitmap in `Create`, so it is the natural owner, and `IDisposable` tells other callers of `Create` to release it. Rejected: an internal release method called only by the session, which leaks for any other caller of the public `Create`.
 - **The snapshot is copied into a 96 DPI bitmap.** It is rendered at the window's scaling, then its pixels move to a bitmap whose pixels and DIPs agree. Reason: Avalonia 12.2's `Image` draws a bitmap above 96 DPI from a source rectangle of its size in DIPs, which Skia reads as pixels, so at 150% the preview showed only the snapshot's top-left two thirds, stretched to the visual's size. Rejected: drawing the bitmap with a source rectangle in pixels (breaks if Avalonia changes how it reads it); rendering at 96 DPI under a scale transform (the renderer that would take one is internal to Avalonia).
