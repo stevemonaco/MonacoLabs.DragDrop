@@ -16,7 +16,7 @@ namespace MonacoLabs.DragDrop.Tests;
 
 public class CollectionDropTests
 {
-    private static readonly string[] DropClasses = [":dropover", ":droptop", ":dropbottom", ":dropinside"];
+    private static readonly string[] DropClasses = [":dropover", ":dropbefore", ":dropafter", ":droptop", ":dropbottom", ":dropleft", ":dropright", ":dropinside"];
 
     [AvaloniaFact]
     public void ItemsCanBeReorderedWithinOneList()
@@ -517,7 +517,31 @@ public class CollectionDropTests
 
         operation.Rejection = null;
         drag.Over(Top(window, container));
-        Assert.Equal([":dropover", ":droptop"], container.Classes.Where(DropClasses.Contains).Order());
+        Assert.Equal([":dropbefore", ":dropover", ":droptop"], container.Classes.Where(DropClasses.Contains).Order());
+    }
+
+    [AvaloniaTheory]
+    [InlineData(false, 0.25, ":dropbefore,:dropleft,:dropover")]
+    [InlineData(false, 0.75, ":dropafter,:dropover,:dropright")]
+    [InlineData(true, 0.25, ":dropafter,:dropleft,:dropover")]
+    [InlineData(true, 0.75, ":dropbefore,:dropover,:dropright")]
+    public void HorizontalFlowsSetBeforeAfterAndPhysicalClasses(bool rightToLeft, double fromLeft, string expected)
+    {
+        var items = new List<string> { "a", "b", "c" };
+        var operation = new CollectionDropOperation { TargetCollection = items };
+        var (window, list) = ShowFlowList(operation, items, () => new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal });
+        if (rightToLeft)
+        {
+            list.FlowDirection = FlowDirection.RightToLeft;
+            window.UpdateLayout();
+        }
+        var container = Container(list, 1);
+        using var drag = window.SimulateDrag(DragData.For(new CollectionDragOperation(), "x"));
+
+        drag.Enter(OnScreen(window, container, fromLeft, 0.5));
+
+        Assert.Equal(expected, string.Join(",", container.Classes.Where(DropClasses.Contains).Order()));
+        Assert.Equal(ItemFlow.Horizontal, operation.ItemDropAdorner?.Flow);
     }
 
     [AvaloniaFact]

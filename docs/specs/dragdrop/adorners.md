@@ -61,8 +61,10 @@ Drop adorners are the drop target's visual feedback, placed in the `AdornerLayer
 
 - **DD-ADORNERS-012** — When `Update` is called, the insertion adorner shall take the given offset and size itself to the target control's bounds.
   - Tests: `DropAdornerTests.UpdateTakesTheOffsetAndTheTargetsSize`
-- **DD-ADORNERS-013** — For `BeforeTarget` and `AfterTarget`, the insertion adorner shall draw a horizontal line with a circular marker at its start, at the target's top or bottom edge moved to the middle of the gap shared with the neighboring container, so "after item N" and "before item N+1" draw in the same place.
-  - Tests: untested
+- **DD-ADORNERS-013** — For `BeforeTarget` and `AfterTarget`, the insertion adorner shall draw a line across its `Flow` with a circular marker at its start: horizontal at the target's top or bottom edge for a `Vertical` or `VerticalWrap` flow, vertical at its leading or trailing edge with the marker at the top for a `Horizontal` or `HorizontalWrap` flow. The line shall be moved to the middle of the gap shared with the neighboring container when that neighbor is in the same line, so "after item N" and "before item N+1" draw in the same place, and stay at the edge at the end of a line.
+  - Tests: `DropAdornerTests.AHorizontalFlowDrawsAVerticalLine`, `DropAdornerTests.AVerticalLineSitsInTheGapOnlyWithinItsLine`
+- **DD-ADORNERS-025** — For a right-to-left target, the insertion adorner shall draw mirrored with the target, so a horizontal flow's leading edge is on the target's right.
+  - Tests: `DropAdornerTests.AHorizontalFlowDrawsAVerticalLine`
 - **DD-ADORNERS-014** — For `OnTarget`, the insertion adorner shall draw a rounded outline around the target.
   - Tests: untested
 - **DD-ADORNERS-015** — While `IsDropValid` is false or `LineBrush` is null, the insertion adorner shall draw nothing.
@@ -88,6 +90,8 @@ Drop adorners are the drop target's visual feedback, placed in the `AdornerLayer
   - Tests: `DropAdornerTests.KindCanBeSetFromAStyle`, `DropAdornerTests.AppStylesOverrideTheLookOfAKind`
 - **DD-ADORNERS-024** — `TargetControl` shall bind one way by default.
   - Tests: `DropAdornerTests.TargetControlBindsOneWayByDefault`
+- **DD-ADORNERS-026** (inherited) — When the insertion adorner's `Flow` is not set, it shall be `Vertical`.
+  - Tests: `DropAdornerTests.TheInsertionFlowDefaultsToVertical`
 
 ## Invariants
 
@@ -116,6 +120,9 @@ Drop adorners are the drop target's visual feedback, placed in the `AdornerLayer
 - **Defaults come from a control theme, not local values.** Reason: local values outrank styles, so app styles could not restyle the adorner. `Kind` follows the same rule: it only sets pseudo-classes, and the theme maps them to the background and visibility. Rejected: hard-coded brushes set in the constructor; `Kind` setting `Background` or `IsVisible` directly, as the former constructor argument did, which blocked an app style hiding the highlight.
 - **The highlight's kind is a styled property.** Reason: an app picks `Border` or `None` per target in XAML, or for every target with one style, without subclassing an operation. Rejected: a constructor argument chosen through a protected property on the operation (unreachable from XAML and styles); an extra shortcut property on the operation (two ways to set one thing, and unclear when `DropAdorner` is also set).
 - **The insertion line sits in the middle of the gap.** Reason: lists with item spacing or margins would otherwise draw "below N" and "above N+1" as two different lines, and the line would jump while crossing the gap.
+- **No shared gap across a line break.** At the end of a line, "after the last item of this line" and "before the first item of the next" are the same index, but the two items are far apart, so the line stays at the edge of the hovered item and shows on the side the pointer is on. Reason: centering between them would draw the line in empty space, or over another item.
+- **The operation tells the adorner the flow.** `Flow` is a property the drop operation sets on each hover. Reason: the operation already resolves the flow, including an `ItemFlow` set by the app, and adorners stay passive. Rejected: the adorner inferring it from the target's panel (would ignore the override); a new `Update` overload (breaks custom adorners that override `Update`).
+- **The insertion adorner is laid out left to right.** Avalonia's adorner layer mirrors the adorner of a right-to-left target, and the adorner also inherits `RightToLeft` and would mirror back, so the line was drawn as if left to right. Reason: with its own direction pinned, the layer's mirror alone puts the leading edge on the right, and a vertical flow's marker moves to the right end, where the line starts in that direction.
 
 ## Non-goals
 
@@ -124,4 +131,4 @@ Drop adorners are the drop target's visual feedback, placed in the `AdornerLayer
 
 ## Open items
 
-- DD-ADORNERS-013, 014 and 016 are untested. They describe where and how crisply the insertion line and outline are drawn, which only exact pixel comparisons can check, and the headless test windows render at scaling 1. Pixel tests are logged in the backlog.
+- DD-ADORNERS-014 and 016 are untested. They describe the outline and how crisply the line is drawn at other scalings, and the headless test windows render at scaling 1. Pixel tests are logged in the backlog.

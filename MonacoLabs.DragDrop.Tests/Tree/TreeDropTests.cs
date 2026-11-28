@@ -40,30 +40,30 @@ public class TreeDropTests
     }
 
     [AvaloniaTheory]
-    [InlineData(0.1, ":droptop")]
+    [InlineData(0.1, ":dropbefore,:droptop")]
     [InlineData(0.5, ":dropinside")]
-    [InlineData(0.9, ":dropbottom")]
-    public void ANodeWithAListOfChildrenHasBeforeInsideAndAfterZones(double height, string pseudoClass)
+    [InlineData(0.9, ":dropafter,:dropbottom")]
+    public void ANodeWithAListOfChildrenHasBeforeInsideAndAfterZones(double height, string pseudoClasses)
     {
         var tree = new TestTree(new TreeDropOperation { HoverExpandDelay = TimeSpan.Zero });
         using var drag = tree.Window.SimulateDrag(DragData.For(new TreeDragOperation(), new TreeNode("X")));
 
         drag.Enter(tree.At(tree.B, height));
 
-        Assert.Equal(new[] { ":dropover", pseudoClass }.Order(), tree.Item(tree.B).Classes.Where(c => c.StartsWith(":drop")).Order());
+        Assert.Equal(pseudoClasses.Split(',').Append(":dropover").Order(), tree.Item(tree.B).Classes.Where(c => c.StartsWith(":drop")).Order());
     }
 
     [AvaloniaTheory]
-    [InlineData(0.4, ":droptop")]
-    [InlineData(0.6, ":dropbottom")]
-    public void ANodeWithoutAListOfChildrenHasBeforeAndAfterHalves(double height, string pseudoClass)
+    [InlineData(0.4, ":dropbefore,:droptop")]
+    [InlineData(0.6, ":dropafter,:dropbottom")]
+    public void ANodeWithoutAListOfChildrenHasBeforeAndAfterHalves(double height, string pseudoClasses)
     {
         var tree = new TestTree(new TreeDropOperation());
         using var drag = tree.Window.SimulateDrag(DragData.For(new TreeDragOperation(), new TreeNode("X")));
 
         drag.Enter(tree.At(tree.L, height));
 
-        Assert.Equal(new[] { ":dropover", pseudoClass }.Order(), tree.Item(tree.L).Classes.Where(c => c.StartsWith(":drop")).Order());
+        Assert.Equal(pseudoClasses.Split(',').Append(":dropover").Order(), tree.Item(tree.L).Classes.Where(c => c.StartsWith(":drop")).Order());
     }
 
     [AvaloniaFact]

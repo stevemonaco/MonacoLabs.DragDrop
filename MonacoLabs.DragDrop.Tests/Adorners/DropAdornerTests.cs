@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Controls.Templates;
 using Avalonia.Data;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
@@ -304,6 +305,60 @@ public class DropAdornerTests
         Assert.Equal(background, snapshot[markerX, y]);
     }
 
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AHorizontalFlowDrawsAVerticalLine(bool rightToLeft)
+    {
+        var (target, adorner) = ShowTarget(new DropInsertionAdorner { IsDropValid = true, Flow = ItemFlow.Horizontal });
+        if (rightToLeft)
+            target.FlowDirection = FlowDirection.RightToLeft;
+        adorner.Attach();
+
+        adorner.Update(DropTargetOffset.AfterTarget);
+
+        var window = (Window)TopLevel.GetTopLevel(target)!;
+        var snapshot = WindowSnapshot.Take(window);
+        var bounds = PixelRectOf(window, target);
+        var background = snapshot[0, 0];
+        var (x, y) = (rightToLeft ? bounds.X : bounds.Right, bounds.Center.Y);
+        Assert.Equal([background, Accent, Accent, background], Enumerable.Range(x - 2, 4).Select(column => snapshot[column, y]));
+
+        // The marker sits at the top, centered on the line
+        var markerY = bounds.Y + 4;
+        Assert.Equal(background, snapshot[x - 6, markerY]);
+        Assert.Equal(Accent, snapshot[x - 4, markerY]);
+        Assert.Equal(background, snapshot[x, markerY]);
+        Assert.Equal(Accent, snapshot[x + 3, markerY]);
+    }
+
+    [AvaloniaFact]
+    public void AVerticalLineSitsInTheGapOnlyWithinItsLine()
+    {
+        var items = new ItemsControl
+        {
+            Width = 100,
+            ItemsSource = new[] { "a", "b", "c", "d" },
+            ItemsPanel = new FuncTemplate<Panel?>(() => new WrapPanel { ItemSpacing = 10, LineSpacing = 10 }),
+            ItemTemplate = new FuncDataTemplate<object>((_, _) => new Border { Width = 40, Height = 30 })
+        };
+        var window = TestWindow.Show(items);
+        var (first, lineEnd) = (items.ContainerFromIndex(0)!, items.ContainerFromIndex(1)!);
+        var adorner = new DropInsertionAdorner { IsDropValid = true, Flow = ItemFlow.HorizontalWrap, TargetControl = lineEnd };
+        adorner.Attach();
+        var (firstBounds, lineEndBounds) = (PixelRectOf(window, first), PixelRectOf(window, lineEnd));
+
+        adorner.Update(DropTargetOffset.BeforeTarget);
+        var gapCenter = (firstBounds.Right + lineEndBounds.X) / 2;
+        Assert.Equal(Accent, WindowSnapshot.Take(window)[gapCenter, lineEndBounds.Center.Y]);
+
+        adorner.Update(DropTargetOffset.AfterTarget);
+        Assert.Equal(Accent, WindowSnapshot.Take(window)[lineEndBounds.Right, lineEndBounds.Center.Y]);
+    }
+
+    [AvaloniaFact]
+    public void TheInsertionFlowDefaultsToVertical() => Assert.Equal(ItemFlow.Vertical, new DropInsertionAdorner().Flow);
+
     [AvaloniaFact]
     public void FadeInDefaultsToAShortFadeForTheHighlightAndNoneForTheInsertionLine()
     {
@@ -388,10 +443,12 @@ public class DropAdornerTests
         return (target, adorner);
     }
 
+    // From both corners, since a right-to-left visual's origin is its right edge on screen
     private static PixelRect PixelRectOf(Window window, Visual visual, int margin = 0)
     {
-        var topLeft = visual.TranslatePoint(default, window)!.Value;
-        return new PixelRect((int)topLeft.X - margin, (int)topLeft.Y - margin, (int)visual.Bounds.Width + 2 * margin, (int)visual.Bounds.Height + 2 * margin);
+        var a = visual.TranslatePoint(default, window)!.Value;
+        var b = visual.TranslatePoint(new Point(visual.Bounds.Width, visual.Bounds.Height), window)!.Value;
+        return new PixelRect((int)Math.Min(a.X, b.X) - margin, (int)Math.Min(a.Y, b.Y) - margin, (int)visual.Bounds.Width + 2 * margin, (int)visual.Bounds.Height + 2 * margin);
     }
 
     private static Color? ColorOf(IBrush? brush) => (brush as ISolidColorBrush)?.Color;

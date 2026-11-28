@@ -99,7 +99,7 @@ All derive from `DragOperationBase` / `DropOperationBase` in `MonacoLabs.DragDro
 - **Interaction ids, not types, select drop targets.** See DD-TRANSFER, "Interaction ids are typed channels".
 - **The drag side removes.** See DD-COLLECTION, "The drag side removes the payload".
 - **Never report Move for platform data.** See DD-EFFECTS, "Platform data is always copied or linked".
-- **Visual feedback is styleable.** The library sets pseudo-classes on the controls involved (`:dropover`, `:droptop`, `:dropbottom`, `:dropinside`, `:dragging`, and `:error`, `:nodrop`, `:copy`, `:remove` on adorners) and takes its default adorner looks from control themes, so app styles override them.
+- **Visual feedback is styleable.** The library sets pseudo-classes on the controls involved (`:dropover`, `:dropbefore`, `:dropafter`, `:dropinside` and the physical `:droptop`, `:dropbottom`, `:dropleft`, `:dropright`, `:dragging`, and `:error`, `:nodrop`, `:copy`, `:remove` on adorners) and takes its default adorner looks from control themes, so app styles override them.
 - **Avalonia property registrations live in `*.props.cs` partial files** next to the logic file.
 - **Most public types use the root `MonacoLabs.DragDrop` namespace regardless of folder.** The exception is `MonacoLabs.DragDrop.Abstractions`. The XML namespace maps only the root namespace.
 - **Guard clauses use `ThrowIf`** (`Internals/ThrowIf.cs`).

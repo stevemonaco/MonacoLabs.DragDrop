@@ -5,6 +5,7 @@ using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
+using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using MonacoLabs.DragDrop.Abstractions;
@@ -64,7 +65,7 @@ public partial class CollectionDropOperation : DropOperationBase
             ItemDropAdorner.IsDropValid = IsDropValid;
 
         if (HoveredContainer is not null)
-            SetContainerPseudoClasses(HoveredContainer, IsDropValid ? HoveredOffset : null);
+            SetContainerPseudoClasses(HoveredContainer, IsDropValid ? HoveredOffset : null, ResolveItemFlow());
 
         UpdateAutoScroll(e);
     }
@@ -97,6 +98,7 @@ public partial class CollectionDropOperation : DropOperationBase
             if (container is not null && ItemDropAdorner is not null)
             {
                 ItemDropAdorner.TargetControl = GetInsertionTarget(container);
+                ItemDropAdorner.Flow = ResolveItemFlow();
                 ItemDropAdorner.Attach();
             }
         }
@@ -142,18 +144,27 @@ public partial class CollectionDropOperation : DropOperationBase
     private void ClearHoveredContainer()
     {
         if (HoveredContainer is not null)
-            SetContainerPseudoClasses(HoveredContainer, null);
+            SetContainerPseudoClasses(HoveredContainer, null, ItemFlow.Vertical);
 
         ItemDropAdorner?.Detach();
         HoveredContainer = null;
     }
 
-    private static void SetContainerPseudoClasses(Control container, DropTargetOffset? offset)
+    private static void SetContainerPseudoClasses(Control container, DropTargetOffset? offset, ItemFlow flow)
     {
+        var before = offset == DropTargetOffset.BeforeTarget;
+        var after = offset == DropTargetOffset.AfterTarget;
+        var horizontal = flow is ItemFlow.Horizontal or ItemFlow.HorizontalWrap;
+        var leftFirst = container.FlowDirection == FlowDirection.LeftToRight;
+
         var classes = (IPseudoClasses)container.Classes;
         classes.Set(":dropover", offset is not null);
-        classes.Set(":droptop", offset == DropTargetOffset.BeforeTarget);
-        classes.Set(":dropbottom", offset == DropTargetOffset.AfterTarget);
+        classes.Set(":dropbefore", before);
+        classes.Set(":dropafter", after);
+        classes.Set(":droptop", !horizontal && before);
+        classes.Set(":dropbottom", !horizontal && after);
+        classes.Set(":dropleft", horizontal && (leftFirst ? before : after));
+        classes.Set(":dropright", horizontal && (leftFirst ? after : before));
         classes.Set(":dropinside", offset == DropTargetOffset.OnTarget);
     }
 

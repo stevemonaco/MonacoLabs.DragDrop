@@ -78,7 +78,8 @@ On collection and tree targets, `DropLocation` says where the payloads would lan
 | Pseudo-class | Set on |
 |---|---|
 | `:dropover` | The drop target and the hovered item container |
-| `:droptop`, `:dropbottom`, `:dropinside` | The hovered item container, by where the drop lands |
+| `:dropbefore`, `:dropafter`, `:dropinside` | The hovered item container, by where the drop lands |
+| `:droptop`, `:dropbottom` / `:dropleft`, `:dropright` | The hovered item container, by the side of a before or after drop on screen, in vertical / horizontal layouts |
 | `:dragging` | Every dragged item container, or the drag source control |
 | `:error` | Drop adorners while the drag is rejected |
 | `:nodrop`, `:copy`, `:remove` | The drag preview, by what releasing there would do |

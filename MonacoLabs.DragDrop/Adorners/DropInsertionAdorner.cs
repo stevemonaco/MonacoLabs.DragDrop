@@ -6,7 +6,7 @@ using Avalonia.Media;
 namespace MonacoLabs.DragDrop;
 
 /// <summary>
-/// Adorner that draws an insertion line above or below the hovered item, or an outline around it for drops into the item.
+/// Adorner that draws an insertion line before or after the hovered item, across its <see cref="Flow"/>, or an outline around it for drops into the item.
 /// The owning drop operation decides the <see cref="Offset"/>.
 /// </summary>
 public class DropInsertionAdorner : DropAdornerBase
@@ -22,6 +22,20 @@ public class DropInsertionAdorner : DropAdornerBase
     {
         get => _offset;
         private set => SetAndRaise(OffsetProperty, ref _offset, value);
+    }
+
+    private ItemFlow _flow = ItemFlow.Vertical;
+    public static readonly DirectProperty<DropInsertionAdorner, ItemFlow> FlowProperty =
+        AvaloniaProperty.RegisterDirect<DropInsertionAdorner, ItemFlow>(nameof(Flow), o => o.Flow, (o, v) => o.Flow = v);
+
+    /// <summary>
+    /// How the target's items flow, set by the owning drop operation: the line is vertical for <c>Horizontal</c> and <c>HorizontalWrap</c>
+    /// and horizontal otherwise.
+    /// </summary>
+    public ItemFlow Flow
+    {
+        get => _flow;
+        set => SetAndRaise(FlowProperty, ref _flow, value);
     }
 
     public static readonly StyledProperty<IBrush?> LineBrushProperty =
@@ -49,6 +63,8 @@ public class DropInsertionAdorner : DropAdornerBase
     public DropInsertionAdorner()
     {
         AdornerLayer.SetIsClipEnabled(this, false);
+        // The adorner layer already mirrors the adorner of a right-to-left target; inheriting RightToLeft would mirror it back
+        FlowDirection = FlowDirection.LeftToRight;
         Child = new InsertionMarker(this);
     }
 
@@ -69,25 +85,37 @@ public class DropInsertionAdorner : DropAdornerBase
         Child?.InvalidateVisual();
     }
 
+    private bool IsLineVertical => Flow is ItemFlow.Horizontal or ItemFlow.HorizontalWrap;
+
     /// <summary>
-    /// Gets the distance from the target's edge to the middle of the gap shared with its neighbor, so "below item N"
-    /// and "above item N+1" draw at the same place in flat lists.
+    /// Gets the distance from the target's edge to the middle of the gap shared with its neighbor in the same line, so "after item N"
+    /// and "before item N+1" draw at the same place in flat lists.
     /// </summary>
-    private double GetGapCenterOffset(bool isTop)
+    private double GetGapCenterOffset(bool isBefore)
     {
         if (TargetControl is null || ItemsControl.ItemsControlFromItemContainer(TargetControl) is not { } owner)
             return 0;
 
         var index = owner.IndexFromContainer(TargetControl);
-        if (index < 0 || owner.ContainerFromIndex(isTop ? index - 1 : index + 1) is not { } neighbor)
+        if (index < 0 || owner.ContainerFromIndex(isBefore ? index - 1 : index + 1) is not { } neighbor
+            || neighbor.TransformToVisual(TargetControl) is not { } transform)
             return 0;
 
-        var neighborEdge = neighbor.TranslatePoint(new Point(0, isTop ? neighbor.Bounds.Height : 0), TargetControl);
-        if (neighborEdge is null)
+        var bounds = new Rect(neighbor.Bounds.Size).TransformToAABB(transform);
+        var size = TargetControl.Bounds.Size;
+        if (IsLineVertical)
+        {
+            // A neighbor on another line shares no gap with the target
+            if (bounds.Bottom <= 0 || bounds.Top >= size.Height)
+                return 0;
+
+            return ((isBefore ? bounds.Right : bounds.Left) - (isBefore ? 0 : size.Width)) / 2;
+        }
+
+        if (bounds.Right <= 0 || bounds.Left >= size.Width)
             return 0;
 
-        var targetEdge = isTop ? 0 : TargetControl.Bounds.Height;
-        return (neighborEdge.Value.Y - targetEdge) / 2;
+        return ((isBefore ? bounds.Bottom : bounds.Top) - (isBefore ? 0 : size.Height)) / 2;
     }
 
     /// <inheritdoc/>
@@ -95,7 +123,7 @@ public class DropInsertionAdorner : DropAdornerBase
     {
         base.OnPropertyChanged(change);
 
-        if (change.Property == IsDropValidProperty || change.Property == LineBrushProperty)
+        if (change.Property == IsDropValidProperty || change.Property == LineBrushProperty || change.Property == FlowProperty)
             Child?.InvalidateVisual();
     }
 
@@ -121,10 +149,20 @@ public class DropInsertionAdorner : DropAdornerBase
                 return;
             }
 
-            var edge = owner.Offset == DropTargetOffset.BeforeTarget ? 0 : size.Height;
-            var y = SnapLineCenter(edge + owner._gapOffset, thicknessPixels, scaling);
-            context.DrawEllipse(null, pen, new Point(MarkerRadius + thickness / 2, y), MarkerRadius, MarkerRadius);
-            context.DrawLine(pen, new Point(MarkerRadius * 2 + thickness / 2, y), new Point(size.Width - thickness / 2, y));
+            var before = owner.Offset == DropTargetOffset.BeforeTarget;
+            var markerCenter = MarkerRadius + thickness / 2;
+            var lineStart = MarkerRadius * 2 + thickness / 2;
+            if (owner.IsLineVertical)
+            {
+                var x = SnapLineCenter((before ? 0 : size.Width) + owner._gapOffset, thicknessPixels, scaling);
+                context.DrawEllipse(null, pen, new Point(x, markerCenter), MarkerRadius, MarkerRadius);
+                context.DrawLine(pen, new Point(x, lineStart), new Point(x, size.Height - thickness / 2));
+                return;
+            }
+
+            var y = SnapLineCenter((before ? 0 : size.Height) + owner._gapOffset, thicknessPixels, scaling);
+            context.DrawEllipse(null, pen, new Point(markerCenter, y), MarkerRadius, MarkerRadius);
+            context.DrawLine(pen, new Point(lineStart, y), new Point(size.Width - thickness / 2, y));
         }
 
         // Aligns the stroke to whole device pixels so both sides of a shared edge rasterize identically

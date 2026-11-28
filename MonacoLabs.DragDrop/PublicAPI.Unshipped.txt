@@ -211,6 +211,8 @@ MonacoLabs.DragDrop.DropInfo.ReplacedPayload.get -> object?
 MonacoLabs.DragDrop.DropInfo.ReplacedPayload.init -> void
 MonacoLabs.DragDrop.DropInsertionAdorner
 MonacoLabs.DragDrop.DropInsertionAdorner.DropInsertionAdorner() -> void
+MonacoLabs.DragDrop.DropInsertionAdorner.Flow.get -> MonacoLabs.DragDrop.ItemFlow
+MonacoLabs.DragDrop.DropInsertionAdorner.Flow.set -> void
 MonacoLabs.DragDrop.DropInsertionAdorner.LineBrush.get -> Avalonia.Media.IBrush?
 MonacoLabs.DragDrop.DropInsertionAdorner.LineBrush.set -> void
 MonacoLabs.DragDrop.DropInsertionAdorner.Offset.get -> MonacoLabs.DragDrop.DropTargetOffset
@@ -326,6 +328,7 @@ static readonly MonacoLabs.DragDrop.DropAdornerBase.IsDropValidProperty -> Avalo
 static readonly MonacoLabs.DragDrop.DropAdornerBase.TargetControlProperty -> Avalonia.StyledProperty<Avalonia.Controls.Control?>!
 static readonly MonacoLabs.DragDrop.DropHighlightAdorner.ErrorBadgeBackgroundProperty -> Avalonia.StyledProperty<Avalonia.Media.IBrush?>!
 static readonly MonacoLabs.DragDrop.DropHighlightAdorner.KindProperty -> Avalonia.StyledProperty<MonacoLabs.DragDrop.DropAdornerKind>!
+static readonly MonacoLabs.DragDrop.DropInsertionAdorner.FlowProperty -> Avalonia.DirectProperty<MonacoLabs.DragDrop.DropInsertionAdorner!, MonacoLabs.DragDrop.ItemFlow>!
 static readonly MonacoLabs.DragDrop.DropInsertionAdorner.LineBrushProperty -> Avalonia.StyledProperty<Avalonia.Media.IBrush?>!
 static readonly MonacoLabs.DragDrop.DropInsertionAdorner.OffsetProperty -> Avalonia.DirectProperty<MonacoLabs.DragDrop.DropInsertionAdorner!, MonacoLabs.DragDrop.DropTargetOffset>!
 static readonly MonacoLabs.DragDrop.ItemDragOperation.SwapOnDropProperty -> Avalonia.StyledProperty<bool>!
