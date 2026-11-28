@@ -32,7 +32,7 @@ Three layers, each usable without the next.
 | `ResolvePayloads(slot)` | `CanDropAt(slot, payloads)`, with `Reject(message)` as usual |
 | `RemoveFrom(slot, payloads)` on a Move, or `Swap` with what the target replaced | `TransferTo(slot, values)`: returns the replaced value, if any |
 
-The drop target outlines the slot's bounds with a new `DropRegionAdorner` (a styled rectangle with `:error`, like the other adorners), and `DropEventArgs` and the drop info carry the slot, so a command-only target can act on it. Slots are compared with `Equals`, and a drop onto the slot it came from is rejected structurally. Swap uses the same reporting as drop-onto-items.md: the target reports what it replaced, and a drag side with `SwapOnDrop` puts it in the slot the drag came from.
+The drop target outlines the slot's bounds with a new `DropRegionAdorner` (a styled rectangle with `:error`, like the other adorners), and `DropEventArgs` and the drop info carry the slot, so a command-only target can act on it. Slots are compared with `Equals`, and a drop onto the slot it came from is rejected structurally. Swap uses the same reporting as collection replaces (DD-COLLECTION-081, 083): the target reports what it replaced, and a drag side with `SwapOnDrop` puts it in the slot the drag came from.
 
 **3. Free placement.**
 - `DragInfo` and `DropEventArgs` carry the **grab offset**: the press point relative to the drag visual (or to the slot's bounds), so the dropped object's top-left is `Position - GrabOffset`.
@@ -98,4 +98,3 @@ Each task first writes the listed tests and confirms they fail, then changes the
 - **Names** for the protected steps, the slot operations, `GetSlotBounds`, `ResolvePlacement` and the grab offset property.
 - **Dragging within one control.** Moving the image layer inside the canvas goes through the platform drag loop (cursor effects, Esc cancels), as every drag does today. Confirm that is acceptable for the editor, or whether a capture-based move inside one control belongs in this change.
 - **Clipboard images.** Confirm Avalonia 12 reads bitmaps from the clipboard on Win32; if not, the editor's paste takes image files and paths only.
-- **Order with drop-onto-items.md.** Both report replaced values for swaps. Recommended: land drop-onto-items first and reuse its reporting.

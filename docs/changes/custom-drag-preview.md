@@ -8,7 +8,7 @@ The drag preview is always a snapshot of the drag visual (DD-SESSION-002). An ap
 - **A summary of several payloads:** "3 workers, 4,200 salary" rather than a snapshot of the one row pressed.
 - **A drag that has no visual worth snapshotting:** a payload dragged from a handle, a toolbar button or a canvas.
 
-Prompted by the manual check of the drop-onto-items sample (2026-11-28).
+Prompted by the manual check of the Drop onto items sample page (2026-11-28).
 
 ## What
 
