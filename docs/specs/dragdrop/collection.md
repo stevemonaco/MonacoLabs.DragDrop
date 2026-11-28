@@ -14,6 +14,7 @@ sources:
   - MonacoLabs.DragDrop/Operations/ItemOrder.cs
   - MonacoLabs.DragDrop/Operations/ItemFlow.cs
   - MonacoLabs.DragDrop/Operations/DropMode.cs
+  - MonacoLabs.DragDrop/Operations/OntoAction.cs
   - MonacoLabs.DragDrop/Info/CollectionDropInfo.cs
   - MonacoLabs.DragDrop/Info/CollectionDropLocation.cs
   - MonacoLabs.DragDrop/Info/DropTargetOffset.cs
@@ -36,6 +37,7 @@ types:
   - ItemOrder
   - ItemFlow
   - DropMode
+  - OntoAction
   - CollectionDropInfo
   - CollectionDropLocation
   - DropTargetOffset
@@ -62,7 +64,7 @@ depends:
 
 ## Purpose
 
-`CollectionDragOperation` and `CollectionDropOperation` move items between and within flat item controls (`ListBox`, `ItemsControl`). The drag side drags the pressed item container's item, or the whole selection when the pressed item is part of it, and remembers each item's collection and index. The drop side runs the DD-DROP flow and overrides its hover, feedback, location and transfer steps: it tracks the hovered container, computes where the items would land (`CollectionDropLocation`), beside an item or, by `DropMode`, onto it, draws an insertion line (DD-ADORNERS), auto-scrolls, and inserts on drop. The base then tells the drag side, which removes the originals. Tree operations (DD-TREE) derive from both and replace the hover zones and locations.
+`CollectionDragOperation` and `CollectionDropOperation` move items between and within flat item controls (`ListBox`, `ItemsControl`). The drag side drags the pressed item container's item, or the whole selection when the pressed item is part of it, and remembers each item's collection and index. The drop side runs the DD-DROP flow and overrides its hover, feedback, location and transfer steps: it tracks the hovered container, computes where the items would land (`CollectionDropLocation`), beside an item or, by `DropMode`, onto it, draws an insertion line (DD-ADORNERS), auto-scrolls, and inserts on drop, or for a drop onto an item does what `OntoAction` says. The base then tells the drag side, which removes the originals. Tree operations (DD-TREE) derive from both and replace the hover zones and locations.
 
 ## Requirements
 
@@ -186,11 +188,13 @@ depends:
   - Tests: `CollectionReorderTests.ThePlannedMovesPutTheItemsConsecutivelyInPayloadOrderAtTheInsertionIndex`, `CollectionReorderTests.MoveIsFoundOnCollectionsWithAPublicMoveMethod`, `CollectionReorderTests.TheFoundMoveMovesTheItem`, `CollectionDropTests.ReorderingAnObservableCollectionMovesTheItem`, `CollectionDropTests.ReorderingASelectionMovesEachItemOnce`, `CollectionDropTests.DroppingAnItemWhereItIsChangesNothing`, `CollectionDropTests.ACollectionWithoutMoveStillInsertsAndRemoves`, `CollectionDropTests.AStaleOriginIndexFallsBackToInsertAndRemove`, `EndToEndTests.ReorderingAListItemMovesIt`, `EndToEndTests.ReorderingANodeAmongItsSiblingsMovesIt`
 - **DD-COLLECTION-026** — `TransfersPayload` shall be true exactly when `TargetCollection` is set, unless a subclass overrides it.
   - Tests: `CollectionDropTests.AnAcceptedDropInsertsThenCompletesWithWhereItLanded`, `CollectionDropTests.WithoutATargetCollectionNothingIsInsertedAndTheLocationIsInTheItemsSource`, `CollectionDropTests.ASubclassCanTransferWithoutATargetCollection`
-- **DD-COLLECTION-048** — `CanTransfer` (DD-DROP-038) shall be true exactly when `TransfersPayload` is true, there is a location, the location's collection is neither read-only nor fixed-size, and DD-DROP-040 does not apply, so a target that doesn't transfer accepts a drag only where its `PayloadCommand` can execute the hovered offset and location.
+- **DD-COLLECTION-048** — `CanTransfer` (DD-DROP-038) shall be true exactly when `TransfersPayload` is true, there is a location, the location's collection is neither read-only nor fixed-size, DD-DROP-040 does not apply, and DD-COLLECTION-079 does not apply, so a target that doesn't transfer accepts a drag only where its `PayloadCommand` can execute the hovered offset and location.
   - Tests: `CollectionDropTests.ACommandOnlyListShowsNoneWhereItsCommandCannotExecuteTheLocation`, `CollectionDropTests.ADropThatNeitherTransfersNorRunsACommandShowsAndReportsNone`, `CollectionDropTests.AReadOnlyTargetCollectionIsInvalidWithoutACommand`, `CollectionDropTests.AFixedSizeTargetCollectionIsInvalidWithoutACommand`, `CollectionDropTests.AReadOnlyTargetCollectionRunsTheCommandInstead`, `TreeDropTests.ANodeWithReadOnlyChildrenIsInvalidWithoutACommand`
 - ~~**DD-COLLECTION-027**~~ — Removed by drop-side-redesign: completing after a command-only drop is DD-DROP-029, for every target.
-- **DD-COLLECTION-040** — When an accepted in-process drop transfers nothing but `PayloadCommand` ran, the `DropInfo` passed to `DropCompleted` (DD-DROP-029) shall be a `CollectionDropInfo` whose target collection and index are the location's, and whose count is the number of payloads.
-  - Tests: `CollectionDropTests.ACommandOnlyTargetCompletesAMove`, `EndToEndTests.ReorderingThroughACommandRemovesTheOriginal`
+- **DD-COLLECTION-040** — When an accepted in-process drop transfers nothing but `PayloadCommand` ran, the `DropInfo` passed to `DropCompleted` (DD-DROP-029) shall be a `CollectionDropInfo` whose target collection and index are the location's, and whose count is the number of payloads, or zero for a drop onto an item.
+  - Tests: `CollectionDropTests.ACommandOnlyTargetCompletesAMove`, `EndToEndTests.ReorderingThroughACommandRemovesTheOriginal`, `CollectionDropTests.AnOntoCommandDropTransfersNothingAndRunsTheCommand`, `EndToEndTests.MovingOntoAnItemAboveTheOriginalRemovesTheOriginalItself`
+- **DD-COLLECTION-079** — When the offset is `OnTarget` over a flat list's item (a location with an index) and `OntoAction` is `Command`, `CanTransfer` shall be false, so the drop transfers nothing, is valid only where `PayloadCommand` can execute, and completes through DD-DROP-029: a Move removes the originals.
+  - Tests: `CollectionDropTests.AnOntoCommandDropTransfersNothingAndRunsTheCommand`, `CollectionDropTests.AnOntoDropWithoutACommandIsInvalid`, `EndToEndTests.MovingOntoAnItemThroughACommandRemovesTheOriginal`
 - ~~**DD-COLLECTION-038**~~ — Removed by drop-side-redesign: reporting None for a drop that does nothing is DD-DROP-029, for every target.
 - **DD-COLLECTION-028** — After an accepted in-process drop, the drop operation shall run `PayloadCommand` with the payloads, the hovered offset and the location, whether or not it transferred.
   - Tests: `CollectionDropTests.ATransferringDropAlsoRunsTheCommandWithThePayloadOffsetAndLocation`, `CollectionDropTests.ACommandOnlyTargetCompletesAMove`
@@ -245,6 +249,8 @@ depends:
   - Tests: `CollectionDropTests.ItemFlowDefaultsToAuto`
 - **DD-COLLECTION-078** (inherited) — When `DropMode` is not set, it shall be `Insert`.
   - Tests: `CollectionDropTests.DropModeDefaultsToInsert`
+- **DD-COLLECTION-080** (inherited) — When `OntoAction` is not set, it shall be `Command`.
+  - Tests: `CollectionDropTests.OntoActionDefaultsToCommand`
 
 ## Invariants
 
@@ -297,6 +303,9 @@ depends:
 - **Gaps resolve to the nearest container.** In the spacing between items (`Spacing`, `ItemSpacing`, `LineSpacing`, container margins) nothing is hit, and the drop used to append. Reason: in a spaced layout such as a thumbnail grid the gap is most of where people aim, and appending at the end is never what they meant. The nearest line wins before the distance along it, so a pointer between two lines inserts in the closer one. Rejected: appending as before; widening each container's hit area (changes the app's layout and hit testing).
 - **Neutral pseudo-classes alongside physical ones.** `:dropbefore` and `:dropafter` are set in every flow, next to `:droptop`/`:dropbottom` or `:dropleft`/`:dropright`. Reason: a style written for `:dropbefore` works in every flow and direction, a style that needs the side on screen has it, and `:droptop`/`:dropbottom` keep existing styles working. Rejected: only neutral classes (breaks existing styles); only physical ones (every style repeated per flow and direction).
 - **`DropMode` names where the zones are.** `Insert`, `InsertOrOnto` and `Onto` say how a hovered item splits; what an onto drop does is a separate setting. Reason: it reads as the target's choice of zones, next to `ItemFlow` and `ItemOrder`. Rejected: `ItemDropMode` and `ItemZones` (settled 2026-11-28).
+- **Mode and behavior are separate settings.** `DropMode` says where the onto zone is and `OntoAction` what an onto drop does. Reason: the two vary independently, and one enum would need every combination. Rejected: a single enum with combined values.
+- **`Command` is the default onto behavior.** Reason: acting on an item (filing a message, adding a member) is domain logic the library can't guess; the library supplies the zone, the feedback, the item and the removal.
+- **An onto drop reports a count of zero.** Its `CollectionDropInfo` keeps the item's index but a `TargetCount` of zero (DD-COLLECTION-040). Reason: nothing landed there, so removal must not shift a same-collection original past an insert that never happened; with repeated values that shift removed an equal item instead of the dragged one.
 - **Only the item under the pointer takes a drop onto it.** A gap's nearest container (DD-COLLECTION-015) splits in halves even in `Onto` and `InsertOrOnto` (DD-COLLECTION-076). Reason: the gaps are where people aim to insert between items, and in `Onto` mode they are the only place left to insert.
 - **The location carries the hovered item.** `CollectionDropLocation.Item` is the item an onto drop lands on, an init-only property so the record's constructor stays as it was. Reason: `DropEventArgs.TargetContext` is the data context of the element hit, which in a nested template may not be the item. Rejected: relying on `TargetContext`.
 - **Flat onto differs from tree onto.** A flat `OnTarget` location points at the item, with its index; a tree's points into the node's children (DD-TREE-009). Reason: flat items have no children, and changing the tree's meaning would break every tree consumer.

@@ -63,10 +63,8 @@ ARCHITECTURE §5 and CLAUDE.md: the new page, and onto drops in the `CollectionD
 
 Each task first writes the listed tests and confirms they fail, then changes the code, updates the spec and cites the tests.
 
-1. ~~**Zones and location.**~~ Done: DD-COLLECTION-014, 016, 022, 074 to 078, DD-TREE-025, and the zone, location and self-onto decisions. Beyond the listed tests: `TheGapsBetweenItemsStillInsertInOntoModes` (a gap's nearest item splits in halves, so only the item under the pointer is onto), `AnInsertLocationHasNoItem`, `DropModeDefaultsToInsert` and `TreeDropTests.ATreeKeepsItsOwnZonesWhateverTheDropMode` (trees called the base split for leaves, which would have picked up `DropMode`). Until task 2, an onto drop into a transferring target inserts before the item.
-2. **Command behavior.**
-   - `CollectionDropTests.AnOntoCommandDropTransfersNothingAndRunsTheCommand`
-   - `EndToEndTests.MovingOntoAnItemThroughACommandRemovesTheOriginal`
+1. ~~**Zones and location.**~~ Done: DD-COLLECTION-014, 016, 022, 074 to 078, DD-TREE-025, and the zone, location and self-onto decisions. Beyond the listed tests: `TheGapsBetweenItemsStillInsertInOntoModes` (a gap's nearest item splits in halves, so only the item under the pointer is onto), `AnInsertLocationHasNoItem`, `DropModeDefaultsToInsert` and `TreeDropTests.ATreeKeepsItsOwnZonesWhateverTheDropMode` (trees called the base split for leaves, which would have picked up `DropMode`).
+2. ~~**Command behavior.**~~ Done: DD-COLLECTION-040, 048, 079, 080, and the decisions "Mode and behavior are separate settings", "`Command` is the default onto behavior" and "An onto drop reports a count of zero". `OntoAction` has only `Command` until task 3 adds `Replace`. Beyond the listed tests: `AnOntoDropWithoutACommandIsInvalid`, `OntoActionDefaultsToCommand` and `EndToEndTests.MovingOntoAnItemAboveTheOriginalRemovesTheOriginalItself` (the untransferred drop info counted the payloads, so removal shifted past an insert that never happened and took an equal item). The zone tests and `DroppingAnItemOntoItselfIsRejected` now give their target a command, since an onto drop without one is invalid.
 3. **Replace and swap.**
    - `CollectionDropTests.AReplaceDropReplacesTheItemAndReportsIt`
    - `CollectionDropTests.ReplaceRejectsSeveralPayloadsOverAnItem`

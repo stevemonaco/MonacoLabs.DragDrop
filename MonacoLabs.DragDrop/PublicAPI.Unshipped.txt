@@ -135,6 +135,8 @@ MonacoLabs.DragDrop.CollectionDropOperation.ItemFlow.get -> MonacoLabs.DragDrop.
 MonacoLabs.DragDrop.CollectionDropOperation.ItemFlow.set -> void
 MonacoLabs.DragDrop.CollectionDropOperation.DropMode.get -> MonacoLabs.DragDrop.DropMode
 MonacoLabs.DragDrop.CollectionDropOperation.DropMode.set -> void
+MonacoLabs.DragDrop.CollectionDropOperation.OntoAction.get -> MonacoLabs.DragDrop.OntoAction
+MonacoLabs.DragDrop.CollectionDropOperation.OntoAction.set -> void
 MonacoLabs.DragDrop.CollectionDropOperation.TargetCollection.get -> System.Collections.IList?
 MonacoLabs.DragDrop.CollectionDropOperation.TargetCollection.set -> void
 MonacoLabs.DragDrop.DragDrop
@@ -245,6 +247,8 @@ MonacoLabs.DragDrop.DropMode
 MonacoLabs.DragDrop.DropMode.Insert = 0 -> MonacoLabs.DragDrop.DropMode
 MonacoLabs.DragDrop.DropMode.InsertOrOnto = 1 -> MonacoLabs.DragDrop.DropMode
 MonacoLabs.DragDrop.DropMode.Onto = 2 -> MonacoLabs.DragDrop.DropMode
+MonacoLabs.DragDrop.OntoAction
+MonacoLabs.DragDrop.OntoAction.Command = 0 -> MonacoLabs.DragDrop.OntoAction
 MonacoLabs.DragDrop.PlatformInteractionIds
 MonacoLabs.DragDrop.TreeDragOperation
 MonacoLabs.DragDrop.TreeDragOperation.TreeDragOperation() -> void
@@ -326,6 +330,7 @@ static readonly MonacoLabs.DragDrop.CollectionDropOperation.ItemDropAdornerPrope
 static readonly MonacoLabs.DragDrop.CollectionDropOperation.ItemOrderProperty -> Avalonia.StyledProperty<MonacoLabs.DragDrop.ItemOrder>!
 static readonly MonacoLabs.DragDrop.CollectionDropOperation.ItemFlowProperty -> Avalonia.StyledProperty<MonacoLabs.DragDrop.ItemFlow>!
 static readonly MonacoLabs.DragDrop.CollectionDropOperation.DropModeProperty -> Avalonia.StyledProperty<MonacoLabs.DragDrop.DropMode>!
+static readonly MonacoLabs.DragDrop.CollectionDropOperation.OntoActionProperty -> Avalonia.StyledProperty<MonacoLabs.DragDrop.OntoAction>!
 static readonly MonacoLabs.DragDrop.CollectionDropOperation.TargetCollectionProperty -> Avalonia.StyledProperty<System.Collections.IList?>!
 static readonly MonacoLabs.DragDrop.DragDrop.DragOperationProperty -> Avalonia.AttachedProperty<MonacoLabs.DragDrop.Abstractions.IDragOperation?>!
 static readonly MonacoLabs.DragDrop.DragDrop.DropOperationProperty -> Avalonia.AttachedProperty<MonacoLabs.DragDrop.Abstractions.IDropOperation?>!

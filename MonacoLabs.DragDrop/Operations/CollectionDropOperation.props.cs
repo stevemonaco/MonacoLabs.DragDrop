@@ -82,4 +82,17 @@ public partial class CollectionDropOperation
         get => GetValue(DropModeProperty);
         set => SetValue(DropModeProperty, value);
     }
+
+    public static readonly StyledProperty<OntoAction> OntoActionProperty =
+        AvaloniaProperty.Register<CollectionDropOperation, OntoAction>(nameof(OntoAction), defaultValue: OntoAction.Command);
+
+    /// <summary>
+    /// What a drop onto an item does when <see cref="DropMode"/> has onto zones. <c>Command</c> transfers nothing and leaves the item to
+    /// <see cref="DropOperationBase.PayloadCommand"/>.
+    /// </summary>
+    public OntoAction OntoAction
+    {
+        get => GetValue(OntoActionProperty);
+        set => SetValue(OntoActionProperty, value);
+    }
 }

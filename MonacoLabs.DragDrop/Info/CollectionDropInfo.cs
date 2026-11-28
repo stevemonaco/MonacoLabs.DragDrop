@@ -20,12 +20,12 @@ public class CollectionDropInfo : DropInfo
     public Control? TargetContainer { get; init; }
 
     /// <summary>
-    /// Index in <see cref="TargetCollection"/> of the first dropped payload, or null when unknown.
+    /// Index in <see cref="TargetCollection"/> of the first dropped payload, or of the item the drop went onto, or null when unknown.
     /// </summary>
     public int? TargetIndex { get; init; }
 
     /// <summary>
-    /// Number of payloads dropped at <see cref="TargetIndex"/>, consecutively.
+    /// Number of payloads dropped at <see cref="TargetIndex"/>, consecutively; zero for a drop onto the item there that inserted nothing.
     /// </summary>
     public int TargetCount { get; init; } = 1;
 

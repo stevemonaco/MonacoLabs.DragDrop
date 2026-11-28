@@ -241,16 +241,21 @@ public partial class CollectionDropOperation : DropOperationBase
 
     /// <summary>
     /// True when <see cref="TransfersPayload"/> is true and there is a <see cref="DropLocation"/> whose collection is neither read-only nor fixed-size,
-    /// unless the drop is a Move out of such a collection, whose original the source can't remove.
+    /// unless the drop is a Move out of such a collection, whose original the source can't remove, or a drop onto an item with <see cref="OntoAction"/> <c>Command</c>.
     /// </summary>
     protected override bool CanTransfer(DragEventArgs e) =>
         TransfersPayload
         && DropLocation is { } location
         && CollectionRemoval.CanChange(location.Collection)
-        && !MovesOutOfUnchangeableCollection(e);
+        && !MovesOutOfUnchangeableCollection(e)
+        && !(IsOntoItem && OntoAction == OntoAction.Command);
 
+    // Nothing lands at an item a drop went onto, so removal shifts no index for it
     private protected override DropInfo CreateUntransferredDropInfo(DragEventArgs e, IReadOnlyList<object> values) =>
-        CreateDropInfo(e, DropLocation?.Index, values.Count);
+        CreateDropInfo(e, DropLocation?.Index, IsOntoItem ? 0 : values.Count);
+
+    // A tree's onto location points into the node's children, with no index
+    private bool IsOntoItem => HoveredOffset == DropTargetOffset.OnTarget && DropLocation is { Index: not null };
 
     private protected override DropTargetOffset CommandOffset => HoveredOffset;
 
@@ -293,7 +298,7 @@ public partial class CollectionDropOperation : DropOperationBase
 
     private bool IsOntoADraggedItem(DragEventArgs e)
     {
-        if (HoveredOffset != DropTargetOffset.OnTarget || DropLocation is not { Index: int index } location)
+        if (!IsOntoItem || DropLocation is not { Index: int index } location)
             return false;
 
         if (TryGetDragInfo<CollectionDragInfo>(e, out var dragInfo))

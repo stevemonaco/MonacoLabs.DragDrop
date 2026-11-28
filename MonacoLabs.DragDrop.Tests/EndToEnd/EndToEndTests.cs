@@ -81,6 +81,48 @@ public class EndToEndTests
     }
 
     [AvaloniaFact]
+    public void MovingOntoAnItemThroughACommandRemovesTheOriginal()
+    {
+        var items = new ObservableCollection<Card> { new("a"), new("b"), new("c") };
+        var filed = new List<(Card Folder, Card Message)>();
+        var list = CardList(items);
+        DragDrop.SetDragOperation(list, new CollectionDragOperation { SourceCollection = items });
+        DragDrop.SetDropOperation(list, new CollectionDropOperation
+        {
+            TargetCollection = items,
+            DropMode = DropMode.Onto,
+            PayloadCommand = new RelayCommand(a =>
+            {
+                var args = (DropEventArgs)a!;
+                filed.Add(((Card)args.Location!.Item!, (Card)args.Items[0]));
+            })
+        });
+        var window = TestWindow.Show(list);
+
+        window.MouseDrag(window.PointIn(list.ContainerFromIndex(0)!), window.PointIn(list.ContainerFromIndex(2)!));
+
+        Assert.Equal(["b", "c"], items.Select(x => x.Name));
+        Assert.Equal([(new Card("c"), new Card("a"))], filed);
+    }
+
+    [AvaloniaFact]
+    public void MovingOntoAnItemAboveTheOriginalRemovesTheOriginalItself()
+    {
+        var a = new Card("a");
+        var equal = new Card("x");
+        var b = new Card("b");
+        var items = new ObservableCollection<Card> { a, equal, b, new("x") };
+        var list = CardList(items);
+        DragDrop.SetDragOperation(list, new CollectionDragOperation { SourceCollection = items });
+        DragDrop.SetDropOperation(list, new CollectionDropOperation { TargetCollection = items, DropMode = DropMode.Onto, PayloadCommand = new RelayCommand(_ => { }) });
+        var window = TestWindow.Show(list);
+
+        window.MouseDrag(window.PointIn(list.ContainerFromIndex(3)!), window.PointIn(list.ContainerFromIndex(0)!));
+
+        Assert.Equal([a, equal, b], items, ReferenceEqualityComparer.Instance);
+    }
+
+    [AvaloniaFact]
     public void ACommandThatInsertsAboveTheOriginalRemovesTheOriginal()
     {
         var first = new Card("x");

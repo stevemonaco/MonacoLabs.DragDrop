@@ -322,6 +322,9 @@ public class CollectionDropTests
     public void DropModeDefaultsToInsert() => Assert.Equal(DropMode.Insert, new CollectionDropOperation().DropMode);
 
     [AvaloniaFact]
+    public void OntoActionDefaultsToCommand() => Assert.Equal(OntoAction.Command, new CollectionDropOperation().OntoAction);
+
+    [AvaloniaFact]
     public void TheFlowPropertyOverridesTheInferredFlow()
     {
         var operation = new CollectionDropOperation();
@@ -502,7 +505,7 @@ public class CollectionDropTests
     public void InsertOrOntoSplitsItemsIntoQuarters(bool horizontal, double fraction, string expected)
     {
         var items = new List<string> { "a", "b", "c" };
-        var operation = new CollectionDropOperation { TargetCollection = items, DropMode = DropMode.InsertOrOnto };
+        var operation = new CollectionDropOperation { TargetCollection = items, DropMode = DropMode.InsertOrOnto, PayloadCommand = new RelayCommand(_ => { }) };
         var orientation = horizontal ? Avalonia.Layout.Orientation.Horizontal : Avalonia.Layout.Orientation.Vertical;
         var (window, list) = ShowFlowList(operation, items, () => new StackPanel { Orientation = orientation });
         var container = Container(list, 1);
@@ -520,7 +523,7 @@ public class CollectionDropTests
     public void OntoModeMakesTheWholeItemOnto(double fraction)
     {
         var items = new List<string> { "a", "b", "c" };
-        var (window, list) = ShowList(new CollectionDropOperation { TargetCollection = items, DropMode = DropMode.Onto }, items);
+        var (window, list) = ShowList(new CollectionDropOperation { TargetCollection = items, DropMode = DropMode.Onto, PayloadCommand = new RelayCommand(_ => { }) }, items);
         var container = Container(list, 1);
         using var drag = window.SimulateDrag(DragData.For(new CollectionDragOperation(), "x"));
 
@@ -581,11 +584,44 @@ public class CollectionDropTests
     {
         var items = new List<string> { "a", "b", "c" };
         var source = new CollectionDragOperation { SourceCollection = items };
-        var (window, list) = ShowList(new CollectionDropOperation { TargetCollection = items, DropMode = DropMode.Onto }, items);
+        var (window, list) = ShowList(new CollectionDropOperation { TargetCollection = items, DropMode = DropMode.Onto, PayloadCommand = new RelayCommand(_ => { }) }, items);
         using var drag = window.SimulateDrag(Reorder(source, ("b", 1)));
 
         Assert.Equal(DragDropEffects.None, drag.Enter(window.PointIn(Container(list, 1))));
         Assert.Equal(DragDropEffects.Move, drag.Over(window.PointIn(Container(list, 0))));
+    }
+
+    [AvaloniaFact]
+    public void AnOntoCommandDropTransfersNothingAndRunsTheCommand()
+    {
+        var items = new List<string> { "a", "b", "c" };
+        DropEventArgs? args = null;
+        var operation = new CollectionDropOperation { TargetCollection = items, DropMode = DropMode.Onto, PayloadCommand = Record(a => args = a) };
+        var (window, list) = ShowList(operation, items);
+        var source = new RecordingCollectionDragOperation();
+        using var drag = window.SimulateDrag(DragData.For(source, "x"));
+
+        drag.Enter(window.PointIn(Container(list, 1)));
+        Assert.Equal(DragDropEffects.Move, drag.Drop(window.PointIn(Container(list, 1))));
+
+        Assert.Equal(["a", "b", "c"], items);
+        Assert.Equal(["x"], args?.Items);
+        Assert.Equal("b", args?.Location?.Item);
+        var info = Assert.IsType<CollectionDropInfo>(Assert.Single(source.Completions).DropInfo);
+        Assert.Same(items, info.TargetCollection);
+        Assert.Equal(1, info.TargetIndex);
+        Assert.Equal(0, info.TargetCount);
+    }
+
+    [AvaloniaFact]
+    public void AnOntoDropWithoutACommandIsInvalid()
+    {
+        var items = new List<string> { "a", "b", "c" };
+        var (window, list) = ShowList(new CollectionDropOperation { TargetCollection = items, DropMode = DropMode.InsertOrOnto }, items);
+        using var drag = window.SimulateDrag(DragData.For(new CollectionDragOperation(), "x"));
+
+        Assert.Equal(DragDropEffects.None, drag.Enter(window.PointIn(Container(list, 1))));
+        Assert.Equal(DragDropEffects.Move, drag.Over(OnScreen(window, Container(list, 1), 0.5, 0.1)));
     }
 
     [AvaloniaFact]
