@@ -9,11 +9,12 @@ Small fixes that need no design skip the proposal: take the item from [`docs/BAC
 | Proposal | Depends on |
 |---|---|
 | [drop-onto-items.md](drop-onto-items.md): drop onto items in flat lists to act on, replace or swap them, a sample page | — |
+| [custom-drag-preview.md](custom-drag-preview.md): drag previews built in code (`CreateDragPreview`, `DragPreviewAdorner.ForContent`) or from a XAML `DragPreviewTemplate` | drop-onto-items (its sample page) |
 | [drag-in-progress.md](drag-in-progress.md): `IsDragging`, drag start and end events, `:dragactive` on the window, `:dropcandidate` on targets | — |
 | [items-hosts.md](items-hosts.md): an internal items-host abstraction, `DataGrid` and `ItemsRepeater` satellite packages, two sample pages | — |
 | [custom-surfaces.md](custom-surfaces.md): protected hover steps, slot operations, grab offset and placement preview, Tilemap and Image editor sample pages | drop-onto-items (swap reporting) |
 
-Suggested order: drop-onto-items, drag-in-progress, items-hosts, custom-surfaces.
+Suggested order: drop-onto-items, custom-drag-preview, drag-in-progress, items-hosts, custom-surfaces.
 
 ## Format
 
