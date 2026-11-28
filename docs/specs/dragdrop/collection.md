@@ -130,6 +130,8 @@ depends:
   - Tests: `ItemFlowTests.AnyOtherPanelFlowsVertically`
 - **DD-COLLECTION-071** — When `ItemFlow` is set to anything but `Auto`, the drop operation shall use it as the flow instead of inferring one.
   - Tests: `ItemFlowTests.ASetFlowWinsOverThePanel`, `CollectionDropTests.TheFlowPropertyOverridesTheInferredFlow`
+- **DD-COLLECTION-073** — In the sample, reordering in the filmstrip, photo grid and home screen, dropping in the gaps between items, moving items between the three, and auto-scrolling the filmstrip sideways shall insert where the insertion line shows, left to right and right to left.
+  - Tests: manual — real OLE drags on `DragDropSample/LayoutsPage`. Checked on Win32 2026-11-28.
 
 ### Drop side: hover
 

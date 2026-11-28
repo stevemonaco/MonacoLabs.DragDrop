@@ -38,6 +38,8 @@ One internal `DragSession` exists per drag, created by the drag source (DD-DRAG)
   - Tests: `DragSessionTests.TheSnapshotShowsTheVisualsNormalLook`
 - **DD-SESSION-004** — The snapshot shall be rendered at the window's render scaling, and keep the visual's corner radius when the visual is a `Border` or a templated control.
   - Tests: `DragSessionTests.TheSnapshotUsesTheRenderScalingAndKeepsABordersCornerRadius`, `DragSessionTests.TheSnapshotKeepsATemplatedControlsCornerRadius`
+- **DD-SESSION-018** — At any render scaling, the preview shall show the whole snapshot at the drag visual's size in DIPs.
+  - Tests: `DragSessionTests.TheSnapshotShowsTheWholeVisualAtItsSizeAtAnyScaling`
 - **DD-SESSION-005** — The preview shall paint the nearest ancestor's opaque background behind the snapshot (a solid brush with full alpha and opacity, or any non-solid brush), so transparent drag visuals stay legible.
   - Tests: `DragSessionTests.ATransparentVisualShowsTheNearestOpaqueBackgroundBehindIt`, `DragSessionTests.ANonSolidBackgroundCountsAsOpaque`
 - **DD-SESSION-006** — The preview shall be hidden until the drag first enters or moves over the source's window, then follow the pointer with the press point under it.

@@ -17,7 +17,7 @@ On both, `CollectionDragOperation` today falls back to `Payload` or the control'
 - container lifecycle notifications (prepared, cleared), which the `:dragging` tracking of DD-COLLECTION-005 needs;
 - the selected items with their display indexes, whether an index is selected (the press logic in DD-DRAG and the drag start's record of DD-COLLECTION-065 use `ISelectable` today, which `DataGridRow` is not), and selecting items again after a reorder (DD-COLLECTION-065, DD-TREE-024);
 - the items view, for display-index mapping (DD-COLLECTION-049);
-- the flow (flow-layouts.md) and the insertion target of a container;
+- the flow (DD-COLLECTION-067 to 071, `Internals/ItemFlows`) and the insertion target of a container;
 - how to auto-scroll.
 
 The existing behavior becomes the built-in hosts for `ItemsControl`, `ListBox` (adds selection) and `TreeView`, with no change to what they do.
@@ -34,7 +34,7 @@ The existing behavior becomes the built-in hosts for `ItemsControl`, `ListBox` (
 - `MonacoLabs.DragDrop.ItemsRepeater`: `RepeaterDragOperation` and `RepeaterDropOperation`.
   - Elements are the containers, found with `GetElementIndex`, tracked through `ElementPrepared` / `ElementClearing`.
   - No selection: a drag carries the pressed item.
-  - The flow comes from the layout: `StackLayout` by `Orientation`, `UniformGridLayout` as a wrapping flow (flow-layouts.md).
+  - The flow comes from the layout: `StackLayout` by `Orientation`, `UniformGridLayout` as `HorizontalWrap` (as `UniformGrid` does, DD-COLLECTION-069).
   - Auto-scroll uses the nearest ancestor `ScrollViewer`, since a repeater is placed inside one rather than containing one.
 
 **Samples.**
@@ -90,4 +90,3 @@ Each task first writes the listed tests and confirms they fail, then changes the
 - **Grouped grids.** Group header rows have no item. Recommended: out of scope; reject drops while the view is grouped, as a non-goal of the DataGrid spec.
 - **Selection for repeaters.** `ItemsRepeater` has none; apps build their own. Recommended: pressed item only for now; add a bindable selected-items property on the repeater operations if the sample shows the need.
 - **Package versions.** Confirm the current `Avalonia.Controls.DataGrid` (12.1.0 here) and `Avalonia.Controls.ItemsRepeater` (12.0.0) versions and licenses when starting, and whether they need to match the core's `Avalonia` 12.2.
-- **Order with flow-layouts.md.** The repeater's `UniformGridLayout` needs wrapping flows. Recommended: land flow-layouts first; otherwise ship the repeater with `StackLayout` only.
