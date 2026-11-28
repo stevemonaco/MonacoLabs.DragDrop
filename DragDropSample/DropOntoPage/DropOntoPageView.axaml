@@ -1,0 +1,204 @@
+<UserControl
+    x:Class="DragDropSample.Views.DropOntoPageView"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cdd="using:DragDropSample.CustomDragDrop"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:dd="using:MonacoLabs.DragDrop"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:vm="using:DragDropSample.ViewModels"
+    d:DesignHeight="600"
+    d:DesignWidth="900"
+    x:DataType="vm:DropOntoPageViewModel"
+    mc:Ignorable="d">
+    <UserControl.Styles>
+        <Style Selector="ListBoxItem:dragging">
+            <Setter Property="Opacity" Value="0.4" />
+        </Style>
+        <Style Selector="Border.swatch">
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="Padding" Value="10,6" />
+        </Style>
+        <Style Selector="Border.swatch > TextBlock">
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+    </UserControl.Styles>
+
+    <UserControl.DataTemplates>
+        <DataTemplate x:DataType="vm:MessageViewModel">
+            <StackPanel Margin="0,2" Spacing="2">
+                <TextBlock FontWeight="SemiBold" Text="{Binding Sender}" />
+                <TextBlock
+                    Classes="subtle"
+                    FontSize="12"
+                    Text="{Binding Subject}"
+                    TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+        </DataTemplate>
+    </UserControl.DataTemplates>
+
+    <Grid ColumnDefinitions="*,20,*">
+        <!--  Mail triage: the folders take drops onto them (Onto + Command)  -->
+        <Border Classes="card">
+            <Grid RowDefinitions="Auto,*,Auto" RowSpacing="12">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <TextBlock Classes="card-title" Text="Inbox" />
+                    <Border Classes="pill">
+                        <TextBlock Text="{Binding Inbox.Count}" />
+                    </Border>
+                </StackPanel>
+
+                <Grid
+                    Grid.Row="1"
+                    ColumnDefinitions="*,12,180">
+                    <ListBox ItemsSource="{Binding Inbox}" SelectionMode="Multiple">
+                        <dd:DragDrop.DragOperation>
+                            <dd:CollectionDragOperation InteractionIds="app:message" SourceCollection="{Binding Inbox}" />
+                        </dd:DragDrop.DragOperation>
+                        <dd:DragDrop.DropOperation>
+                            <dd:CollectionDropOperation InteractionIds="app:message" TargetCollection="{Binding Inbox}" />
+                        </dd:DragDrop.DropOperation>
+                    </ListBox>
+
+                    <Grid
+                        Grid.Column="2"
+                        RowDefinitions="Auto,Auto,Auto,*"
+                        RowSpacing="8">
+                        <TextBlock Classes="card-title" Text="Folders" />
+                        <ListBox
+                            x:Name="folders"
+                            Grid.Row="1"
+                            ItemsSource="{Binding Folders}"
+                            SelectedItem="{Binding SelectedFolder}">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate x:DataType="vm:FolderViewModel">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock VerticalAlignment="Center" Text="{Binding Name}" />
+                                        <Border Grid.Column="1" Classes="pill">
+                                            <TextBlock Text="{Binding Messages.Count}" />
+                                        </Border>
+                                    </Grid>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                            <dd:DragDrop.DropOperation>
+                                <cdd:FolderDropOperation
+                                    DropMode="Onto"
+                                    InteractionIds="app:message"
+                                    PayloadCommand="{Binding FileCommand}" />
+                            </dd:DragDrop.DropOperation>
+                        </ListBox>
+                        <TextBlock
+                            Grid.Row="2"
+                            Classes="card-title"
+                            Text="{Binding SelectedFolder.Name, StringFormat=In {0}}" />
+                        <ListBox Grid.Row="3" ItemsSource="{Binding SelectedFolder.Messages}">
+                            <dd:DragDrop.DragOperation>
+                                <dd:CollectionDragOperation InteractionIds="app:message" SourceCollection="{Binding SelectedFolder.Messages}" />
+                            </dd:DragDrop.DragOperation>
+                        </ListBox>
+                    </Grid>
+                </Grid>
+
+                <Border
+                    Grid.Row="2"
+                    HorizontalAlignment="Left"
+                    Classes="tag"
+                    IsVisible="{Binding #folderRejection.Text, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                    <TextBlock
+                        x:Name="folderRejection"
+                        Text="{Binding #folders.((cdd:FolderDropOperation)(dd:DragDrop.DropOperation)).ErrorMessage}"
+                        TextWrapping="Wrap" />
+                </Border>
+            </Grid>
+        </Border>
+
+        <!--  Ranking: ranks are replaced (InsertOrOnto + Replace) and both lists swap  -->
+        <Border Grid.Column="2" Classes="card">
+            <Grid RowDefinitions="Auto,Auto,Auto,*,Auto" RowSpacing="12">
+                <TextBlock Classes="card-title" Text="Top 5" />
+                <ListBox
+                    x:Name="ranking"
+                    Grid.Row="1"
+                    ItemsSource="{Binding TopFive}">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:RankedItemViewModel">
+                            <Grid ColumnDefinitions="32,*">
+                                <TextBlock
+                                    VerticalAlignment="Center"
+                                    FontSize="18"
+                                    FontWeight="SemiBold"
+                                    Text="{Binding Rank}" />
+                                <Border
+                                    Grid.Column="1"
+                                    Background="{Binding Fill}"
+                                    Classes="swatch">
+                                    <TextBlock Text="{Binding Label}" />
+                                </Border>
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                    <dd:DragDrop.DragOperation>
+                        <dd:CollectionDragOperation
+                            InteractionIds="app:fruit"
+                            SourceCollection="{Binding TopFive}"
+                            SwapOnDrop="True" />
+                    </dd:DragDrop.DragOperation>
+                    <dd:DragDrop.DropOperation>
+                        <cdd:RankingDropOperation
+                            DropMode="InsertOrOnto"
+                            InteractionIds="app:fruit"
+                            OntoAction="Replace"
+                            TargetCollection="{Binding TopFive}" />
+                    </dd:DragDrop.DropOperation>
+                </ListBox>
+
+                <StackPanel
+                    Grid.Row="2"
+                    Orientation="Horizontal"
+                    Spacing="8">
+                    <TextBlock Classes="card-title" Text="Candidates" />
+                    <Border Classes="pill">
+                        <TextBlock Text="{Binding Candidates.Count}" />
+                    </Border>
+                </StackPanel>
+                <ListBox
+                    Grid.Row="3"
+                    ItemsSource="{Binding Candidates}"
+                    ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                    <ListBox.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel ItemSpacing="4" LineSpacing="4" />
+                        </ItemsPanelTemplate>
+                    </ListBox.ItemsPanel>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:RankedItemViewModel">
+                            <Border Background="{Binding Fill}" Classes="swatch">
+                                <TextBlock Text="{Binding Label}" />
+                            </Border>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                    <dd:DragDrop.DragOperation>
+                        <dd:CollectionDragOperation
+                            InteractionIds="app:fruit"
+                            SourceCollection="{Binding Candidates}"
+                            SwapOnDrop="True" />
+                    </dd:DragDrop.DragOperation>
+                    <dd:DragDrop.DropOperation>
+                        <dd:CollectionDropOperation InteractionIds="app:fruit" TargetCollection="{Binding Candidates}" />
+                    </dd:DragDrop.DropOperation>
+                </ListBox>
+
+                <Border
+                    Grid.Row="4"
+                    HorizontalAlignment="Left"
+                    Classes="tag"
+                    IsVisible="{Binding #rankRejection.Text, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                    <TextBlock
+                        x:Name="rankRejection"
+                        Text="{Binding #ranking.((cdd:RankingDropOperation)(dd:DragDrop.DropOperation)).ErrorMessage}"
+                        TextWrapping="Wrap" />
+                </Border>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

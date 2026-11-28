@@ -118,6 +118,7 @@ All derive from `DragOperationBase` / `DropOperationBase` in `MonacoLabs.DragDro
 | `FilteredCollectionPage` | DD-COLLECTION: a filtered, optionally sorted view over a backing list (display-index mapping, `ItemOrder="Sorted"`), a plain list on the other side, `CreateCopy` (`TaskDropOperation`) |
 | `LargeCollectionPage` | DD-COLLECTION at scale: up to 1M rows through an incrementally updated filtered, sortable view, the library's time per part of a drag (`TimedCollectionDragOperation`, `TimedCollectionDropOperation`), a Live feed inserting rows during drags, and Bulk removal through `RemoveOriginals` |
 | `LayoutsPage` | DD-COLLECTION, DD-ADORNERS: item flows inferred from the items panel (a horizontal filmstrip that auto-scrolls sideways, a spaced `WrapPanel` photo grid, a 4-column `UniformGrid` home screen), drops in the gaps, a right-to-left toggle |
+| `DropOntoPage` | DD-COLLECTION: drops onto items. Mail triage files inbox messages onto folders (`Onto` + `Command`, a `CanDrop` override rejecting Sent and a folder the messages are already in); a top 5 ranking replaces and swaps (`InsertOrOnto` + `Replace`, `SwapOnDrop` on both lists, a `CanDrop` override refusing inserts once full) |
 | `TreeViewPage` | DD-TREE: tree ↔ flat list, node rules (`NodeDropOperation`), selection drags |
 | `TreeToTreePage` | DD-TREE: two trees, selection drags |
 | `DesktopPage` | DD-PLATFORM: files and text with other applications (several at once from a selection), image validation (`ImageDropOperation`) |
