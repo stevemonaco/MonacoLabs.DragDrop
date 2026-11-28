@@ -12,7 +12,7 @@ Today each needs a subclass that reimplements hover zones, the location and remo
 
 ## What
 
-**A drop mode on `CollectionDropOperation`** (name open), a styled property:
+**A drop mode on `CollectionDropOperation`**, the styled `DropMode`:
 
 | Mode | Zones over an item | On an `OnTarget` drop |
 |---|---|---|
@@ -20,7 +20,7 @@ Today each needs a subclass that reimplements hover zones, the location and remo
 | `InsertOrOnto` | First quarter before, last quarter after, middle onto (like trees) | See "onto behavior" |
 | `Onto` | The whole item is onto; gaps and the empty area still insert or append | See "onto behavior" |
 
-**Onto behavior** (a second styled property, name open):
+**Onto behavior**, the styled `OntoAction`:
 - `Command` (default): nothing is transferred. `PayloadCommand` receives `Offset = OnTarget` and a location whose `Index` is the hovered item's index (mapped into the collection, DD-COLLECTION-049) and whose new `Item` is the hovered item. The source completes a Move as usual (DD-DROP-029), so moving messages onto a folder removes them from the inbox.
 - `Replace`: the payload replaces the hovered item in place (`collection[index] = payload`). The drop info reports the replaced item (`DropInfo.ReplacedPayload`, as single-value targets do).
 - `Swap` is a drag-side choice, as on single-value targets: a new `SwapOnDrop` on `CollectionDragOperation` puts the replaced item where the dragged item was instead of removing the original. Within one list that exchanges the two items; between lists it trades them.
@@ -29,7 +29,7 @@ Today each needs a subclass that reimplements hover zones, the location and remo
 
 **Feedback** reuses what exists: the insertion adorner's `OnTarget` outline (DD-ADORNERS-014) and `:dropinside` on the hovered container.
 
-**Removal.** A `Replace` inserts nothing, so removal (DD-COLLECTION-008, 009) must not shift indexes or skip an "inserted range" for it, and must never remove the payload now sitting in the replaced slot. The drop info says the drop replaced rather than inserted (`TargetCount = 0` plus `ReplacedPayload`, or an explicit flag, see open questions).
+**Removal.** A `Replace` inserts nothing, so removal (DD-COLLECTION-008, 009) must not shift indexes or skip an "inserted range" for it, and must never remove the payload now sitting in the replaced slot. The drop info says the drop replaced rather than inserted, through an explicit `CollectionDropInfo.IsReplace`, with `ReplacedPayload` set. A Copy replace is allowed, as on single-value targets: the original stays and the replaced item is discarded.
 
 **Sample.** A new page, `DropOntoPage` ("Drop onto items"):
 - **Mail triage:** an inbox list and a folder list in `Onto` + `Command` mode; dropping messages onto a folder moves them into it, and a `CanDrop` override rejects the "Sent" folder with a message.
@@ -55,7 +55,7 @@ Today each needs a subclass that reimplements hover zones, the location and remo
 - Added: "When `SwapOnDrop` is true and a Move drop reports a replaced item, the drag operation shall put the replaced item at the original's index instead of removing the original."
 - Changed **DD-COLLECTION-008/009**: removal after a replace neither shifts nor skips an inserted range, and never removes the replacing payload.
 
-**DD-TRANSFER**: `CollectionDropLocation` gains `Item`; DD-TRANSFER-010's `ReplacedPayload` applies to collection replaces too.
+**DD-TRANSFER**: DD-TRANSFER-010's `ReplacedPayload` applies to collection replaces too. (`CollectionDropLocation` and its new `Item` belong to DD-COLLECTION.)
 
 ARCHITECTURE §5 and CLAUDE.md: the new page, and onto drops in the `CollectionDropOperation` paragraph.
 
@@ -63,11 +63,7 @@ ARCHITECTURE §5 and CLAUDE.md: the new page, and onto drops in the `CollectionD
 
 Each task first writes the listed tests and confirms they fail, then changes the code, updates the spec and cites the tests.
 
-1. **Zones and location.**
-   - `CollectionDropTests.InsertOrOntoSplitsItemsIntoQuarters`
-   - `CollectionDropTests.OntoModeMakesTheWholeItemOnto`
-   - `CollectionDropTests.AnOntoLocationCarriesTheHoveredItemAndItsIndex`
-   - `CollectionDropTests.DroppingAnItemOntoItselfIsRejected`
+1. ~~**Zones and location.**~~ Done: DD-COLLECTION-014, 016, 022, 074 to 078, DD-TREE-025, and the zone, location and self-onto decisions. Beyond the listed tests: `TheGapsBetweenItemsStillInsertInOntoModes` (a gap's nearest item splits in halves, so only the item under the pointer is onto), `AnInsertLocationHasNoItem`, `DropModeDefaultsToInsert` and `TreeDropTests.ATreeKeepsItsOwnZonesWhateverTheDropMode` (trees called the base split for leaves, which would have picked up `DropMode`). Until task 2, an onto drop into a transferring target inserts before the item.
 2. **Command behavior.**
    - `CollectionDropTests.AnOntoCommandDropTransfersNothingAndRunsTheCommand`
    - `EndToEndTests.MovingOntoAnItemThroughACommandRemovesTheOriginal`
@@ -83,6 +79,4 @@ Each task first writes the listed tests and confirms they fail, then changes the
 
 ## Open questions
 
-- **Property names.** Candidates: `ItemDropMode` (`Insert`, `InsertOrOnto`, `Onto`) and `OntoBehavior` (`Command`, `Replace`).
-- **How a replace is reported to removal.** `TargetCount = 0` with `ReplacedPayload` set, or an explicit `CollectionDropInfo.IsReplace`. Recommended: the explicit flag; overloading a count is easy to misread.
-- **Copy onto with `Replace`.** A Copy replace leaves the original in place and discards the replaced item. Confirm that is wanted, or restrict `Replace` to Move.
+None. Settled 2026-11-28: the properties are `DropMode` (`Insert`, `InsertOrOnto`, `Onto`) and `OntoAction` (`Command`, `Replace`); a replace is reported through an explicit `CollectionDropInfo.IsReplace`, because overloading a count is easy to misread; a Copy replace is allowed.

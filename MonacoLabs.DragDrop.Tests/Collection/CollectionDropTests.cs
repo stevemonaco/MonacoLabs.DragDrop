@@ -18,6 +18,8 @@ public class CollectionDropTests
 {
     private static readonly string[] DropClasses = [":dropover", ":dropbefore", ":dropafter", ":droptop", ":dropbottom", ":dropleft", ":dropright", ":dropinside"];
 
+    private static readonly string[] ZoneClasses = [":dropbefore", ":dropafter", ":dropinside"];
+
     [AvaloniaFact]
     public void ItemsCanBeReorderedWithinOneList()
     {
@@ -317,6 +319,9 @@ public class CollectionDropTests
     public void ItemFlowDefaultsToAuto() => Assert.Equal(ItemFlow.Auto, new CollectionDropOperation().ItemFlow);
 
     [AvaloniaFact]
+    public void DropModeDefaultsToInsert() => Assert.Equal(DropMode.Insert, new CollectionDropOperation().DropMode);
+
+    [AvaloniaFact]
     public void TheFlowPropertyOverridesTheInferredFlow()
     {
         var operation = new CollectionDropOperation();
@@ -485,6 +490,102 @@ public class CollectionDropTests
 
         Assert.Null(args?.Location?.Index);
         Assert.Equal(["a", "b", "c", "x"], items);
+    }
+
+    [AvaloniaTheory]
+    [InlineData(false, 0.2, ":dropbefore")]
+    [InlineData(false, 0.5, ":dropinside")]
+    [InlineData(false, 0.8, ":dropafter")]
+    [InlineData(true, 0.2, ":dropbefore")]
+    [InlineData(true, 0.5, ":dropinside")]
+    [InlineData(true, 0.8, ":dropafter")]
+    public void InsertOrOntoSplitsItemsIntoQuarters(bool horizontal, double fraction, string expected)
+    {
+        var items = new List<string> { "a", "b", "c" };
+        var operation = new CollectionDropOperation { TargetCollection = items, DropMode = DropMode.InsertOrOnto };
+        var orientation = horizontal ? Avalonia.Layout.Orientation.Horizontal : Avalonia.Layout.Orientation.Vertical;
+        var (window, list) = ShowFlowList(operation, items, () => new StackPanel { Orientation = orientation });
+        var container = Container(list, 1);
+        using var drag = window.SimulateDrag(DragData.For(new CollectionDragOperation(), "x"));
+
+        drag.Enter(horizontal ? OnScreen(window, container, fraction, 0.5) : OnScreen(window, container, 0.5, fraction));
+
+        Assert.Equal([expected], container.Classes.Where(ZoneClasses.Contains));
+    }
+
+    [AvaloniaTheory]
+    [InlineData(0.05)]
+    [InlineData(0.5)]
+    [InlineData(0.95)]
+    public void OntoModeMakesTheWholeItemOnto(double fraction)
+    {
+        var items = new List<string> { "a", "b", "c" };
+        var (window, list) = ShowList(new CollectionDropOperation { TargetCollection = items, DropMode = DropMode.Onto }, items);
+        var container = Container(list, 1);
+        using var drag = window.SimulateDrag(DragData.For(new CollectionDragOperation(), "x"));
+
+        drag.Enter(OnScreen(window, container, 0.5, fraction));
+
+        Assert.Equal([":dropinside"], container.Classes.Where(ZoneClasses.Contains));
+    }
+
+    [AvaloniaTheory]
+    [InlineData(DropMode.Onto, 0.25)]
+    [InlineData(DropMode.Onto, 0.75)]
+    [InlineData(DropMode.InsertOrOnto, 0.25)]
+    [InlineData(DropMode.InsertOrOnto, 0.75)]
+    public void TheGapsBetweenItemsStillInsertInOntoModes(DropMode mode, double fraction)
+    {
+        var items = new List<string> { "a", "b", "c", "d" };
+        var operation = new CollectionDropOperation { TargetCollection = items, DropMode = mode };
+        var (window, list) = ShowFlowList(operation, items, () => new WrapPanel { ItemWidth = 70, LineSpacing = 20 });
+        var a = ScreenBounds(window, Container(list, 0));
+        var c = ScreenBounds(window, Container(list, 2));
+
+        // Along the line, inside the middle zone InsertOrOnto would make onto over an item
+        DropOn(window, new Point(a.X + a.Width * 0.4, a.Bottom + (c.Y - a.Bottom) * fraction));
+
+        Assert.Equal(fraction < 0.5 ? "x,a,b,c,d" : "a,b,x,c,d", string.Join(",", items));
+    }
+
+    [AvaloniaFact]
+    public void AnOntoLocationCarriesTheHoveredItemAndItsIndex()
+    {
+        var items = new List<string> { "a", "b", "c", "d" };
+        DropEventArgs? args = null;
+        var operation = new CollectionDropOperation { TargetCollection = items, DropMode = DropMode.Onto, PayloadCommand = Record(a => args = a) };
+        var (window, list) = ShowList(operation, new List<string> { "b", "d" });
+
+        DropOn(window, window.PointIn(Container(list, 1)));
+
+        Assert.Equal(DropTargetOffset.OnTarget, args?.Offset);
+        Assert.Equal(3, args?.Location?.Index);
+        Assert.Equal("d", args?.Location?.Item);
+    }
+
+    [AvaloniaFact]
+    public void AnInsertLocationHasNoItem()
+    {
+        var items = new List<string> { "a", "b" };
+        DropEventArgs? args = null;
+        var (window, list) = ShowList(new CollectionDropOperation { TargetCollection = items, PayloadCommand = Record(a => args = a) }, items);
+
+        DropOn(window, Top(window, Container(list, 1)));
+
+        Assert.Equal(1, args?.Location?.Index);
+        Assert.Null(args?.Location?.Item);
+    }
+
+    [AvaloniaFact]
+    public void DroppingAnItemOntoItselfIsRejected()
+    {
+        var items = new List<string> { "a", "b", "c" };
+        var source = new CollectionDragOperation { SourceCollection = items };
+        var (window, list) = ShowList(new CollectionDropOperation { TargetCollection = items, DropMode = DropMode.Onto }, items);
+        using var drag = window.SimulateDrag(Reorder(source, ("b", 1)));
+
+        Assert.Equal(DragDropEffects.None, drag.Enter(window.PointIn(Container(list, 1))));
+        Assert.Equal(DragDropEffects.Move, drag.Over(window.PointIn(Container(list, 0))));
     }
 
     [AvaloniaFact]

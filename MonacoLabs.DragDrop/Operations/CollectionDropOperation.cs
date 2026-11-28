@@ -111,22 +111,26 @@ public partial class CollectionDropOperation : DropOperationBase
     private (Control?, DropTargetOffset) LocateHover(DragEventArgs e)
     {
         if (LocateTargetContainer(e) is { } hovered)
-            return (hovered, OffsetOver(hovered, e));
+            return (hovered, OffsetOver(hovered, e, isHovered: true));
 
         if (LocateGapContainer(e) is not { } nearest)
             return (null, DropTargetOffset.AfterTarget);
 
         // Past the last item the drop appends, as with nothing hovered
-        var offset = OffsetOver(nearest, e);
+        var offset = OffsetOver(nearest, e, isHovered: false);
         return offset == DropTargetOffset.AfterTarget && AttachedControl is ItemsControl { ItemCount: var count } && LocateTargetContainerIndex(nearest) == count - 1
             ? (null, DropTargetOffset.AfterTarget)
             : (nearest, offset);
     }
 
-    private DropTargetOffset OffsetOver(Control container, DragEventArgs e)
+    private DropTargetOffset OffsetOver(Control container, DragEventArgs e, bool isHovered)
     {
         var insertionTarget = GetInsertionTarget(container);
-        return GetDropOffset(container, e.GetPosition(insertionTarget), insertionTarget.Bounds.Size);
+        var position = e.GetPosition(insertionTarget);
+        var offset = GetDropOffset(container, position, insertionTarget.Bounds.Size);
+
+        // Only the item under the pointer takes a drop onto it; in a gap, the nearest item splits in halves
+        return offset == DropTargetOffset.OnTarget && !isHovered ? SplitInHalves(position, insertionTarget.Bounds.Size) : offset;
     }
 
     // In the spacing between items, the nearest realized container stands in for the hovered one
@@ -285,7 +289,18 @@ public partial class CollectionDropOperation : DropOperationBase
         return targetIndex;
     }
 
-    private protected override bool CanDropStructurally(DragEventArgs e) => CanDropAtLocation(e);
+    private protected override bool CanDropStructurally(DragEventArgs e) => !IsOntoADraggedItem(e) && CanDropAtLocation(e);
+
+    private bool IsOntoADraggedItem(DragEventArgs e)
+    {
+        if (HoveredOffset != DropTargetOffset.OnTarget || DropLocation is not { Index: int index } location)
+            return false;
+
+        if (TryGetDragInfo<CollectionDragInfo>(e, out var dragInfo))
+            return dragInfo.Items.Any(x => ReferenceEquals(x.Collection, location.Collection) && x.Index == index);
+
+        return location.Item is not null && TryGetPayloads<object>(e, out var payloads) && payloads.Any(x => ReferenceEquals(x, location.Item));
+    }
 
     /// <summary>
     /// Structural check of <see cref="DropLocation"/> that runs before <see cref="DropOperationBase.CanDrop"/>, so overrides of CanDrop can't skip it.
@@ -306,10 +321,14 @@ public partial class CollectionDropOperation : DropOperationBase
             return new CollectionDropLocation(collection, null, null, AttachedControl);
 
         var displayIndex = HoveredOffset == DropTargetOffset.AfterTarget ? index + 1 : index;
-        var targetIndex = AttachedControl is ItemsControl items && !ReferenceEquals(items.ItemsSource, collection)
+        var items = AttachedControl as ItemsControl;
+        var targetIndex = items is not null && !ReferenceEquals(items.ItemsSource, collection)
             ? _targetIndexes.Resolve(collection, items.ItemsView, displayIndex, _resolveTargetIndex ??= ResolveTargetIndex)
             : displayIndex;
-        return new CollectionDropLocation(collection, targetIndex, null, AttachedControl);
+        return new CollectionDropLocation(collection, targetIndex, null, AttachedControl)
+        {
+            Item = HoveredOffset == DropTargetOffset.OnTarget ? items?.ItemFromContainer(HoveredContainer) : null
+        };
     }
 
     /// <summary>
@@ -322,15 +341,32 @@ public partial class CollectionDropOperation : DropOperationBase
         AttachedControl is ItemsControl items ? DisplayIndexMap.ToCollectionIndex(items.ItemsView, collection, displayIndex) : displayIndex;
 
     /// <summary>
-    /// Decides where the payload lands relative to the hovered container from the pointer position over its insertion target: before it in
-    /// the first half along the flow's line (<see cref="ItemFlow"/>), after it in the second.
+    /// Decides where the payload lands relative to the hovered container from the pointer position over its insertion target, along the
+    /// flow's line (<see cref="ItemFlow"/>): by <see cref="DropMode"/>, before it in the first half and after it in the second, or onto it
+    /// in its middle half or anywhere over it.
     /// </summary>
     protected virtual DropTargetOffset GetDropOffset(Control container, Point position, Size size)
     {
-        // Avalonia mirrors a right-to-left control, so X in the container's own coordinates already runs in its flow direction
-        var first = ResolveItemFlow() is ItemFlow.Horizontal or ItemFlow.HorizontalWrap ? position.X < size.Width / 2 : position.Y < size.Height / 2;
-        return first ? DropTargetOffset.BeforeTarget : DropTargetOffset.AfterTarget;
+        var (along, length) = AlongFlow(position, size);
+        return DropMode switch
+        {
+            DropMode.Onto => DropTargetOffset.OnTarget,
+            DropMode.InsertOrOnto when along < length / 4 => DropTargetOffset.BeforeTarget,
+            DropMode.InsertOrOnto when along > length - length / 4 => DropTargetOffset.AfterTarget,
+            DropMode.InsertOrOnto => DropTargetOffset.OnTarget,
+            _ => SplitInHalves(position, size)
+        };
     }
+
+    private protected DropTargetOffset SplitInHalves(Point position, Size size)
+    {
+        var (along, length) = AlongFlow(position, size);
+        return along < length / 2 ? DropTargetOffset.BeforeTarget : DropTargetOffset.AfterTarget;
+    }
+
+    // Avalonia mirrors a right-to-left control, so X in the container's own coordinates already runs in its flow direction
+    private (double Along, double Length) AlongFlow(Point position, Size size) =>
+        ResolveItemFlow() is ItemFlow.Horizontal or ItemFlow.HorizontalWrap ? (position.X, size.Width) : (position.Y, size.Height);
 
     /// <summary>
     /// Gets the control that <see cref="ItemDropAdorner"/> is drawn over for a hovered container.

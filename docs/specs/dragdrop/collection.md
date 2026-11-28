@@ -13,6 +13,7 @@ sources:
   - MonacoLabs.DragDrop/Operations/DraggedItems.cs
   - MonacoLabs.DragDrop/Operations/ItemOrder.cs
   - MonacoLabs.DragDrop/Operations/ItemFlow.cs
+  - MonacoLabs.DragDrop/Operations/DropMode.cs
   - MonacoLabs.DragDrop/Info/CollectionDropInfo.cs
   - MonacoLabs.DragDrop/Info/CollectionDropLocation.cs
   - MonacoLabs.DragDrop/Info/DropTargetOffset.cs
@@ -34,6 +35,7 @@ types:
   - DraggedItems
   - ItemOrder
   - ItemFlow
+  - DropMode
   - CollectionDropInfo
   - CollectionDropLocation
   - DropTargetOffset
@@ -60,7 +62,7 @@ depends:
 
 ## Purpose
 
-`CollectionDragOperation` and `CollectionDropOperation` move items between and within flat item controls (`ListBox`, `ItemsControl`). The drag side drags the pressed item container's item, or the whole selection when the pressed item is part of it, and remembers each item's collection and index. The drop side runs the DD-DROP flow and overrides its hover, feedback, location and transfer steps: it tracks the hovered container, computes where the items would land (`CollectionDropLocation`), draws an insertion line (DD-ADORNERS), auto-scrolls, and inserts on drop. The base then tells the drag side, which removes the originals. Tree operations (DD-TREE) derive from both and replace the hover zones and locations.
+`CollectionDragOperation` and `CollectionDropOperation` move items between and within flat item controls (`ListBox`, `ItemsControl`). The drag side drags the pressed item container's item, or the whole selection when the pressed item is part of it, and remembers each item's collection and index. The drop side runs the DD-DROP flow and overrides its hover, feedback, location and transfer steps: it tracks the hovered container, computes where the items would land (`CollectionDropLocation`), beside an item or, by `DropMode`, onto it, draws an insertion line (DD-ADORNERS), auto-scrolls, and inserts on drop. The base then tells the drag side, which removes the originals. Tree operations (DD-TREE) derive from both and replace the hover zones and locations.
 
 ## Requirements
 
@@ -139,12 +141,18 @@ depends:
   - Tests: `CollectionDropTests.ItemsCanBeReorderedWithinOneList`
 - **DD-COLLECTION-013** — While a drag meant for the target is over it, the drop operation shall find the hovered item container: the topmost logical ancestor of the event source below the attached control, or none when that is part of the attached control's own template.
   - Tests: `CollectionDropTests.TheHoveredContainerIsTheItemContainerUnderThePointer`
-- **DD-COLLECTION-014** — While an item container is hovered, the drop operation shall set the offset to `BeforeTarget` when the pointer is in the first half of the container's insertion target along the flow's line direction, and `AfterTarget` otherwise: the top half for a `Vertical` or `VerticalWrap` flow, and for a `Horizontal` or `HorizontalWrap` flow the left half left to right, or the right half when the control's `FlowDirection` is `RightToLeft`.
+- **DD-COLLECTION-014** — While an item container is hovered and `DropMode` is `Insert`, the drop operation shall set the offset to `BeforeTarget` when the pointer is in the first half of the container's insertion target along the flow's line direction, and `AfterTarget` otherwise: the top half for a `Vertical` or `VerticalWrap` flow, and for a `Horizontal` or `HorizontalWrap` flow the left half left to right, or the right half when the control's `FlowDirection` is `RightToLeft`.
   - Tests: `CollectionDropTests.TheTopHalfOfAContainerIsBeforeItAndTheBottomHalfAfterIt`, `CollectionDropTests.AHorizontalListSplitsItemsLeftAndRight`, `CollectionDropTests.RightToLeftMirrorsTheZones`, `CollectionDropTests.AWrappingListSplitsItemsAlongTheLine`
 - **DD-COLLECTION-015** — While the pointer is over the items panel but no item container is under it, the drop operation shall treat the realized container nearest the pointer as hovered, nearest along the flow's lines among the containers of the nearest line (every container sharing one line in a `Vertical` or `Horizontal` flow), and decide the offset against it (DD-COLLECTION-014), unless that offset is `AfterTarget` and the container holds the last item. Otherwise no container shall be hovered and the offset shall be `AfterTarget`.
   - Tests: `CollectionDropTests.TheGapBetweenTwoItemsInsertsBetweenThem`, `CollectionDropTests.TheGapBetweenLinesUsesTheNearestLine`, `CollectionDropTests.PastTheLastItemAppends`, `CollectionDropTests.WithoutAHoveredContainerTheDropAppendsAfterTheItems`
+- **DD-COLLECTION-074** — While an item container is hovered and `DropMode` is `InsertOrOnto`, the offset shall be `BeforeTarget` in the first quarter of its insertion target along the flow's line direction (oriented as in DD-COLLECTION-014), `AfterTarget` in the last quarter and `OnTarget` in between.
+  - Tests: `CollectionDropTests.InsertOrOntoSplitsItemsIntoQuarters`
+- **DD-COLLECTION-075** — While an item container is hovered and `DropMode` is `Onto`, the offset shall be `OnTarget` anywhere over it.
+  - Tests: `CollectionDropTests.OntoModeMakesTheWholeItemOnto`
+- **DD-COLLECTION-076** — When the container comes from a gap (DD-COLLECTION-015) and its offset would be `OnTarget`, the offset shall be decided by halves as in DD-COLLECTION-014 instead, so only an item under the pointer takes a drop onto it.
+  - Tests: `CollectionDropTests.TheGapsBetweenItemsStillInsertInOntoModes`
 - **DD-COLLECTION-016** — While an item container is hovered, the drop operation shall set `:dropover` on it, plus `:dropbefore`, `:dropafter` or `:dropinside` for the `BeforeTarget`, `AfterTarget` or `OnTarget` offset, and the physical side of a before or after offset: `:droptop` or `:dropbottom` in a `Vertical` or `VerticalWrap` flow, `:dropleft` or `:dropright` in a `Horizontal` or `HorizontalWrap` flow, by the container's `FlowDirection`. It shall set them only while the drop is valid.
-  - Tests: `CollectionDropTests.TheHoveredContainerHasTheDropPseudoClassesOnlyWhileTheDropIsValid`, `CollectionDropTests.HorizontalFlowsSetBeforeAfterAndPhysicalClasses`, `TreeDropTests.ANodeWithAListOfChildrenHasBeforeInsideAndAfterZones`, `TreeDropTests.ANodeWithoutAListOfChildrenHasBeforeAndAfterHalves`
+  - Tests: `CollectionDropTests.TheHoveredContainerHasTheDropPseudoClassesOnlyWhileTheDropIsValid`, `CollectionDropTests.HorizontalFlowsSetBeforeAfterAndPhysicalClasses`, `TreeDropTests.ANodeWithAListOfChildrenHasBeforeInsideAndAfterZones`, `TreeDropTests.ANodeWithoutAListOfChildrenHasBeforeAndAfterHalves`, `CollectionDropTests.InsertOrOntoSplitsItemsIntoQuarters`, `CollectionDropTests.OntoModeMakesTheWholeItemOnto`
 - **DD-COLLECTION-017** — When the hovered container changes or the drag ends, the drop operation shall clear those pseudo-classes from the previous container.
   - Tests: `CollectionDropTests.MovingToAnotherContainerClearsThePreviousOne`, `CollectionDropTests.ADropClearsTheHoverAndTheAdorners`
 - **DD-COLLECTION-018** — While an item container is hovered, the drop operation shall retarget its single `ItemDropAdorner` to the container's insertion target and update it with the flow, the offset and the validity.
@@ -158,8 +166,10 @@ depends:
 
 - **DD-COLLECTION-021** — The drop location's collection shall be `TargetCollection` when it is set, and otherwise the attached control's `ItemsSource` when that is an `IList`; with neither, there shall be no location.
   - Tests: `CollectionDropTests.TheLocationIsInTheTargetCollection`, `CollectionDropTests.WithoutATargetCollectionNothingIsInsertedAndTheLocationIsInTheItemsSource`, `CollectionDropTests.WithoutAnyListThereIsNoLocation`
-- **DD-COLLECTION-022** — While an item container at index *i* is hovered, the location's index shall be the mapping (DD-COLLECTION-049) of *i* for `BeforeTarget` and of *i* + 1 for `AfterTarget`; while none is hovered, the index shall be null, meaning append.
-  - Tests: `CollectionDropTests.TheLocationIndexIsTheContainersIndexOrTheNextOne`, `CollectionDropTests.WithoutAHoveredContainerTheDropAppendsAfterTheItems`, `CollectionDropTests.PastTheLastItemAppends`, `CollectionDropTests.ADropOnAFilteredViewInsertsBeforeTheShownItemInTheCollection`, `CollectionDropTests.ADropAfterTheLastShownItemInsertsAfterItInTheCollection`
+- **DD-COLLECTION-022** — While an item container at index *i* is hovered, the location's index shall be the mapping (DD-COLLECTION-049) of *i* for `BeforeTarget` and `OnTarget` and of *i* + 1 for `AfterTarget`; while none is hovered, the index shall be null, meaning append. For `OnTarget`, the location's `Item` shall be the hovered container's item; otherwise it shall be null.
+  - Tests: `CollectionDropTests.TheLocationIndexIsTheContainersIndexOrTheNextOne`, `CollectionDropTests.WithoutAHoveredContainerTheDropAppendsAfterTheItems`, `CollectionDropTests.PastTheLastItemAppends`, `CollectionDropTests.ADropOnAFilteredViewInsertsBeforeTheShownItemInTheCollection`, `CollectionDropTests.ADropAfterTheLastShownItemInsertsAfterItInTheCollection`, `CollectionDropTests.AnOntoLocationCarriesTheHoveredItemAndItsIndex`, `CollectionDropTests.AnInsertLocationHasNoItem`
+- **DD-COLLECTION-077** — While the offset is `OnTarget`, the drop operation shall reject a drag that carries the hovered item, before `CanDropAtLocation` and with no message: one whose `CollectionDragInfo` records an item at the location's collection and index, or, for a drag that records none, one with a payload that is the hovered item's instance.
+  - Tests: `CollectionDropTests.DroppingAnItemOntoItselfIsRejected`
 - **DD-COLLECTION-023** — The drop operation shall evaluate `CanDropAtLocation` before `CanDrop`, inside the same validation (DD-DROP-007), and reject the drop when either is false, so overrides of `CanDrop` cannot skip the structural check and a message passed to `Reject` by either reaches `ErrorMessage`.
   - Tests: `TreeDropTests.DroppingANodeIntoItselfShowsTheSelfDropMessage`, `CollectionDropTests.TheStructuralCheckRunsFirstAndItsMessageWins`
 - ~~**DD-COLLECTION-024**~~ — Removed by api-design: see the decision "No logical-descendant check".
@@ -233,6 +243,8 @@ depends:
   - Tests: `CollectionDropTests.ItemOrderDefaultsToPositional`
 - **DD-COLLECTION-072** (inherited) — When `ItemFlow` is not set, it shall be `Auto`.
   - Tests: `CollectionDropTests.ItemFlowDefaultsToAuto`
+- **DD-COLLECTION-078** (inherited) — When `DropMode` is not set, it shall be `Insert`.
+  - Tests: `CollectionDropTests.DropModeDefaultsToInsert`
 
 ## Invariants
 
@@ -254,6 +266,7 @@ depends:
 - A reorder within a `ListBox` that shows a filtered or sorted view reselects each dragged item at the first position the view shows an equal item, so with repeated equal values it can select another equal row.
 - Gaps resolve among realized containers only. Under virtualization they cover the viewport, so the pointer is always beside one; past the realized range the panel is scrolled out of view.
 - Lines are told apart by each container's bounds across the flow. Panels that give every container in a line the line's full height (`WrapPanel`, `UniformGrid`) group them exactly; a custom wrapping panel that aligns shorter items within a line can make a gap beside a short item resolve to a taller neighbor.
+- With `ItemOrder` `Sorted` no container is hovered (DD-COLLECTION-051), so `DropMode` has no effect and nothing is dropped onto.
 - A pointer over the attached control but outside its items panel (its padding, a header in its template) hovers nothing and appends.
 - The scroll viewer is looked up when a hover starts and kept until it ends, so a control re-templated in the middle of a hover keeps scrolling the old viewer until the drag leaves.
 - DD-COLLECTION-047 covers only what runs inside the drop handler. A `PayloadCommand` that inserts after an `await`, or app code that inserts before the selected item at any other time, still hits the Avalonia bug it works around.
@@ -283,6 +296,11 @@ depends:
 - **Right-to-left zones come from Avalonia's mirroring.** The split reads the pointer in the insertion target's own coordinates, which Avalonia mirrors for a right-to-left control, so the first half is already on the right. Reason: reading `FlowDirection` as well would mirror twice. Rejected: comparing window coordinates and flipping by `FlowDirection`.
 - **Gaps resolve to the nearest container.** In the spacing between items (`Spacing`, `ItemSpacing`, `LineSpacing`, container margins) nothing is hit, and the drop used to append. Reason: in a spaced layout such as a thumbnail grid the gap is most of where people aim, and appending at the end is never what they meant. The nearest line wins before the distance along it, so a pointer between two lines inserts in the closer one. Rejected: appending as before; widening each container's hit area (changes the app's layout and hit testing).
 - **Neutral pseudo-classes alongside physical ones.** `:dropbefore` and `:dropafter` are set in every flow, next to `:droptop`/`:dropbottom` or `:dropleft`/`:dropright`. Reason: a style written for `:dropbefore` works in every flow and direction, a style that needs the side on screen has it, and `:droptop`/`:dropbottom` keep existing styles working. Rejected: only neutral classes (breaks existing styles); only physical ones (every style repeated per flow and direction).
+- **`DropMode` names where the zones are.** `Insert`, `InsertOrOnto` and `Onto` say how a hovered item splits; what an onto drop does is a separate setting. Reason: it reads as the target's choice of zones, next to `ItemFlow` and `ItemOrder`. Rejected: `ItemDropMode` and `ItemZones` (settled 2026-11-28).
+- **Only the item under the pointer takes a drop onto it.** A gap's nearest container (DD-COLLECTION-015) splits in halves even in `Onto` and `InsertOrOnto` (DD-COLLECTION-076). Reason: the gaps are where people aim to insert between items, and in `Onto` mode they are the only place left to insert.
+- **The location carries the hovered item.** `CollectionDropLocation.Item` is the item an onto drop lands on, an init-only property so the record's constructor stays as it was. Reason: `DropEventArgs.TargetContext` is the data context of the element hit, which in a nested template may not be the item. Rejected: relying on `TargetContext`.
+- **Flat onto differs from tree onto.** A flat `OnTarget` location points at the item, with its index; a tree's points into the node's children (DD-TREE-009). Reason: flat items have no children, and changing the tree's meaning would break every tree consumer.
+- **A drop onto itself is rejected by its recorded origin.** DD-COLLECTION-077 compares the hovered slot with the drag's recorded collection and index, and falls back to the payload instance only for drags that record none. Reason: origins are exact for repeated values (the sample's Guids), where comparing by `Equals` would refuse every equal item. It has no message because the gesture does nothing, so there is nothing to explain.
 - **Past the last item still appends.** When the nearest container holds the last item and the pointer is past it, no container is hovered and the location has no index. Reason: the result is the same place, and a filtered or sorted view maps "append" and "after the last shown item" differently (DD-COLLECTION-050), so the established append is kept rather than changed in passing.
 - **Payloads come from the containers and the selection, not `Payload`.** Reason: `Payload` or `SelectedItem` can differ from the items being dragged, and each payload must match its `CollectionDragItem` index or the wrong item is removed.
 - **Drag the selection only when the pressed item is in it.** Reason: pressing an unselected item already makes it the selection (DD-DRAG-009), and dragging a selection the pointer is not on would surprise. Matches Explorer.

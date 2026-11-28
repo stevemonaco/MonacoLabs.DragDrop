@@ -55,6 +55,8 @@ depends:
   - Tests: `TreeDropTests.ANodeWithAListOfChildrenHasBeforeInsideAndAfterZones`
 - **DD-TREE-008** — When the hovered node's container has no `IList` `ItemsSource`, the offset shall follow the halves rule of DD-COLLECTION-014.
   - Tests: `TreeDropTests.ANodeWithoutAListOfChildrenHasBeforeAndAfterHalves`
+- **DD-TREE-025** — The tree drop operation shall decide its zones by DD-TREE-007 and 008 whatever its `DropMode` (DD-COLLECTION-074, 075).
+  - Tests: `TreeDropTests.ATreeKeepsItsOwnZonesWhateverTheDropMode`
 
 ### Drop side: locations
 
@@ -122,6 +124,7 @@ depends:
 ## Decisions
 
 - **Zones use the header row.** Reason: a `TreeViewItem`'s bounds include its expanded children, so halves and quarters of the whole item would put "before" and "after" far from the row under the pointer.
+- **Trees ignore `DropMode`.** A tree's `OnTarget` already means "into the node's children" (DD-TREE-009), so onto zones from the flat list's `DropMode` would make a leaf take drops it can't hold. Reason: one meaning per zone; a tree that wants to act on a node does so from `PayloadCommand` with an inside drop. Rejected: honoring `DropMode` for leaves only.
 - **Trees don't resolve gaps.** A pointer between nodes hovers no node (DD-TREE-012), unlike a flat list's gaps (DD-COLLECTION-015). Reason: the tree's panel holds only the roots, whose bounds include their expanded children, so the nearest root says nothing about a gap between nested nodes; tree rows have no spacing by default.
 - **"After" an expanded node means its first child.** Reason: the gap below an expanded header is visually the gap above its first child. Inserting after the node in the sibling list would land the item below the whole subtree, far from where the line was drawn.
 - **Collections come from the tree.** Reason: every node has its own collection, so one `TargetCollection` cannot describe a tree. The tree's `ItemsSource` bindings already name each collection.

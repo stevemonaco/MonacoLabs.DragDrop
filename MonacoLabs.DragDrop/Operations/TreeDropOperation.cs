@@ -67,12 +67,12 @@ public partial class TreeDropOperation : CollectionDropOperation
 
     /// <summary>
     /// For a node whose container has an <see cref="IList"/> <see cref="ItemsControl.ItemsSource"/>: the top quarter is before it,
-    /// the bottom quarter after it and the middle inside it. Other nodes split at the middle.
+    /// the bottom quarter after it and the middle inside it. Other nodes split at the middle. <see cref="CollectionDropOperation.DropMode"/> doesn't apply.
     /// </summary>
     protected override DropTargetOffset GetDropOffset(Control container, Point position, Size size)
     {
         if (container is not TreeViewItem { ItemsSource: IList })
-            return base.GetDropOffset(container, position, size);
+            return SplitInHalves(position, size);
 
         var edge = size.Height / 4;
         if (position.Y < edge)

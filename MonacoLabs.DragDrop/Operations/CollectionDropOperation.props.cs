@@ -69,4 +69,17 @@ public partial class CollectionDropOperation
         get => GetValue(ItemFlowProperty);
         set => SetValue(ItemFlowProperty, value);
     }
+
+    public static readonly StyledProperty<DropMode> DropModeProperty =
+        AvaloniaProperty.Register<CollectionDropOperation, DropMode>(nameof(DropMode), defaultValue: DropMode.Insert);
+
+    /// <summary>
+    /// Whether a hovered item only takes drops beside it (<c>Insert</c>), also onto its middle (<c>InsertOrOnto</c>), or onto all of it (<c>Onto</c>).
+    /// Trees keep their own zones.
+    /// </summary>
+    public DropMode DropMode
+    {
+        get => GetValue(DropModeProperty);
+        set => SetValue(DropModeProperty, value);
+    }
 }

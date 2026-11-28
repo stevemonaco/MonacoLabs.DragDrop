@@ -66,6 +66,21 @@ public class TreeDropTests
         Assert.Equal(pseudoClasses.Split(',').Append(":dropover").Order(), tree.Item(tree.L).Classes.Where(c => c.StartsWith(":drop")).Order());
     }
 
+    [AvaloniaTheory]
+    [InlineData(DropMode.InsertOrOnto)]
+    [InlineData(DropMode.Onto)]
+    public void ATreeKeepsItsOwnZonesWhateverTheDropMode(DropMode mode)
+    {
+        var tree = new TestTree(new TreeDropOperation { DropMode = mode, HoverExpandDelay = TimeSpan.Zero });
+        using var drag = tree.Window.SimulateDrag(DragData.For(new TreeDragOperation(), new TreeNode("X")));
+
+        drag.Enter(tree.At(tree.L, 0.4));
+        Assert.Contains(":dropbefore", tree.Item(tree.L).Classes);
+
+        drag.Over(tree.At(tree.B, 0.1));
+        Assert.Contains(":dropbefore", tree.Item(tree.B).Classes);
+    }
+
     [AvaloniaFact]
     public void DroppingInsideANodeAppendsToItsChildren()
     {
