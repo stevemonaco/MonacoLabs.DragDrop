@@ -5,6 +5,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
+using Avalonia.Styling;
 using Avalonia.Threading;
 using MonacoLabs.DragDrop.Abstractions;
 using System.Diagnostics.CodeAnalysis;
@@ -811,6 +812,28 @@ public class DropTargetTests
 
         Assert.Contains(":dropavailable", late.Classes);
         drag.Cancel();
+    }
+
+    [AvaloniaFact]
+    public void AHiddenTargetCanShowItselfThroughAvailabilityAndTakeTheDrop()
+    {
+        var scene = AvailabilityScene.Show();
+        var operation = new ItemDropOperation { InteractionIds = ["a"] };
+        var hidden = scene.AddTarget(operation);
+        hidden.Background = Brushes.Yellow;
+        hidden.Styles.Add(new Style(x => x.OfType<Border>()) { Setters = { new Setter(Visual.IsVisibleProperty, false) } });
+        hidden.Styles.Add(new Style(x => x.OfType<Border>().Class(":dropavailable")) { Setters = { new Setter(Visual.IsVisibleProperty, true) } });
+        scene.Window.UpdateLayout();
+        Assert.False(hidden.IsVisible);
+
+        using var drag = HeldMouseDrag.Start(scene.Window, scene.Window.PointIn(scene.Source), scene.Window.PointIn(scene.Matching));
+        Assert.True(hidden.IsVisible);
+        scene.Window.UpdateLayout();
+        drag.MoveTo(scene.Window.PointIn(hidden));
+        drag.Release();
+
+        Assert.Equal("A", operation.PayloadTarget);
+        Assert.False(hidden.IsVisible);
     }
 
     [AvaloniaFact]

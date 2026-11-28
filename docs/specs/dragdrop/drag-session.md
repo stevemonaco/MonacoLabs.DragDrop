@@ -103,6 +103,7 @@ One internal `DragSession` exists per drag, created by the drag source (DD-DRAG)
 - An override of `CreateDragPreview` that returns the same `DragPreviewAdorner` instance for every drag gets it disposed after the first; build a new adorner per drag, wrapping a reused control if wanted (DD-SESSION-020).
 - The preview lives only in the source window. Over other windows and other applications, only the platform cursor shows.
 - `:dragactive` is set on the source's window only: another window of the app the drag crosses doesn't get it. A drag from another application never sets it.
+- `:dragactive` doesn't say which drag runs: every drag operation in the window sets the same pseudo-class. UI meant for one kind of drag, such as a trash zone, styles its drop target's `:dropavailable` instead (DD-DROP-042, 045).
 - The preview's snapshot is static: changes to the drag visual during the drag do not appear.
 - A snapshot preview of several payloads shows only the pressed container, with the count badge; the other dragged containers show only `:dragging`. A template preview shows only the first payload; an override of `CreateDragPreview` can summarize them all.
 - A `DragPreviewTemplate` that builds no content (`Build` returns null) leaves the snapshot. The template's `Match` is not called, so it is built for whatever the first payload is.

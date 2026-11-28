@@ -68,6 +68,8 @@ depends:
   - Tests: `DropTargetTests.AvailabilityEndsWithTheDragAndOnDetach`, `DropTargetTests.TargetsInAnotherWindowAreAvailable`
 - **DD-DROP-044** — A drop target attached while such a drag runs shall get `:dropavailable` at once when the drag is meant for it.
   - Tests: `DropTargetTests.ATargetAttachedDuringTheDragIsAvailable`
+- **DD-DROP-045** — Availability shall not depend on the target's visibility, so a hidden target can show itself through `:dropavailable` and take the drop.
+  - Tests: `DropTargetTests.AHiddenTargetCanShowItselfThroughAvailabilityAndTakeTheDrop`
 
 ### Validation
 
@@ -197,6 +199,7 @@ depends:
 - **Availability is targeting only.** Agreed 2026-11-28. `:dropavailable` follows `IsDropTargetFor`, not `CanDrop`. Reason: targeting depends only on the drag, so it is right for every target at once; validation can depend on the pointer position (collection locations, slots) and would light targets that then reject. Rejected: running `CanDrop` with no hover.
 - **A registry of attached drop operations.** `Attach` registers the operation app-wide and `Detach` unregisters it, held weakly (DD-WIRING-013); the drag source offers its drag to every registered target when it starts. Reason: drag events only reach the element under the pointer, so a target elsewhere can't learn about the drag from Avalonia. Rejected: walking the visual tree of every window at drag start (slow, and misses targets attached mid-drag).
 - **A target's pseudo-class is `:dropavailable`.** Agreed 2026-11-28. Reason: it says the target would take the drag, next to `:dropover` for the one under the pointer. Rejected: `:dropcandidate`.
+- **UI for one kind of drag styles `:dropavailable`, not `Window:dragactive`.** Agreed 2026-11-28. The window's `:dragactive` (DD-SESSION-027) says only that some drag is running, so a window with several kinds of drag would show a trash zone or drop area for all of them; `:dropavailable` carries the drag's interaction ids, payload count and self-drop rule, and a hidden target gets it too (DD-DROP-045). Rejected: a pseudo-class per interaction id on the window (ids such as `app:guid` aren't valid pseudo-class names, and names would be made up at run time), and an attached property naming the active drag (property selectors only match equality, so they can't ask whether a drag carries an id).
 - **Drags from other applications are left out.** Agreed 2026-11-28. Reason: they become known only when they enter a window and leave without a reliable signal per window, so availability couldn't be cleared reliably.
 - **Pseudo-classes for styling, properties for view models.** Availability is a pseudo-class; the drag side's `IsDragging` (DD-DRAG-032) is what view models bind. Reason: the library's styling hooks are pseudo-classes (ARCHITECTURE §4), and view models can't observe pseudo-classes.
 - **DragLeave is deferred.** Reason: Avalonia raises DragLeave then DragEnter when the pointer crosses into a child, and leaving immediately makes the adorner flicker. Rejected: hit testing on each leave to see whether the pointer is still inside.

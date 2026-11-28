@@ -113,8 +113,8 @@ All derive from `DragOperationBase` / `DropOperationBase` in `MonacoLabs.DragDro
 | Page | Exercises |
 |---|---|
 | `SingleItemPage` | DD-ITEM: menu (Copy only) → order slots, slot ↔ slot with `SwapOnDrop`, drag handles, `RemoveOnDropOutside`, validation messages |
-| `SimpleCollectionPage` | DD-COLLECTION: two lists with Move and Copy, selection drags |
-| `ListBoxPage` | DD-COLLECTION: one source feeding three targets through interaction ids, domain validation of every dragged worker (`WorkerDropOperation`); DD-SESSION: a summary preview built in code (`WorkerDragOperation` overrides `CreateDragPreview`) |
+| `SimpleCollectionPage` | DD-COLLECTION: two lists with Move and Copy, selection drags; DD-DROP: a hidden trash that shows itself through `:dropavailable`, so only GUID drags reveal it, a command-only target (`TrashDropOperation`) whose command accepts only a Move; DD-DRAG: a status line bound to each list's `IsDragging` with `OneWayToSource` |
+| `ListBoxPage` | DD-COLLECTION: one source feeding three targets through interaction ids, domain validation of every dragged worker (`WorkerDropOperation`); DD-SESSION: a summary preview built in code (`WorkerDragOperation` overrides `CreateDragPreview`); DD-DROP: the teams style `:dropavailable`, so they light up when a worker is picked up |
 | `FilteredCollectionPage` | DD-COLLECTION: a filtered, optionally sorted view over a backing list (display-index mapping, `ItemOrder="Sorted"`), a plain list on the other side, `CreateCopy` (`TaskDropOperation`) |
 | `LargeCollectionPage` | DD-COLLECTION at scale: up to 1M rows through an incrementally updated filtered, sortable view, the library's time per part of a drag (`TimedCollectionDragOperation`, `TimedCollectionDropOperation`), a Live feed inserting rows during drags, and Bulk removal through `RemoveOriginals` |
 | `LayoutsPage` | DD-COLLECTION, DD-ADORNERS: item flows inferred from the items panel (a horizontal filmstrip that auto-scrolls sideways, a spaced `WrapPanel` photo grid, a 4-column `UniformGrid` home screen), drops in the gaps, a right-to-left toggle |

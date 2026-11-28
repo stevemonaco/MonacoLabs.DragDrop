@@ -13,6 +13,19 @@
     d:DesignWidth="800"
     x:DataType="vm:ListBoxPageViewModel"
     mc:Ignorable="d">
+    <UserControl.Styles>
+        <!--  Every team a picked-up worker is meant for lights up before the pointer reaches it  -->
+        <Style Selector="ListBox.team">
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="6" />
+        </Style>
+        <Style Selector="ListBox.team:dropavailable">
+            <Setter Property="Background" Value="{DynamicResource AccentFillBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+        </Style>
+    </UserControl.Styles>
+
     <UserControl.DataTemplates>
         <DataTemplate x:DataType="vm:WorkerViewModel">
             <Grid
@@ -126,6 +139,7 @@
                     <ListBox
                         x:Name="miningTeam"
                         Grid.Row="1"
+                        Classes="team"
                         ItemsSource="{Binding MiningTeam}">
                         <dd:DragDrop.DropOperation>
                             <cdd:WorkerDropOperation InteractionIds="app:mining" TargetCollection="{Binding MiningTeam}" />
@@ -150,6 +164,7 @@
                     <ListBox
                         x:Name="craftingTeam"
                         Grid.Row="1"
+                        Classes="team"
                         ItemsSource="{Binding CraftingTeam}">
                         <dd:DragDrop.DropOperation>
                             <cdd:WorkerDropOperation InteractionIds="app:crafting" TargetCollection="{Binding CraftingTeam}" />
@@ -174,6 +189,7 @@
                     <ListBox
                         x:Name="combatTeam"
                         Grid.Row="1"
+                        Classes="team"
                         ItemsSource="{Binding CombatTeam}">
                         <dd:DragDrop.DropOperation>
                             <cdd:WorkerDropOperation InteractionIds="app:combat" TargetCollection="{Binding CombatTeam}" />
