@@ -7,6 +7,7 @@ namespaces:
 sources:
   - MonacoLabs.DragDrop/Internals/DragSession.cs
   - MonacoLabs.DragDrop/Adorners/DragPreviewAdorner.cs
+  - MonacoLabs.DragDrop/Internals/VisualSnapshot.cs
 types:
   - DragPreviewAdorner
 tests:
@@ -86,7 +87,7 @@ One internal `DragSession` exists per drag, created by the drag source (DD-DRAG)
 ## Threading and lifetime
 
 - UI thread only. The session lives exactly as long as `DoDragDropAsync`: created before it, disposed by `using` after it returns or throws.
-- The session disposes the preview when the drag ends (DD-SESSION-015), which releases its `RenderTargetBitmap`. A disposed preview shows nothing; a caller of the public `DragPreviewAdorner.Create` owns the preview and disposes it.
+- The session disposes the preview when the drag ends (DD-SESSION-015), which releases its snapshot bitmap. A disposed preview shows nothing; a caller of the public `DragPreviewAdorner.Create` owns the preview and disposes it.
 
 ## Platform behavior
 
@@ -98,6 +99,7 @@ One internal `DragSession` exists per drag, created by the drag source (DD-DRAG)
 - **The preview is an adorner, not the OS drag image.** Reason: Avalonia exposes no cross-platform drag image API. An adorner can be styled with pseudo-classes and matches the app's look. Rejected: native drag images per platform.
 - **Removing on drop outside is limited to the source window.** Reason: outside the window the library cannot tell a drop on the desktop from a cancel (Platform behavior), and removing on cancel would lose data.
 - **The preview owns its snapshot.** `DragPreviewAdorner` implements `IDisposable` and disposes its bitmap. Reason: the adorner creates the bitmap in `Create`, so it is the natural owner, and `IDisposable` tells other callers of `Create` to release it. Rejected: an internal release method called only by the session, which leaks for any other caller of the public `Create`.
+- **The snapshot is copied into a 96 DPI bitmap.** It is rendered at the window's scaling, then its pixels move to a bitmap whose pixels and DIPs agree. Reason: Avalonia 12.2's `Image` draws a bitmap above 96 DPI from a source rectangle of its size in DIPs, which Skia reads as pixels, so at 150% the preview showed only the snapshot's top-left two thirds, stretched to the visual's size. Rejected: drawing the bitmap with a source rectangle in pixels (breaks if Avalonia changes how it reads it); rendering at 96 DPI under a scale transform (the renderer that would take one is internal to Avalonia).
 - **The session only injects `AllowDrop` when the window lacks it.** Reason: changing an app's own `AllowDrop` value would change which drops the app accepts.
 - **An unhandled drag event marks an area as outside any target, even when the app owns the window's `AllowDrop`.** The session's window handlers are added when the drag starts, so they run after the app's own handlers and see whether one handled the event. Reason: without this, setting `AllowDrop` on the window silently disabled `RemoveOnDropOutside` and `:remove`. Rejected: never treating an area as outside when the app owns `AllowDrop` (the old behavior), and reading the app's effect, which can't tell an accepting handler from no handler because Avalonia starts each event with the allowed effects.
 

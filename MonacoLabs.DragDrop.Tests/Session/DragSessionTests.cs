@@ -94,6 +94,23 @@ public class DragSessionTests
         Assert.Equal(new CornerRadius(8), scene.Preview!.CornerRadius);
     }
 
+    [AvaloniaTheory]
+    [InlineData(1.5)]
+    [InlineData(2.0)]
+    public void TheSnapshotShowsTheWholeVisualAtItsSizeAtAnyScaling(double scaling)
+    {
+        var corner = new Border { Width = 10, Height = 10, Background = Brushes.Blue, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Bottom };
+        var source = new Border { Width = 100, Height = 50, Background = Brushes.Red, Child = corner, HorizontalAlignment = HorizontalAlignment.Left };
+        var image = new Image { Width = 100, Height = 50, HorizontalAlignment = HorizontalAlignment.Left };
+        var window = TestWindow.Show(new StackPanel { Children = { source, image } });
+
+        image.Source = VisualSnapshot.Take(source, scaling);
+        var snapshot = WindowSnapshot.Take(window);
+
+        Assert.Equal(Colors.Red, snapshot[5, 55]);
+        Assert.Equal(Colors.Blue, snapshot[95, 95]);
+    }
+
     [AvaloniaFact]
     public void TheSnapshotKeepsATemplatedControlsCornerRadius()
     {

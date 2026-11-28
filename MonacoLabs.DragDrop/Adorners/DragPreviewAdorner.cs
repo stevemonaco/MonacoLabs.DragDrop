@@ -19,7 +19,7 @@ namespace MonacoLabs.DragDrop;
 public class DragPreviewAdorner : Border, IDisposable
 {
     private readonly Point _grabOffset;
-    private readonly RenderTargetBitmap _snapshot;
+    private readonly Bitmap _snapshot;
     private readonly Image _image;
 
     static DragPreviewAdorner()
@@ -30,7 +30,7 @@ public class DragPreviewAdorner : Border, IDisposable
         ZIndexProperty.OverrideDefaultValue<DragPreviewAdorner>(int.MaxValue);
     }
 
-    private DragPreviewAdorner(Point grabOffset, RenderTargetBitmap snapshot, Size size, int payloadCount)
+    private DragPreviewAdorner(Point grabOffset, Bitmap snapshot, Size size, int payloadCount)
     {
         _grabOffset = grabOffset;
         _snapshot = snapshot;
@@ -56,9 +56,7 @@ public class DragPreviewAdorner : Border, IDisposable
         if (size.Width < 1 || size.Height < 1)
             return null;
 
-        var scaling = TopLevel.GetTopLevel(source)?.RenderScaling ?? 1d;
-        var snapshot = new RenderTargetBitmap(PixelSize.FromSize(size, scaling), new Vector(96 * scaling, 96 * scaling));
-        snapshot.Render(source);
+        var snapshot = VisualSnapshot.Take(source, TopLevel.GetTopLevel(source)?.RenderScaling ?? 1d);
 
         var cornerRadius = source switch
         {

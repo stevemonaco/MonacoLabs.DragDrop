@@ -7,7 +7,7 @@ In progress elsewhere: see the proposals listed in [changes/README.md](changes/R
 
 ## Bugs and gaps
 
-- [DD-ADORNERS] Add pixel tests for the `OnTarget` outline (DD-ADORNERS-014) and device-pixel alignment at render scaling above 1 (016), and for the preview snapshot at scaling above 1 (DD-SESSION-004). They need exact pixel comparisons and a way to render headless windows at other scalings.
+- [DD-ADORNERS] Add pixel tests for the `OnTarget` outline (DD-ADORNERS-014) and device-pixel alignment at render scaling above 1 (016). They need exact pixel comparisons and a way to render headless windows at other scalings.
 
 ## Docs and hygiene
 
