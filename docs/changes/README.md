@@ -8,12 +8,11 @@ Small fixes that need no design skip the proposal: take the item from [`docs/BAC
 
 | Proposal | Depends on |
 |---|---|
-| [custom-drag-preview.md](custom-drag-preview.md): drag previews built in code (`CreateDragPreview`, `DragPreviewAdorner.ForContent`) or from a XAML `DragPreviewTemplate` | — |
 | [drag-in-progress.md](drag-in-progress.md): `IsDragging`, drag start and end events, `:dragactive` on the window, `:dropcandidate` on targets | — |
 | [items-hosts.md](items-hosts.md): an internal items-host abstraction, `DataGrid` and `ItemsRepeater` satellite packages, two sample pages | — |
 | [custom-surfaces.md](custom-surfaces.md): protected hover steps, slot operations, grab offset and placement preview, Tilemap and Image editor sample pages | — |
 
-Suggested order: custom-drag-preview, drag-in-progress, items-hosts, custom-surfaces.
+Suggested order: drag-in-progress, items-hosts, custom-surfaces.
 
 ## Format
 

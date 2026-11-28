@@ -12,7 +12,7 @@ The library has a subclassing story for validation (`CanDrop`) and transfer (`Tr
 
 - **No hover step to override.** Resolving what is under the pointer and drawing feedback are the `private protected` steps `ResolveHover`, `UpdateFeedback` and `ClearFeedback`, used only by the collection and tree targets. A custom target can't compute "the cell under the pointer" once per event before validation, and can only draw feedback from `OnDragOver`, after the effect is decided.
 - **Feedback needs a control.** `DropInsertionAdorner` and the container pseudo-classes target controls. A cell drawn by `Render` has no control to outline.
-- **The drag side thinks in controls too.** `ResolvePayloads` can pick a payload from the press position, but the preview snapshots a whole control (DD-SESSION-002), `:dragging` marks a control, and `DropCompleted` has only `DragOrigin` (a point) to find what to remove.
+- **The drag side thinks in controls too.** `ResolvePayloads` can pick a payload from the press position, but the default preview snapshots a whole control (DD-SESSION-021; a `CreateDragPreview` override can build another, DD-SESSION-002), `:dragging` marks a control, and `DropCompleted` has only `DragOrigin` (a point) to find what to remove.
 - **Placement needs the grab point.** `DropEventArgs.Position` (DD-TRANSFER-016, added 2026-11-26) gives the pointer, but placing an object so it doesn't jump needs where in the object it was grabbed, and a snapped placement preview needs a hook.
 
 Prompted by the review of 2026-11-26: a tilemap grid sample is required, and an image editor is the second case.
@@ -28,7 +28,7 @@ Three layers, each usable without the next.
 | Drag side | Drop side |
 |---|---|
 | `ResolveSlot(point)`: the slot under a press, or null to not drag | `ResolveSlot(point)`: the slot under the pointer, or null |
-| `GetSlotBounds(slot)`: the slot's rectangle, snapshotted as the preview and marked as dragging | `GetSlotBounds(slot)`: the rectangle to outline |
+| `GetSlotBounds(slot)`: the slot's rectangle, snapshotted as the preview (by the slot operation's `CreateDragPreview`) and marked as dragging | `GetSlotBounds(slot)`: the rectangle to outline |
 | `ResolvePayloads(slot)` | `CanDropAt(slot, payloads)`, with `Reject(message)` as usual |
 | `RemoveFrom(slot, payloads)` on a Move, or `Swap` with what the target replaced | `TransferTo(slot, values)`: returns the replaced value, if any |
 
@@ -36,7 +36,7 @@ The drop target outlines the slot's bounds with a new `DropRegionAdorner` (a sty
 
 **3. Free placement.**
 - `DragInfo` and `DropEventArgs` carry the **grab offset**: the press point relative to the drag visual (or to the slot's bounds), so the dropped object's top-left is `Position - GrabOffset`.
-- A drop target can show a **placement preview** instead of the floating preview while the drag is over it: an override (name open, `ResolvePlacement(position, grabOffset)`) returns the rectangle where the object would land, after snapping or clamping, and the session draws the snapshot there. The floating preview reappears when the pointer leaves the target.
+- A drop target can show a **placement preview** instead of the floating preview while the drag is over it: an override (name open, `ResolvePlacement(position, grabOffset)`) returns the rectangle where the object would land, after snapping or clamping, and the session draws the preview `CreateDragPreview` built there. The floating preview reappears when the pointer leaves the target.
 
 **Samples** (both required by this change):
 - **`TilemapPage` ("Tilemap"):** a level editor. A `TileMapView` control renders a 16×12 map itself, with no child per cell, from a view model holding the tiles. A palette strip drags tiles onto cells (Copy, paints). A cell drags onto another cell (Move, swaps when the target is occupied), and dragging a tile off the map erases it (`RemoveOnDropOutside`). `CanDropAt` rejects a building on water with a message. The hovered cell is outlined by `DropRegionAdorner`.
@@ -59,7 +59,7 @@ The drop target outlines the slot's bounds with a new `DropRegionAdorner` (a sty
 
 **DD-TRANSFER**: `DragInfo` and `DropEventArgs` gain the grab offset; `DropEventArgs` and the drop info gain the slot.
 
-**DD-SESSION**: the preview can be a region of the drag visual, and can be replaced by a target's placement preview while over that target.
+**DD-SESSION**: the preview can be a region of the drag visual (a snapshot factory the slot drag side's `CreateDragPreview` uses), and can be replaced by a target's placement preview while over that target.
 
 **DD-ADORNERS**: `DropRegionAdorner`.
 
