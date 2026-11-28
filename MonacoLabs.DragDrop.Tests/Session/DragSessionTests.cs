@@ -551,7 +551,70 @@ public class DragSessionTests
         Assert.Equal("A", scene.Drop.PayloadTarget);
     }
 
+    [AvaloniaFact]
+    public void DragPreviewTemplateDefaultsToNull() => Assert.Null(new ItemDragOperation().DragPreviewTemplate);
+
+    [AvaloniaFact]
+    public void ATemplatePreviewShowsTheFirstPayloadThroughTheTemplate()
+    {
+        var operation = new SeveralPayloadsDragOperation(["A", "B"]) { DragPreviewTemplate = CardTemplate() };
+        var scene = Scene.Show(operation);
+
+        using var drag = HeldMouseDrag.Start(scene.Window, scene.InSource, scene.InTarget);
+
+        var card = scene.Preview!.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Name == "card");
+        Assert.Equal("A", card.DataContext);
+        Assert.Equal("A", card.Text);
+        Assert.Equal(2, scene.Preview.PayloadCount);
+        drag.Cancel();
+    }
+
+    [AvaloniaFact]
+    public void ATemplatePreviewKeepsThePressesRelativePoint()
+    {
+        var scene = Scene.Show(new ItemDragOperation { Payload = "A", DragPreviewTemplate = CardTemplate() });
+        var pointer = scene.Window.PointIn(scene.Target, new Point(40, 40));
+
+        using var drag = HeldMouseDrag.Start(scene.Window, scene.Window.PointIn(scene.Source, new Point(25, 75)), scene.InTarget);
+        drag.MoveTo(pointer);
+        scene.Window.UpdateLayout();
+
+        var inLayer = scene.Window.TranslatePoint(pointer, AdornerLayer.GetAdornerLayer(scene.Source)!)!.Value;
+        Assert.Equal((inLayer.X - 0.25 * 40, inLayer.Y - 0.75 * 20), (Canvas.GetLeft(scene.Preview!), Canvas.GetTop(scene.Preview!)));
+        drag.Cancel();
+    }
+
+    [AvaloniaFact]
+    public void WithoutADragVisualATemplatePreviewIsCentered()
+    {
+        var scene = Scene.Show(new PreviewingDragOperation { Payload = "A", HasDragVisual = false, DragPreviewTemplate = CardTemplate(), Build = null });
+        var pointer = scene.Window.PointIn(scene.Target, new Point(40, 40));
+
+        using var drag = HeldMouseDrag.Start(scene.Window, scene.InSource, scene.InTarget);
+        drag.MoveTo(pointer);
+        scene.Window.UpdateLayout();
+
+        var inLayer = scene.Window.TranslatePoint(pointer, AdornerLayer.GetAdornerLayer(scene.Source)!)!.Value;
+        Assert.Equal((inLayer.X - 20, inLayer.Y - 10), (Canvas.GetLeft(scene.Preview!), Canvas.GetTop(scene.Preview!)));
+        drag.Cancel();
+    }
+
+    [AvaloniaFact]
+    public void ATemplateWinsOverTheSnapshot()
+    {
+        var scene = Scene.Show(new ItemDragOperation { Payload = "A", DragPreviewTemplate = CardTemplate() });
+
+        using var drag = HeldMouseDrag.Start(scene.Window, scene.InSource, scene.InTarget);
+
+        Assert.IsType<TextBlock>(scene.Preview!.Child);
+        Assert.Empty(scene.Preview.GetVisualDescendants().OfType<Image>());
+        drag.Cancel();
+    }
+
     public enum Outcome { DropOnTarget, DropOnBackground, Cancel, DropOutsideTheWindow }
+
+    private static FuncDataTemplate<object> CardTemplate() =>
+        new((_, _) => new TextBlock { Name = "card", Width = 40, Height = 20, [!TextBlock.TextProperty] = new Avalonia.Data.Binding() });
 
     private static Bitmap SnapshotOf(DragPreviewAdorner preview) => (Bitmap)preview.GetVisualDescendants().OfType<Image>().Single().Source!;
 
@@ -580,7 +643,8 @@ public class DragSessionTests
 
     private sealed class PreviewingDragOperation : ItemDragOperation
     {
-        public required Func<DragInfo, Control?, Point, DragPreviewAdorner?> Build { get; init; }
+        // Null keeps the default preview
+        public required Func<DragInfo, Control?, Point, DragPreviewAdorner?>? Build { get; init; }
 
         public bool HasDragVisual { get; init; } = true;
 
@@ -591,8 +655,13 @@ public class DragSessionTests
         protected override DragPreviewAdorner? CreateDragPreview(DragInfo dragInfo, Control? dragVisual, Point grabOffset)
         {
             Calls.Add((dragInfo, dragVisual, grabOffset, dragVisual?.Classes.Contains(":dragging") ?? false));
-            return Build(dragInfo, dragVisual, grabOffset);
+            return Build is null ? base.CreateDragPreview(dragInfo, dragVisual, grabOffset) : Build(dragInfo, dragVisual, grabOffset);
         }
+    }
+
+    private sealed class SeveralPayloadsDragOperation(IReadOnlyList<object> payloads) : ItemDragOperation
+    {
+        protected override IReadOnlyList<object> ResolvePayloads(PointerPressedEventArgs pressedEventArgs) => payloads;
     }
 
     private sealed class OutsideRecordingDragOperation : ItemDragOperation

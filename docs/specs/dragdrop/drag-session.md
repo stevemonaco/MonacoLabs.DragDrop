@@ -21,7 +21,7 @@ depends:
 
 ## Purpose
 
-One internal `DragSession` exists per drag, created by the drag source (DD-DRAG) just before the platform drag starts and disposed after it returns. It owns the source-side visuals: the `:dragging` pseudo-class on the drag visual (a collection drag source keeps it on the other dragged containers itself, DD-COLLECTION-005), and the `DragPreviewAdorner` snapshot that follows the pointer within the source's window. A `DragPreviewAdorner` can also show content built for the drag (`ForContent`). It also listens to the window's own drag events so that, with `RemoveOnDropOutside`, a drop on part of the window that is not a drop target can remove the payload.
+One internal `DragSession` exists per drag, created by the drag source (DD-DRAG) just before the platform drag starts and disposed after it returns. It owns the source-side visuals: the `:dragging` pseudo-class on the drag visual (a collection drag source keeps it on the other dragged containers itself, DD-COLLECTION-005), and the `DragPreviewAdorner` snapshot that follows the pointer within the source's window. A `DragPreviewAdorner` can also show content built for the drag (`ForContent`), either by the drag source's `CreateDragPreview` override or from its `DragPreviewTemplate`. It also listens to the window's own drag events so that, with `RemoveOnDropOutside`, a drop on part of the window that is not a drop target can remove the payload.
 
 ## Requirements
 
@@ -34,8 +34,12 @@ One internal `DragSession` exists per drag, created by the drag source (DD-DRAG)
 
 - **DD-SESSION-002** — When `ShowDragPreview` is true, the session shall add the preview the drag source's `CreateDragPreview` returns, when it isn't null, to the adorner layer of the drag visual, or of the attached control when there is no drag visual.
   - Tests: `DragSessionTests.ThePreviewIsAddedToTheSourcesAdornerLayerWhenShown`, `DragSessionTests.TheSessionShowsThePreviewCreateDragPreviewReturns`, `DragSessionTests.ANullPreviewShowsNone`, `DragSessionTests.WithoutADragVisualThePreviewUsesTheAttachedControlsLayer`
-- **DD-SESSION-021** — By default, `CreateDragPreview` shall return a snapshot of the drag visual when there is one with a size of at least 1×1 DIP, and null otherwise.
-  - Tests: `DragSessionTests.ThePreviewIsAddedToTheSourcesAdornerLayerWhenShown`, `DragSessionTests.AVisualWithoutSizeHasNoPreview`
+- **DD-SESSION-021** — By default, `CreateDragPreview` shall return a template preview when `DragPreviewTemplate` is set and builds content, and otherwise a snapshot of the drag visual when there is one with a size of at least 1×1 DIP, and null otherwise.
+  - Tests: `DragSessionTests.ThePreviewIsAddedToTheSourcesAdornerLayerWhenShown`, `DragSessionTests.AVisualWithoutSizeHasNoPreview`, `DragSessionTests.ATemplateWinsOverTheSnapshot`
+- **DD-SESSION-023** — A template preview shall be a content preview (DD-SESSION-019) of what `DragPreviewTemplate` builds for the drag's first payload (`DragInfo.Payload`), with that payload as the content's `DataContext` and the badge for every payload the drag carries.
+  - Tests: `DragSessionTests.ATemplatePreviewShowsTheFirstPayloadThroughTheTemplate`
+- **DD-SESSION-024** — A template preview shall keep the pointer at the same point of its laid-out size, as a fraction of it, as the press was in the drag visual, or at its center when there is no drag visual with a size of at least 1×1 DIP.
+  - Tests: `DragSessionTests.ATemplatePreviewKeepsThePressesRelativePoint`, `DragSessionTests.WithoutADragVisualATemplatePreviewIsCentered`
 - **DD-SESSION-022** — When `ShowDragPreview` is false, the drag source shall not call `CreateDragPreview`.
   - Tests: `DragSessionTests.WithoutShowDragPreviewCreateDragPreviewIsNotCalled`
 - **DD-SESSION-003** — The drag source shall call `CreateDragPreview` with the drag info, the drag visual and the press point relative to it before `:dragging` is applied, so a snapshot shows the visual's normal look.
@@ -50,7 +54,7 @@ One internal `DragSession` exists per drag, created by the drag source (DD-DRAG)
   - Tests: `DragSessionTests.ThePreviewIsHiddenUntilTheDragReachesTheWindowThenFollowsThePointer`
 - **DD-SESSION-007** — When the drag leaves the window or is dropped, the preview shall be hidden; when the drag ends, it shall be removed from the adorner layer.
   - Tests: `DragSessionTests.ThePreviewHidesWhenTheDragLeavesTheWindow`, `DragSessionTests.ThePreviewHidesOnDropAndLeavesTheLayer`, `DragSessionTests.EndingTheDragDisposesThePreview`
-- **DD-SESSION-015** — When the drag ends, the session shall dispose the preview, releasing its snapshot bitmap.
+- **DD-SESSION-015** — When the drag ends, the session shall dispose the preview, releasing its snapshot bitmap or its content (DD-SESSION-020).
   - Tests: `DragSessionTests.EndingTheDragDisposesThePreview`
 - **DD-SESSION-008** — While the pointer is over the window, the preview shall have `:nodrop` when the current effect is None, `:copy` when it is Copy and the drop would not remove the payload, and `:remove` when dropping there would remove the payload.
   - Tests: `DragSessionTests.ThePreviewShowsWhetherTheDropWouldCopyOrRemove`, `DragSessionTests.ThePreviewShowsNoDropWhereNothingAcceptsTheDrag`
@@ -81,6 +85,8 @@ One internal `DragSession` exists per drag, created by the drag source (DD-DRAG)
   - Tests: `DragSessionTests.ThePreviewIsPassiveTranslucentShadowedAndOnTop`
 - **DD-SESSION-017** (inherited) — The count badge shall be 20 DIPs tall with fully rounded ends, the accent color (DD-ADORNERS-019) as its fill and white 12 DIP semibold text, and overhang the preview's corner by 8 DIPs.
   - Tests: `DragSessionTests.APreviewOfSeveralPayloadsShowsTheirCount`
+- **DD-SESSION-025** (inherited) — When `DragPreviewTemplate` is not set, it shall be null.
+  - Tests: `DragSessionTests.DragPreviewTemplateDefaultsToNull`
 
 ## Invariants
 
@@ -93,7 +99,9 @@ One internal `DragSession` exists per drag, created by the drag source (DD-DRAG)
 - An override of `CreateDragPreview` that returns the same `DragPreviewAdorner` instance for every drag gets it disposed after the first; build a new adorner per drag, wrapping a reused control if wanted (DD-SESSION-020).
 - The preview lives only in the source window. Over other windows and other applications, only the platform cursor shows.
 - The preview's snapshot is static: changes to the drag visual during the drag do not appear.
-- A drag of several payloads previews only the pressed container, with the count badge; the other dragged containers show only `:dragging`.
+- A snapshot preview of several payloads shows only the pressed container, with the count badge; the other dragged containers show only `:dragging`. A template preview shows only the first payload; an override of `CreateDragPreview` can summarize them all.
+- A `DragPreviewTemplate` that builds no content (`Build` returns null) leaves the snapshot. The template's `Match` is not called, so it is built for whatever the first payload is.
+- A template preview inherits the source window's styles and resources once it is in the adorner layer, so styles can target it (`DragPreviewAdorner:nodrop Border.card`).
 
 ## Threading and lifetime
 
@@ -111,6 +119,10 @@ One internal `DragSession` exists per drag, created by the drag source (DD-DRAG)
 - **The preview hook returns a `DragPreviewAdorner`, not any control.** `CreateDragPreview` on the drag source builds it (DD-SESSION-002). Reason: the adorner owns placement, the effect pseudo-classes and the badge, so a custom preview keeps them without reimplementing them; code builds content and wraps it with `ForContent`. Rejected: returning a bare `Control` (the session would wrap it anyway, and an app couldn't subclass the adorner).
 - **Content previews paint no backdrop.** `ForContent` shows the control as it is. Reason: the backdrop (DD-SESSION-005) stands in for what a snapshot misses behind a transparent visual; content built for the preview paints its own background and corners.
 - **Disposing a content preview releases its content.** Reason: an app may build its preview control once and reuse it, and a control still parented to the last preview can't be added to the next. The preview doesn't dispose the content, because the app owns it. Rejected: leaving the content attached (reuse throws), and disposing an `IDisposable` content (it isn't the preview's).
+- **The template's data is the first payload.** Reason: it lets an app reuse the item templates it already has, with compiled bindings typed to the item. A preview that needs every payload or the drag info overrides `CreateDragPreview`. Rejected: the `DragInfo` as data (every binding goes through `Payload.`, and item templates can't be reused).
+- **A template preview keeps the relative grab point.** Reason: a template close to the visual's size then feels like the snapshot, and a smaller card still sits under the pointer where the press was. Rejected: always centering (a row pressed near its left edge would jump), and the absolute press offset (it can fall outside a smaller card).
+- **A template preview is placed from its laid-out size.** The preview moves again when the layout pass that first sizes it runs, before it renders. Reason: content measured before it is in the window misses the window's styles and theme, so its size could be wrong. Rejected: measuring the detached content.
+- **The template lives on the drag side.** Reason: the preview belongs to the source's session and window, and the source knows the payload type. Rejected: a target-side preview (targets don't own the preview, and it would change as the drag crosses targets).
 - **The preview is translucent at 0.6.** Reason: it sits under the pointer, right over the drop adorners that show where the drop goes; at 0.9 the onto outline and insertion lines behind it were hard to see. Apps restyle `Opacity` on `DragPreviewAdorner` for another value.
 - **Removing on drop outside is limited to the source window.** Reason: outside the window the library cannot tell a drop on the desktop from a cancel (Platform behavior), and removing on cancel would lose data.
 - **The preview owns its snapshot.** `DragPreviewAdorner` implements `IDisposable` and disposes its bitmap. Reason: the adorner creates the bitmap in `Create`, so it is the natural owner, and `IDisposable` tells other callers of `Create` to release it. Rejected: an internal release method called only by the session, which leaks for any other caller of the public `Create`.

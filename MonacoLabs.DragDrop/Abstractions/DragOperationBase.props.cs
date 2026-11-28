@@ -1,5 +1,6 @@
-﻿using Avalonia;
+using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Templates;
 using Avalonia.Input;
 
 namespace MonacoLabs.DragDrop.Abstractions;
@@ -98,11 +99,23 @@ public abstract partial class DragOperationBase
         AvaloniaProperty.Register<DragOperationBase, bool>(nameof(ShowDragPreview), defaultValue: true);
 
     /// <summary>
-    /// Shows a <see cref="DragPreviewAdorner"/> snapshot of the dragged control under the pointer while dragging within its window.
+    /// Shows a <see cref="DragPreviewAdorner"/> under the pointer while dragging within its window, built by <see cref="CreateDragPreview"/>.
     /// </summary>
     public bool ShowDragPreview
     {
         get => GetValue(ShowDragPreviewProperty);
         set => SetValue(ShowDragPreviewProperty, value);
+    }
+
+    public static readonly StyledProperty<IDataTemplate?> DragPreviewTemplateProperty =
+        AvaloniaProperty.Register<DragOperationBase, IDataTemplate?>(nameof(DragPreviewTemplate));
+
+    /// <summary>
+    /// Builds the drag preview for the drag's first payload, which is also the content's <c>DataContext</c>, in place of the snapshot.
+    /// </summary>
+    public IDataTemplate? DragPreviewTemplate
+    {
+        get => GetValue(DragPreviewTemplateProperty);
+        set => SetValue(DragPreviewTemplateProperty, value);
     }
 }

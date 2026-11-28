@@ -27,6 +27,8 @@ MonacoLabs.DragDrop.Abstractions.DragOperationBase.Routing.get -> Avalonia.Inter
 MonacoLabs.DragDrop.Abstractions.DragOperationBase.Routing.set -> void
 MonacoLabs.DragDrop.Abstractions.DragOperationBase.ShowDragPreview.get -> bool
 MonacoLabs.DragDrop.Abstractions.DragOperationBase.ShowDragPreview.set -> void
+MonacoLabs.DragDrop.Abstractions.DragOperationBase.DragPreviewTemplate.get -> Avalonia.Controls.Templates.IDataTemplate?
+MonacoLabs.DragDrop.Abstractions.DragOperationBase.DragPreviewTemplate.set -> void
 MonacoLabs.DragDrop.Abstractions.DropOperationBase
 MonacoLabs.DragDrop.Abstractions.DropOperationBase.AcceptsMultiplePayloads.get -> bool
 MonacoLabs.DragDrop.Abstractions.DropOperationBase.AcceptsMultiplePayloads.set -> void
@@ -324,6 +326,7 @@ static readonly MonacoLabs.DragDrop.Abstractions.DragOperationBase.PayloadProper
 static readonly MonacoLabs.DragDrop.Abstractions.DragOperationBase.RemoveOnDropOutsideProperty -> Avalonia.StyledProperty<bool>!
 static readonly MonacoLabs.DragDrop.Abstractions.DragOperationBase.RequiresDragHandleProperty -> Avalonia.StyledProperty<bool>!
 static readonly MonacoLabs.DragDrop.Abstractions.DragOperationBase.ShowDragPreviewProperty -> Avalonia.StyledProperty<bool>!
+static readonly MonacoLabs.DragDrop.Abstractions.DragOperationBase.DragPreviewTemplateProperty -> Avalonia.StyledProperty<Avalonia.Controls.Templates.IDataTemplate?>!
 static readonly MonacoLabs.DragDrop.Abstractions.DropOperationBase.AcceptsMultiplePayloadsProperty -> Avalonia.StyledProperty<bool>!
 static readonly MonacoLabs.DragDrop.Abstractions.DropOperationBase.AttachedControlProperty -> Avalonia.DirectProperty<MonacoLabs.DragDrop.Abstractions.DropOperationBase!, Avalonia.Controls.Control?>!
 static readonly MonacoLabs.DragDrop.Abstractions.DropOperationBase.DropAdornerProperty -> Avalonia.StyledProperty<MonacoLabs.DragDrop.DropAdornerBase?>!

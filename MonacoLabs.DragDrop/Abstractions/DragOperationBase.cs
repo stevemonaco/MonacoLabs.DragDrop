@@ -1,4 +1,4 @@
-﻿using Avalonia;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
@@ -267,13 +267,27 @@ public abstract partial class DragOperationBase : AvaloniaObject, IDragOperation
 
     /// <summary>
     /// Creates the preview that follows the pointer, or null for none; called only when <see cref="ShowDragPreview"/> is true, before the drag
-    /// visual gets <c>:dragging</c>. By default, a snapshot of <paramref name="dragVisual"/>. Build other content with <see cref="DragPreviewAdorner.ForContent"/>.
+    /// visual gets <c>:dragging</c>. By default, the content of <see cref="DragPreviewTemplate"/> when it is set, with the press at the same
+    /// relative point as in <paramref name="dragVisual"/>, or else a snapshot of <paramref name="dragVisual"/>. Build other content with
+    /// <see cref="DragPreviewAdorner.ForContent"/>.
     /// </summary>
     /// <param name="dragInfo">The drag's metadata and payloads.</param>
     /// <param name="dragVisual">The control from <see cref="ResolveDragVisual"/>, or null when there is none.</param>
     /// <param name="grabOffset">The press point relative to <paramref name="dragVisual"/>.</param>
-    protected virtual DragPreviewAdorner? CreateDragPreview(DragInfo dragInfo, Control? dragVisual, Point grabOffset) =>
-        dragVisual is null ? null : DragPreviewAdorner.Create(dragVisual, grabOffset, dragInfo.Payloads.Count);
+    protected virtual DragPreviewAdorner? CreateDragPreview(DragInfo dragInfo, Control? dragVisual, Point grabOffset)
+    {
+        ThrowIf.Null(dragInfo);
+
+        if (DragPreviewTemplate?.Build(dragInfo.Payload) is { } content)
+        {
+            content.DataContext = dragInfo.Payload;
+            var size = dragVisual?.Bounds.Size ?? default;
+            var relativeGrab = size.Width >= 1 && size.Height >= 1 ? new Point(grabOffset.X / size.Width, grabOffset.Y / size.Height) : new Point(0.5, 0.5);
+            return DragPreviewAdorner.ForContentAtRelativePoint(content, relativeGrab, dragInfo.Payloads.Count);
+        }
+
+        return dragVisual is null ? null : DragPreviewAdorner.Create(dragVisual, grabOffset, dragInfo.Payloads.Count);
+    }
 
     // Keeps :dragging on the other controls that show dragged items, and the drag info in step with its collections, until disposed or a drop
     // begins. Starts after the session's snapshot, and ends before a drop outside removes anything

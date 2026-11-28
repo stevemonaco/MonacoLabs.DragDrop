@@ -30,7 +30,7 @@ Prompted by the manual check of the Drop onto items sample page (2026-11-28).
 </dd:CollectionDragOperation>
 ```
 
-**Where it is placed.** A code-built preview uses the grab offset its builder gives. A template preview is measured first, and then the pointer sits at the same relative point of it as the press did in the drag visual: a press 30% across the row is 30% across the card. Without a drag visual, the pointer is at the content's center. Without a drag visual, previews go in the attached control's adorner layer.
+**Where it is placed.** A code-built preview uses the grab offset its builder gives. A template preview is placed from its laid-out size: the pointer sits at the same relative point of it as the press did in the drag visual: a press 30% across the row is 30% across the card. Without a drag visual, the pointer is at the content's center. Without a drag visual, previews go in the attached control's adorner layer.
 
 **Sample.**
 - **XAML template:** the Drop onto items page's inbox drags a compact message card (sender and subject), so a large multi-selection shows one card with its count badge.
@@ -70,11 +70,7 @@ Each task first writes the listed tests and confirms they fail, then changes the
 
 1. ~~**Content previews.**~~ Done: DD-SESSION-019, 020, and the decisions "Content previews paint no backdrop" and "Disposing a content preview releases its content". The third test became `DisposingAContentPreviewReleasesItsContentForReuse`: disposing removes the content from the preview (without disposing it), since a control still parented to the last preview can't show in the next.
 2. ~~**The code hook.**~~ Done: DD-SESSION-002, 003, 021, 022, the decision "The preview hook returns a `DragPreviewAdorner`", and two edge cases (a preview with no adorner layer is disposed unshown; one adorner instance returned for every drag is disposed after the first). The session now places the preview it is given instead of snapshotting, and disposes one it can't place. `WithoutShowDragPreviewCreateDragPreviewIsNotCalled` passed before the change, as a guard.
-3. **The XAML template.**
-   - `DragSessionTests.ATemplatePreviewShowsTheFirstPayloadThroughTheTemplate`
-   - `DragSessionTests.ATemplatePreviewKeepsThePressesRelativePoint`
-   - `DragSessionTests.ATemplateWinsOverTheSnapshot`
-   - `DragSessionTests.DragPreviewTemplateDefaultsToNull`
+3. ~~**The XAML template.**~~ Done: DD-SESSION-021 changed, 023, 024, 025, 015 reworded, the decisions on the first payload, the relative grab point, placement from the laid-out size and the drag side, and edge cases (only the first payload, a template that builds nothing leaves the snapshot, window styles reach the content). Added `WithoutADragVisualATemplatePreviewIsCentered`. Rather than measuring the detached content first, the preview repositions in the layout pass that first sizes it, so the window's styles count toward its size. `DragPreviewTemplateDefaultsToNull` passed once the property existed, as a guard.
 4. **Sample previews:** the inbox's template on the Drop onto items page, and `WorkerDragOperation` on the ListBox page.
 5. **Manual check on the Win32 sample.** Drag one and several inbox messages and workers: the card and the summary follow the pointer at the right point, show the badge, dim over targets that reject them (`:nodrop`), and leave the adorners under them visible.
 6. **Close.** Specs cite every test, this proposal is deleted.

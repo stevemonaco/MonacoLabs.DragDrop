@@ -22,6 +22,8 @@ public class DragPreviewAdorner : Border, IDisposable
     private readonly Bitmap? _snapshot;
     private readonly Image? _image;
     private readonly Control? _content;
+    private readonly Point? _relativeGrab;
+    private Point? _pointer;
 
     static DragPreviewAdorner()
     {
@@ -32,9 +34,10 @@ public class DragPreviewAdorner : Border, IDisposable
         ZIndexProperty.OverrideDefaultValue<DragPreviewAdorner>(int.MaxValue);
     }
 
-    private DragPreviewAdorner(Point grabOffset, int payloadCount, Bitmap? snapshot, Size size, Control? content)
+    private DragPreviewAdorner(Point grabOffset, int payloadCount, Bitmap? snapshot, Size size, Control? content, Point? relativeGrab = null)
     {
         _grabOffset = grabOffset;
+        _relativeGrab = relativeGrab;
         _snapshot = snapshot;
         _image = snapshot is null ? null : new Image { Source = snapshot, Width = size.Width, Height = size.Height };
         _content = content;
@@ -96,6 +99,14 @@ public class DragPreviewAdorner : Border, IDisposable
         return preview;
     }
 
+    // The grab point is a fraction of the preview's size, which is known only once it is laid out
+    internal static DragPreviewAdorner ForContentAtRelativePoint(Control content, Point relativeGrab, int payloadCount)
+    {
+        var preview = new DragPreviewAdorner(default, payloadCount, null, default, content, relativeGrab);
+        preview.Child = WithCountBadge(content, payloadCount);
+        return preview;
+    }
+
     private static Control WithCountBadge(Control child, int payloadCount) =>
         payloadCount > 1 ? new Panel { Children = { child, CreateCountBadge(payloadCount) } } : child;
 
@@ -126,8 +137,21 @@ public class DragPreviewAdorner : Border, IDisposable
     /// </summary>
     public void MoveTo(Point pointer)
     {
-        Canvas.SetLeft(this, pointer.X - _grabOffset.X);
-        Canvas.SetTop(this, pointer.Y - _grabOffset.Y);
+        _pointer = pointer;
+        var grabOffset = _relativeGrab is { } relative ? new Point(relative.X * Bounds.Width, relative.Y * Bounds.Height) : _grabOffset;
+        Canvas.SetLeft(this, pointer.X - grabOffset.X);
+        Canvas.SetTop(this, pointer.Y - grabOffset.Y);
+    }
+
+    /// <inheritdoc />
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+
+        // Repositioning within the layout pass that sized the preview keeps it from rendering once at the wrong place
+        if (change.Property == BoundsProperty && _relativeGrab is not null && _pointer is { } pointer
+            && change.GetOldValue<Rect>().Size != change.GetNewValue<Rect>().Size)
+            MoveTo(pointer);
     }
 
     /// <summary>
