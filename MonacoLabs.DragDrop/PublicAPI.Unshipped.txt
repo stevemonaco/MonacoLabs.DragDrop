@@ -367,6 +367,7 @@ virtual MonacoLabs.DragDrop.Abstractions.DragOperationBase.OnPointerMoved(Avalon
 virtual MonacoLabs.DragDrop.Abstractions.DragOperationBase.OnPointerPressed(Avalonia.Input.PointerPressedEventArgs! e) -> void
 virtual MonacoLabs.DragDrop.Abstractions.DragOperationBase.OnPointerReleased(Avalonia.Input.PointerReleasedEventArgs! e) -> void
 virtual MonacoLabs.DragDrop.Abstractions.DragOperationBase.ResolveDragVisual(Avalonia.Input.PointerPressedEventArgs! pressedEventArgs) -> Avalonia.Controls.Control?
+virtual MonacoLabs.DragDrop.Abstractions.DragOperationBase.CreateDragPreview(MonacoLabs.DragDrop.DragInfo! dragInfo, Avalonia.Controls.Control? dragVisual, Avalonia.Point grabOffset) -> MonacoLabs.DragDrop.DragPreviewAdorner?
 virtual MonacoLabs.DragDrop.Abstractions.DragOperationBase.ResolvePayloads(Avalonia.Input.PointerPressedEventArgs! pressedEventArgs) -> System.Collections.Generic.IReadOnlyList<object!>!
 virtual MonacoLabs.DragDrop.Abstractions.DragOperationBase.ResolvePlatformFile(object! payload) -> Avalonia.Platform.Storage.IStorageItem?
 virtual MonacoLabs.DragDrop.Abstractions.DragOperationBase.ResolvePlatformText(System.Collections.Generic.IReadOnlyList<object!>! payloads) -> string?

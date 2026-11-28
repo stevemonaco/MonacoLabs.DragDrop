@@ -32,10 +32,14 @@ One internal `DragSession` exists per drag, created by the drag source (DD-DRAG)
 
 ### Preview
 
-- **DD-SESSION-002** — When `ShowDragPreview` is true and the drag visual has an adorner layer and a size of at least 1×1 DIP, the session shall add a snapshot of the drag visual to that adorner layer.
+- **DD-SESSION-002** — When `ShowDragPreview` is true, the session shall add the preview the drag source's `CreateDragPreview` returns, when it isn't null, to the adorner layer of the drag visual, or of the attached control when there is no drag visual.
+  - Tests: `DragSessionTests.ThePreviewIsAddedToTheSourcesAdornerLayerWhenShown`, `DragSessionTests.TheSessionShowsThePreviewCreateDragPreviewReturns`, `DragSessionTests.ANullPreviewShowsNone`, `DragSessionTests.WithoutADragVisualThePreviewUsesTheAttachedControlsLayer`
+- **DD-SESSION-021** — By default, `CreateDragPreview` shall return a snapshot of the drag visual when there is one with a size of at least 1×1 DIP, and null otherwise.
   - Tests: `DragSessionTests.ThePreviewIsAddedToTheSourcesAdornerLayerWhenShown`, `DragSessionTests.AVisualWithoutSizeHasNoPreview`
-- **DD-SESSION-003** — The snapshot shall be taken before `:dragging` is applied, so it shows the visual's normal look.
-  - Tests: `DragSessionTests.TheSnapshotShowsTheVisualsNormalLook`
+- **DD-SESSION-022** — When `ShowDragPreview` is false, the drag source shall not call `CreateDragPreview`.
+  - Tests: `DragSessionTests.WithoutShowDragPreviewCreateDragPreviewIsNotCalled`
+- **DD-SESSION-003** — The drag source shall call `CreateDragPreview` with the drag info, the drag visual and the press point relative to it before `:dragging` is applied, so a snapshot shows the visual's normal look.
+  - Tests: `DragSessionTests.TheSnapshotShowsTheVisualsNormalLook`, `DragSessionTests.CreateDragPreviewRunsBeforeTheVisualIsDragging`, `DragSessionTests.TheSessionShowsThePreviewCreateDragPreviewReturns`
 - **DD-SESSION-004** — The snapshot shall be rendered at the window's render scaling, and keep the visual's corner radius when the visual is a `Border` or a templated control.
   - Tests: `DragSessionTests.TheSnapshotUsesTheRenderScalingAndKeepsABordersCornerRadius`, `DragSessionTests.TheSnapshotKeepsATemplatedControlsCornerRadius`
 - **DD-SESSION-018** — At any render scaling, the preview shall show the whole snapshot at the drag visual's size in DIPs.
@@ -85,7 +89,8 @@ One internal `DragSession` exists per drag, created by the drag source (DD-DRAG)
 ## Edge cases
 
 - When the app sets `AllowDrop` on the window to accept drops there, its window handlers must mark the DragEnter, DragOver and Drop events handled. Otherwise the session treats the area as outside any target (DD-SESSION-010): it overrides the app's effect, and with `RemoveOnDropOutside` a drop there removes the payload.
-- A drag visual with no adorner layer (not in a visual tree with one) gets no preview, but still gets `:dragging`.
+- A drag visual with no adorner layer (not in a visual tree with one) gets no preview, but still gets `:dragging`. A preview `CreateDragPreview` built for it is disposed unshown, which releases a content preview's content.
+- An override of `CreateDragPreview` that returns the same `DragPreviewAdorner` instance for every drag gets it disposed after the first; build a new adorner per drag, wrapping a reused control if wanted (DD-SESSION-020).
 - The preview lives only in the source window. Over other windows and other applications, only the platform cursor shows.
 - The preview's snapshot is static: changes to the drag visual during the drag do not appear.
 - A drag of several payloads previews only the pressed container, with the count badge; the other dragged containers show only `:dragging`.
@@ -103,6 +108,7 @@ One internal `DragSession` exists per drag, created by the drag source (DD-DRAG)
 ## Decisions
 
 - **The preview is an adorner, not the OS drag image.** Reason: Avalonia exposes no cross-platform drag image API. An adorner can be styled with pseudo-classes and matches the app's look. Rejected: native drag images per platform.
+- **The preview hook returns a `DragPreviewAdorner`, not any control.** `CreateDragPreview` on the drag source builds it (DD-SESSION-002). Reason: the adorner owns placement, the effect pseudo-classes and the badge, so a custom preview keeps them without reimplementing them; code builds content and wraps it with `ForContent`. Rejected: returning a bare `Control` (the session would wrap it anyway, and an app couldn't subclass the adorner).
 - **Content previews paint no backdrop.** `ForContent` shows the control as it is. Reason: the backdrop (DD-SESSION-005) stands in for what a snapshot misses behind a transparent visual; content built for the preview paints its own background and corners.
 - **Disposing a content preview releases its content.** Reason: an app may build its preview control once and reuse it, and a control still parented to the last preview can't be added to the next. The preview doesn't dispose the content, because the app owns it. Rejected: leaving the content attached (reuse throws), and disposing an `IDisposable` content (it isn't the preview's).
 - **The preview is translucent at 0.6.** Reason: it sits under the pointer, right over the drop adorners that show where the drop goes; at 0.9 the onto outline and insertion lines behind it were hard to see. Apps restyle `Opacity` on `DragPreviewAdorner` for another value.

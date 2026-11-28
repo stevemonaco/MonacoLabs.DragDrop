@@ -23,24 +23,23 @@ internal sealed class DragSession : IDisposable
 
     public bool DroppedOutsideTarget { get; private set; }
 
-    public DragSession(TopLevel? topLevel, Control? source, Point grabOffset, int payloadCount, bool showPreview, bool trackDrops)
+    // The drag source creates the preview before this applies :dragging, so a snapshot shows the source's normal look
+    public DragSession(TopLevel? topLevel, Control? source, Control? previewHost, DragPreviewAdorner? preview, bool trackDrops)
     {
         _source = source;
         _topLevel = topLevel;
         _trackDrops = trackDrops;
 
-        // Snapshot before :dragging is applied so the preview doesn't capture the source's dragging style
-        if (showPreview && source is not null && topLevel is not null)
+        _layer = preview is not null && topLevel is not null && previewHost is not null ? AdornerLayer.GetAdornerLayer(previewHost) : null;
+        if (_layer is not null)
         {
-            _layer = AdornerLayer.GetAdornerLayer(source);
-            if (_layer is not null)
-                _preview = DragPreviewAdorner.Create(source, grabOffset, payloadCount);
+            _preview = preview;
+            _preview!.IsVisible = false;
+            _layer.Children.Add(_preview);
         }
-
-        if (_preview is not null)
+        else
         {
-            _preview.IsVisible = false;
-            _layer!.Children.Add(_preview);
+            preview?.Dispose();
         }
 
         if (_topLevel is not null && (_preview is not null || trackDrops))

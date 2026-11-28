@@ -265,6 +265,16 @@ public abstract partial class DragOperationBase : AvaloniaObject, IDragOperation
     /// </summary>
     protected virtual Control? ResolveDragVisual(PointerPressedEventArgs pressedEventArgs) => AttachedControl;
 
+    /// <summary>
+    /// Creates the preview that follows the pointer, or null for none; called only when <see cref="ShowDragPreview"/> is true, before the drag
+    /// visual gets <c>:dragging</c>. By default, a snapshot of <paramref name="dragVisual"/>. Build other content with <see cref="DragPreviewAdorner.ForContent"/>.
+    /// </summary>
+    /// <param name="dragInfo">The drag's metadata and payloads.</param>
+    /// <param name="dragVisual">The control from <see cref="ResolveDragVisual"/>, or null when there is none.</param>
+    /// <param name="grabOffset">The press point relative to <paramref name="dragVisual"/>.</param>
+    protected virtual DragPreviewAdorner? CreateDragPreview(DragInfo dragInfo, Control? dragVisual, Point grabOffset) =>
+        dragVisual is null ? null : DragPreviewAdorner.Create(dragVisual, grabOffset, dragInfo.Payloads.Count);
+
     // Keeps :dragging on the other controls that show dragged items, and the drag info in step with its collections, until disposed or a drop
     // begins. Starts after the session's snapshot, and ends before a drop outside removes anything
     private protected virtual IDisposable? BeginDragging(DragInfo dragInfo) => null;
@@ -289,8 +299,8 @@ public abstract partial class DragOperationBase : AvaloniaObject, IDragOperation
         var data = CreateDataTransfer(dragInfo);
         var dragVisual = ResolveDragVisual(triggerEvent);
         var grabOffset = dragVisual is null ? default : triggerEvent.GetPosition(dragVisual);
-        using var session = new DragSession(TopLevel.GetTopLevel(AttachedControl), dragVisual, grabOffset, dragInfo.Payloads.Count, ShowDragPreview,
-            RemoveOnDropOutside);
+        var preview = ShowDragPreview ? CreateDragPreview(dragInfo, dragVisual, grabOffset) : null;
+        using var session = new DragSession(TopLevel.GetTopLevel(AttachedControl), dragVisual, dragVisual ?? AttachedControl, preview, RemoveOnDropOutside);
         using (BeginDragging(dragInfo))
             await AvaDragDrop.DoDragDropAsync(triggerEvent, data, AllowedEffects);
 

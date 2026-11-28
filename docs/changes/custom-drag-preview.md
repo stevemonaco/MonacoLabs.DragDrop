@@ -69,12 +69,7 @@ ARCHITECTURE §5 and CLAUDE.md: the two sample previews, and `CreateDragPreview`
 Each task first writes the listed tests and confirms they fail, then changes the code, updates the spec and cites the tests.
 
 1. ~~**Content previews.**~~ Done: DD-SESSION-019, 020, and the decisions "Content previews paint no backdrop" and "Disposing a content preview releases its content". The third test became `DisposingAContentPreviewReleasesItsContentForReuse`: disposing removes the content from the preview (without disposing it), since a control still parented to the last preview can't show in the next.
-2. **The code hook.**
-   - `DragSessionTests.TheSessionShowsThePreviewCreateDragPreviewReturns`
-   - `DragSessionTests.ANullPreviewShowsNone`
-   - `DragSessionTests.CreateDragPreviewRunsBeforeTheVisualIsDragging`
-   - `DragSessionTests.WithoutADragVisualThePreviewUsesTheAttachedControlsLayer`
-   - `DragSessionTests.WithoutShowDragPreviewCreateDragPreviewIsNotCalled`
+2. ~~**The code hook.**~~ Done: DD-SESSION-002, 003, 021, 022, the decision "The preview hook returns a `DragPreviewAdorner`", and two edge cases (a preview with no adorner layer is disposed unshown; one adorner instance returned for every drag is disposed after the first). The session now places the preview it is given instead of snapshotting, and disposes one it can't place. `WithoutShowDragPreviewCreateDragPreviewIsNotCalled` passed before the change, as a guard.
 3. **The XAML template.**
    - `DragSessionTests.ATemplatePreviewShowsTheFirstPayloadThroughTheTemplate`
    - `DragSessionTests.ATemplatePreviewKeepsThePressesRelativePoint`

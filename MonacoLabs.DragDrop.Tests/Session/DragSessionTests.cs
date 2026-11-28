@@ -481,6 +481,76 @@ public class DragSessionTests
         Assert.True(single.IsDisposed && several.IsDisposed);
     }
 
+    [AvaloniaFact]
+    public void TheSessionShowsThePreviewCreateDragPreviewReturns()
+    {
+        var content = new Border { Width = 40, Height = 20 };
+        var operation = new PreviewingDragOperation { Payload = "A", Build = (_, _, offset) => DragPreviewAdorner.ForContent(content, offset) };
+        var scene = Scene.Show(operation);
+
+        using var drag = HeldMouseDrag.Start(scene.Window, scene.InSource, scene.InTarget);
+
+        Assert.Same(content, scene.Preview?.Child);
+        var call = Assert.Single(operation.Calls);
+        Assert.Equal("A", call.Info.Payload);
+        Assert.Same(scene.Source, call.Visual);
+        Assert.Equal(scene.Window.TranslatePoint(scene.InSource, scene.Source), call.Offset);
+        drag.Cancel();
+    }
+
+    [AvaloniaFact]
+    public void ANullPreviewShowsNone()
+    {
+        var scene = Scene.Show(new PreviewingDragOperation { Payload = "A", Build = (_, _, _) => null });
+
+        using var drag = HeldMouseDrag.Start(scene.Window, scene.InSource, scene.InTarget);
+        Assert.Null(scene.Preview);
+        drag.MoveTo(scene.Window.PointIn(scene.Target, new Point(40, 40)));
+        drag.Release();
+
+        Assert.Equal("A", scene.Drop.PayloadTarget);
+    }
+
+    [AvaloniaFact]
+    public void CreateDragPreviewRunsBeforeTheVisualIsDragging()
+    {
+        var operation = new PreviewingDragOperation { Payload = "A", Build = (_, visual, offset) => DragPreviewAdorner.Create(visual!, offset) };
+        var scene = Scene.Show(operation);
+
+        using var drag = HeldMouseDrag.Start(scene.Window, scene.InSource, scene.InTarget);
+
+        Assert.False(Assert.Single(operation.Calls).VisualWasDragging);
+        Assert.Contains(":dragging", scene.Source.Classes);
+        drag.Cancel();
+    }
+
+    [AvaloniaFact]
+    public void WithoutADragVisualThePreviewUsesTheAttachedControlsLayer()
+    {
+        var operation = new PreviewingDragOperation { Payload = "A", HasDragVisual = false, Build = (_, _, offset) => DragPreviewAdorner.ForContent(new Border(), offset) };
+        var scene = Scene.Show(operation);
+
+        using var drag = HeldMouseDrag.Start(scene.Window, scene.InSource, scene.InTarget);
+
+        Assert.NotNull(scene.Preview);
+        var call = Assert.Single(operation.Calls);
+        Assert.Null(call.Visual);
+        Assert.Equal(default, call.Offset);
+        drag.Cancel();
+    }
+
+    [AvaloniaFact]
+    public void WithoutShowDragPreviewCreateDragPreviewIsNotCalled()
+    {
+        var operation = new PreviewingDragOperation { Payload = "A", ShowDragPreview = false, Build = (_, visual, offset) => DragPreviewAdorner.Create(visual!, offset) };
+        var scene = Scene.Show(operation);
+
+        scene.Window.MouseDrag(scene.InSource, scene.InTarget);
+
+        Assert.Empty(operation.Calls);
+        Assert.Equal("A", scene.Drop.PayloadTarget);
+    }
+
     public enum Outcome { DropOnTarget, DropOnBackground, Cancel, DropOutsideTheWindow }
 
     private static Bitmap SnapshotOf(DragPreviewAdorner preview) => (Bitmap)preview.GetVisualDescendants().OfType<Image>().Single().Source!;
@@ -505,6 +575,23 @@ public class DragSessionTests
             DragDrop.SetDropOperation(target, drop);
             var panel = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 50, VerticalAlignment = VerticalAlignment.Top, Children = { sourceHost ?? source, target } };
             return new Scene(TestWindow.Show(panel), source, target, drop);
+        }
+    }
+
+    private sealed class PreviewingDragOperation : ItemDragOperation
+    {
+        public required Func<DragInfo, Control?, Point, DragPreviewAdorner?> Build { get; init; }
+
+        public bool HasDragVisual { get; init; } = true;
+
+        public List<(DragInfo Info, Control? Visual, Point Offset, bool VisualWasDragging)> Calls { get; } = [];
+
+        protected override Control? ResolveDragVisual(PointerPressedEventArgs pressedEventArgs) => HasDragVisual ? base.ResolveDragVisual(pressedEventArgs) : null;
+
+        protected override DragPreviewAdorner? CreateDragPreview(DragInfo dragInfo, Control? dragVisual, Point grabOffset)
+        {
+            Calls.Add((dragInfo, dragVisual, grabOffset, dragVisual?.Classes.Contains(":dragging") ?? false));
+            return Build(dragInfo, dragVisual, grabOffset);
         }
     }
 
