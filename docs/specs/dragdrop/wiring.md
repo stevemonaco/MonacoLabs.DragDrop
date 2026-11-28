@@ -51,6 +51,8 @@ depends: []
   - Tests: `WiringTests.ADetachedOperationCanAttachToAnotherControl`
 - **DD-WIRING-011** — `AttachedControl` shall be read-only outside the operation and change only through `Attach` and `Detach`, raising a property change when it does.
   - Tests: `WiringTests.AttachedControlChangesOnlyThroughAttachAndDetach`, `WiringTests.AttachedControlRaisesAPropertyChange`
+- **DD-WIRING-013** — Attaching a drop operation shall register it for drop availability (DD-DROP-042) and detaching shall unregister it. The registration shall not keep the operation or its control alive.
+  - Tests: `WiringTests.AnAttachedDropOperationIsNotKeptAliveByTheLibrary`, `DropTargetTests.ATargetAttachedDuringTheDragIsAvailable`, `DropTargetTests.AvailabilityEndsWithTheDragAndOnDetach`
 
 ### Drag handles
 
@@ -80,7 +82,7 @@ depends: []
 ## Threading and lifetime
 
 - UI thread only, like every Avalonia property change.
-- The attached property keeps the operation alive as long as the control is. A control removed from the tree keeps its operation attached and subscribed; the two are collected together.
+- The attached property keeps the operation alive as long as the control is. A control removed from the tree keeps its operation attached and subscribed; the two are collected together. The drop availability registry holds attached drop operations weakly, so it doesn't change that (DD-WIRING-013); until collected, a removed control's target is still offered each drag.
 
 ## Platform behavior
 

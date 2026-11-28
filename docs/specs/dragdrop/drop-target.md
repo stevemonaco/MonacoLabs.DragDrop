@@ -8,6 +8,7 @@ sources:
   - MonacoLabs.DragDrop/Abstractions/DropOperationBase.cs
   - MonacoLabs.DragDrop/Abstractions/DropOperationBase.props.cs
   - MonacoLabs.DragDrop/Internals/PayloadReads.cs
+  - MonacoLabs.DragDrop/Internals/DropTargetRegistry.cs
 types:
   - DropOperationBase
 tests:
@@ -58,6 +59,15 @@ depends:
   - Tests: `ItemDropTests.ASingleValueTargetRefusesSeveralPayloads`, `ItemDropTests.AnItemTargetThatAcceptsSeveralPayloadsTakesTheFirst`, `CollectionDropTests.SeveralPayloadsAreInsertedTogetherInOrder`, `CollectionDropTests.ATargetThatRefusesSeveralPayloadsIsNotMeantForTheirDrag`
 - **DD-DROP-031** — When a drag stops being meant for the target while it is over it, the drop target shall clear its hover feedback.
   - Tests: `DropTargetTests.ADragThatStopsBeingMeantForTheTargetClearsTheHover`, `CollectionDropTests.ADragThatStopsBeingMeantForTheTargetClearsTheHover`
+
+### Availability
+
+- **DD-DROP-042** — While an in-process drag started by this library runs, an attached drop target in any window of the app for which the drag is meant (`IsDropTargetFor`: DD-DROP-004, 006 and 035) shall have the `:dropavailable` pseudo-class, wherever the pointer is. It shall not run `CanDrop`, so a target that would reject the drop there is still available.
+  - Tests: `DropTargetTests.TargetsTheDragIsMeantForAreAvailable`, `DropTargetTests.TargetsWithoutAMatchingIdAreNotAvailable`, `DropTargetTests.TheSourceIsNotAvailableForItsOwnSingleValueDrag`, `DropTargetTests.TargetsInAnotherWindowAreAvailable`
+- **DD-DROP-043** — `:dropavailable` shall be removed when the drag ends, whatever its outcome, and when the operation is detached.
+  - Tests: `DropTargetTests.AvailabilityEndsWithTheDragAndOnDetach`, `DropTargetTests.TargetsInAnotherWindowAreAvailable`
+- **DD-DROP-044** — A drop target attached while such a drag runs shall get `:dropavailable` at once when the drag is meant for it.
+  - Tests: `DropTargetTests.ATargetAttachedDuringTheDragIsAvailable`
 
 ### Validation
 
@@ -150,6 +160,9 @@ depends:
 - A message set directly on `DropAdorner.ErrorMessage` inside `CanDrop` is overwritten when the operation mirrors `ErrorMessage` after validation; overrides use `Reject`. A target whose `DropAdorner` is null still has `ErrorMessage`.
 - Crossing into a child raises DragLeave then DragEnter; the DragEnter cancels the deferred leave and, because the drag is still hovering, raises `OnDragOver`, not a second `OnDragEnter`.
 - The deferred leave captures the leaving event's args and runs `OnDragLeave` with them after the event has finished. A detach mid-drag passes the drag's latest event.
+- For availability, `IsDropTargetFor` receives a stand-in DragEnter event built from the drag's data: its position is the target's origin, its `DragEffects` are the source's `AllowedEffects`, and no modifier keys are down. An override that decides by position or modifiers answers for that event. An exception it throws fails the drag (DD-DRAG-030).
+- Availability is decided when the drag starts, or when a target attaches during it. A target whose `InteractionIds` or `AcceptsMultiplePayloads` change mid-drag keeps the answer it had.
+- A drag from another application never makes a target available; it becomes known only when it enters a window.
 - With nested targets, the innermost target that accepts the drag marks its events handled, so an outer target sees them only with `HandledEventsToo`. An inner target that rejects or is not meant for the drag leaves them unhandled, and the outer target decides.
 
 ## Threading and lifetime
@@ -181,6 +194,11 @@ depends:
 - **Copies come from a hook, not `ICloneable`.** `CreateCopy` returns the value a Copy drop transfers. Reason: what a copy of a view model means (deep or shallow, a new id or the same) is a domain decision, and `ICloneable` does not say. Rejected: calling `ICloneable.Clone` automatically; a bindable factory property (XAML cannot easily supply a delegate).
 - **The operation owns the validation message.** `ErrorMessage` lives on the operation and is mirrored to the adorner. Reason: validation belongs to the operation, overrides should not need `DropAdorner!`, and MVVM apps want to show the message outside the adorner, which is why it is also cleared when the drag ends. Rejected: a `Reject` helper that writes only to the adorner (no bindable message); a `CanDrop` that returns a result object (a larger break for every override).
 - **Targeting and validation are separate steps.** `IsDropTargetFor` decides whether the target is involved at all, and `CanDrop` decides whether this particular drop is valid. Reason: a drag meant for another target should leave this one visually untouched, while a meant-for-me drag that fails validation should explain itself with the error adorner.
+- **Availability is targeting only.** Agreed 2026-11-28. `:dropavailable` follows `IsDropTargetFor`, not `CanDrop`. Reason: targeting depends only on the drag, so it is right for every target at once; validation can depend on the pointer position (collection locations, slots) and would light targets that then reject. Rejected: running `CanDrop` with no hover.
+- **A registry of attached drop operations.** `Attach` registers the operation app-wide and `Detach` unregisters it, held weakly (DD-WIRING-013); the drag source offers its drag to every registered target when it starts. Reason: drag events only reach the element under the pointer, so a target elsewhere can't learn about the drag from Avalonia. Rejected: walking the visual tree of every window at drag start (slow, and misses targets attached mid-drag).
+- **A target's pseudo-class is `:dropavailable`.** Agreed 2026-11-28. Reason: it says the target would take the drag, next to `:dropover` for the one under the pointer. Rejected: `:dropcandidate`.
+- **Drags from other applications are left out.** Agreed 2026-11-28. Reason: they become known only when they enter a window and leave without a reliable signal per window, so availability couldn't be cleared reliably.
+- **Pseudo-classes for styling, properties for view models.** Availability is a pseudo-class; the drag side's `IsDragging` (DD-DRAG-032) is what view models bind. Reason: the library's styling hooks are pseudo-classes (ARCHITECTURE §4), and view models can't observe pseudo-classes.
 - **DragLeave is deferred.** Reason: Avalonia raises DragLeave then DragEnter when the pointer crosses into a child, and leaving immediately makes the adorner flicker. Rejected: hit testing on each leave to see whether the pointer is still inside.
 - **The effect is recomputed on Drop.** Reason: on Drop, `e.DragEffects` arrives as the allowed set, not the effect returned by the last DragOver. Rejected: caching the last DragOver effect, which misses a modifier pressed right before release.
 

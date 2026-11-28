@@ -353,6 +353,7 @@ public abstract partial class DragOperationBase : AvaloniaObject, IDragOperation
         var grabOffset = dragVisual is null ? default : triggerEvent.GetPosition(dragVisual);
         var preview = ShowDragPreview ? CreateDragPreview(dragInfo, dragVisual, grabOffset) : null;
         using var session = new DragSession(TopLevel.GetTopLevel(AttachedControl), dragVisual, dragVisual ?? AttachedControl, preview, RemoveOnDropOutside);
+        using var availability = DropTargetRegistry.BeginDrag(data, AllowedEffects);
         DragDropEffects effect;
         using (BeginDragging(dragInfo))
             effect = await AvaDragDrop.DoDragDropAsync(triggerEvent, data, AllowedEffects);

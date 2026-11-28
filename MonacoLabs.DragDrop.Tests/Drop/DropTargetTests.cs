@@ -746,6 +746,114 @@ public class DropTargetTests
         Assert.False(new ItemDropOperation().AcceptsMultiplePayloads);
     }
 
+    [AvaloniaFact]
+    public void TargetsTheDragIsMeantForAreAvailable()
+    {
+        var scene = AvailabilityScene.Show();
+        var rejecting = new RejectingDropOperation { InteractionIds = ["a"], Message = "no" };
+        var rejectingTarget = scene.AddTarget(rejecting);
+
+        using var drag = HeldMouseDrag.Start(scene.Window, scene.Window.PointIn(scene.Source), scene.Window.PointIn(scene.Matching));
+
+        Assert.Contains(":dropavailable", scene.Matching.Classes);
+        Assert.Contains(":dropavailable", rejectingTarget.Classes);
+        drag.Cancel();
+    }
+
+    [AvaloniaFact]
+    public void TargetsWithoutAMatchingIdAreNotAvailable()
+    {
+        var scene = AvailabilityScene.Show();
+
+        using var drag = HeldMouseDrag.Start(scene.Window, scene.Window.PointIn(scene.Source), scene.Window.PointIn(scene.Matching));
+
+        Assert.DoesNotContain(":dropavailable", scene.Other.Classes);
+        drag.Cancel();
+    }
+
+    [AvaloniaFact]
+    public void TheSourceIsNotAvailableForItsOwnSingleValueDrag()
+    {
+        var scene = AvailabilityScene.Show();
+        DragDrop.SetDropOperation(scene.Source, new ItemDropOperation { InteractionIds = ["a"] });
+
+        using var drag = HeldMouseDrag.Start(scene.Window, scene.Window.PointIn(scene.Source), scene.Window.PointIn(scene.Matching));
+
+        Assert.DoesNotContain(":dropavailable", scene.Source.Classes);
+        Assert.Contains(":dropavailable", scene.Matching.Classes);
+        drag.Cancel();
+    }
+
+    [AvaloniaFact]
+    public void AvailabilityEndsWithTheDragAndOnDetach()
+    {
+        var scene = AvailabilityScene.Show();
+        var detached = scene.AddTarget(new ItemDropOperation { InteractionIds = ["a"] });
+
+        using (var drag = HeldMouseDrag.Start(scene.Window, scene.Window.PointIn(scene.Source), scene.Window.PointIn(scene.Matching)))
+        {
+            Assert.Contains(":dropavailable", detached.Classes);
+            DragDrop.SetDropOperation(detached, null);
+            Assert.DoesNotContain(":dropavailable", detached.Classes);
+            drag.Cancel();
+        }
+
+        Assert.DoesNotContain(":dropavailable", scene.Matching.Classes);
+    }
+
+    [AvaloniaFact]
+    public void ATargetAttachedDuringTheDragIsAvailable()
+    {
+        var scene = AvailabilityScene.Show();
+
+        using var drag = HeldMouseDrag.Start(scene.Window, scene.Window.PointIn(scene.Source), scene.Window.PointIn(scene.Matching));
+        var late = scene.AddTarget(new ItemDropOperation { InteractionIds = ["a"] });
+
+        Assert.Contains(":dropavailable", late.Classes);
+        drag.Cancel();
+    }
+
+    [AvaloniaFact]
+    public void TargetsInAnotherWindowAreAvailable()
+    {
+        var scene = AvailabilityScene.Show();
+        var elsewhere = new Border { Width = 50, Height = 50 };
+        DragDrop.SetDropOperation(elsewhere, new ItemDropOperation { InteractionIds = ["a"] });
+        var otherWindow = TestWindow.Show(elsewhere);
+
+        using (var drag = HeldMouseDrag.Start(scene.Window, scene.Window.PointIn(scene.Source), scene.Window.PointIn(scene.Matching)))
+        {
+            Assert.Contains(":dropavailable", elsewhere.Classes);
+            drag.Cancel();
+        }
+
+        Assert.DoesNotContain(":dropavailable", elsewhere.Classes);
+        otherWindow.Close();
+    }
+
+    private sealed record AvailabilityScene(Window Window, StackPanel Panel, Border Source, Border Matching, Border Other)
+    {
+        public static AvailabilityScene Show()
+        {
+            var source = new Border { Background = Brushes.Red, Width = 60, Height = 60 };
+            DragDrop.SetDragOperation(source, new ItemDragOperation { InteractionIds = ["a"], Payload = "A" });
+            var matching = new Border { Background = Brushes.Blue, Width = 60, Height = 60 };
+            DragDrop.SetDropOperation(matching, new ItemDropOperation { InteractionIds = ["a"] });
+            var other = new Border { Background = Brushes.Green, Width = 60, Height = 60 };
+            DragDrop.SetDropOperation(other, new ItemDropOperation { InteractionIds = ["b"] });
+            var panel = new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, Spacing = 20, Children = { source, matching, other } };
+            return new AvailabilityScene(TestWindow.Show(panel), panel, source, matching, other);
+        }
+
+        public Border AddTarget(DropOperationBase operation)
+        {
+            var target = new Border { Width = 40, Height = 40 };
+            DragDrop.SetDropOperation(target, operation);
+            Panel.Children.Add(target);
+            return target;
+        }
+    }
+
     private static (Window, Border) Show(DropOperationBase operation, Control? child = null)
     {
         var target = new Border { Background = Brushes.Blue, Width = 100, Height = 100, Child = child };

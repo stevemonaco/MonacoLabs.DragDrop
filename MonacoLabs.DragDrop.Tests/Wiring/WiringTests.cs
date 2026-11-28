@@ -27,6 +27,26 @@ public class WiringTests
     }
 
     [AvaloniaFact]
+    public void AnAttachedDropOperationIsNotKeptAliveByTheLibrary()
+    {
+        var operation = AttachToAnUnreferencedControl();
+
+        GC.Collect();
+        GC.WaitForPendingFinalizers();
+        GC.Collect();
+
+        Assert.False(operation.IsAlive);
+    }
+
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    private static WeakReference AttachToAnUnreferencedControl()
+    {
+        var operation = new ItemDropOperation();
+        DragDrop.SetDropOperation(new Border(), operation);
+        return new WeakReference(operation);
+    }
+
+    [AvaloniaFact]
     public void SettingADropOperationAttachesItAfterDetachingThePreviousOne()
     {
         var control = new Border();

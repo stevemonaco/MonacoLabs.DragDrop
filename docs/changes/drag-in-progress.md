@@ -54,12 +54,7 @@ Each task first writes the listed tests and confirms they fail, then changes the
 
 1. ~~**Drag-side state and events.**~~ Done: DD-DRAG-032 to 035, the decisions "A bindable property and events, not commands" and "`DragEnded` follows `DragFailed`", and edge cases (a `DoDragDrop` override that skips the base reports None; handler exceptions). New `DragStartedEventArgs` and `DragEndedEventArgs` (`DragInfo`, `Effect`, `DroppedOutsideTarget`). A platform failure is now caught where the drag runs, not only in the moved handler, so `DragEnded` can follow `DragFailed`; the base `DoDragDrop` records the effect and the drop outside for it.
 2. ~~**Window pseudo-class.**~~ Done: DD-SESSION-027, the decisions on the name and on drags from other applications, an edge case (only the source's window), and the invariant. The session sets `:dragactive` whether or not it shows a preview or tracks drops.
-3. **Available targets.**
-   - `DropTargetTests.TargetsTheDragIsMeantForAreAvailable`
-   - `DropTargetTests.TargetsWithoutAMatchingIdAreNotAvailable`
-   - `DropTargetTests.TheSourceIsNotAvailableForItsOwnSingleValueDrag`
-   - `DropTargetTests.AvailabilityEndsWithTheDragAndOnDetach`
-   - `DropTargetTests.TargetsInAnotherWindowAreAvailable`
+3. ~~**Available targets.**~~ Done: DD-DROP-042, 043, 044 and DD-WIRING-013, the decisions on targeting only, the registry, the name, external drags and pseudo-classes versus properties, and edge cases (the stand-in event, availability fixed at drag start). Added `ATargetAttachedDuringTheDragIsAvailable` and `WiringTests.AnAttachedDropOperationIsNotKeptAliveByTheLibrary`. Rather than refactoring `IsDropTargetFor` to work without a `DragEventArgs`, each target runs it on a stand-in DragEnter event built from the drag's data, so overrides of `IsDropTargetFor`, `CanGetPayload` and `TryGetPayloads` decide availability the same way they decide hovering. `TargetsWithoutAMatchingIdAreNotAvailable` and the not-kept-alive test passed before the change, as guards.
 4. **Sample.**
    - Simple Collections: a trash zone (a command-only target that accepts the GUIDs and completes the Move) hidden until `Window:dragactive`, and a status line bound to the view model through `IsDragging`.
    - Workers & Teams: the three teams style `:dropavailable`, so they light up when a worker is picked up.

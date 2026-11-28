@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
@@ -67,6 +68,7 @@ public abstract partial class DropOperationBase : AvaloniaObject, IDropOperation
         DropAdorner ??= new DropHighlightAdorner();
         DropAdorner.TargetControl = control;
         OnAttached();
+        DropTargetRegistry.Register(this);
     }
 
     /// <inheritdoc/>
@@ -78,6 +80,8 @@ public abstract partial class DropOperationBase : AvaloniaObject, IDropOperation
         _isDragLeavePending = false;
         EndHover(_hoverEventArgs);
 
+        DropTargetRegistry.Unregister(this);
+        ((IPseudoClasses)control.Classes).Set(":dropavailable", false);
         AvaDragDrop.SetAllowDrop(control, false);
         control.RemoveHandler(AvaDragDrop.DragEnterEvent, HandleDragEnter);
         control.RemoveHandler(AvaDragDrop.DragLeaveEvent, HandleDragLeave);
@@ -363,6 +367,17 @@ public abstract partial class DropOperationBase : AvaloniaObject, IDropOperation
         return AllowsSelfDrop
             || !TryGetDragInfo<DragInfo>(e, out var dragInfo)
             || !ReferenceEquals(dragInfo.DragOperation.AttachedControl, AttachedControl);
+    }
+
+    // Targeting reads only the drag's data, so it answers for a target the pointer isn't over; the event stands in for one with no position
+    internal void UpdateAvailability(IDataTransfer? data, DragDropEffects allowedEffects)
+    {
+        if (AttachedControl is not { } control)
+            return;
+
+        var available = data is not null
+            && IsDropTargetFor(new DragEventArgs(AvaDragDrop.DragEnterEvent, data, control, default, KeyModifiers.None) { DragEffects = allowedEffects });
+        ((IPseudoClasses)control.Classes).Set(":dropavailable", available);
     }
 
     /// <summary>

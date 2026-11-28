@@ -77,6 +77,7 @@ Avalonia's Win32 COM layer swallows exceptions thrown from drop handlers (DragEn
 
 The library sets pseudo-classes for consumers to style:
 - `:dropover` on the drop control and the hovered item container.
+- `:dropavailable` on every attached drop control, in any window, that a running in-process drag is meant for (`IsDropTargetFor` only, no `CanDrop`). `Internals/DropTargetRegistry` holds attached drop operations weakly (`Attach` registers, `Detach` unregisters and clears it), and the drag source's `DoDragDrop` offers it the drag's data when the drag starts; each target runs `IsDropTargetFor` on a stand-in DragEnter event with no position.
 - `:dropbefore` / `:dropafter` / `:dropinside` on the hovered item container (set by the operation, not the adorner), plus the side on screen: `:droptop` / `:dropbottom` in vertical flows, `:dropleft` / `:dropright` in horizontal ones.
 - `:outline` / `:hidden` on `DropHighlightAdorner` for `Kind` `Border` / `None`.
 - `:dragging` on the drag visual, `:dragactive` on its window while the drag runs, and `:nodrop` / `:copy` / `:remove` on `DragPreviewAdorner`.
