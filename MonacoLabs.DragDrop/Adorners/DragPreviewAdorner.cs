@@ -11,7 +11,7 @@ using System.Globalization;
 namespace MonacoLabs.DragDrop;
 
 /// <summary>
-/// Snapshot of the dragged control that follows the pointer while a drag is over the source's window.
+/// Snapshot of the dragged control, or content built for the drag, that follows the pointer while a drag is over the source's window.
 /// Has the <c>:nodrop</c> pseudo-class while the hovered location rejects the drag, <c>:copy</c> while it would copy,
 /// and <c>:remove</c> while dropping would remove the payload (see <see cref="Abstractions.DragOperationBase.RemoveOnDropOutside"/>).
 /// A drag of several payloads shows their count in a badge and has the <c>:multiple</c> pseudo-class.
@@ -19,8 +19,9 @@ namespace MonacoLabs.DragDrop;
 public class DragPreviewAdorner : Border, IDisposable
 {
     private readonly Point _grabOffset;
-    private readonly Bitmap _snapshot;
-    private readonly Image _image;
+    private readonly Bitmap? _snapshot;
+    private readonly Image? _image;
+    private readonly Control? _content;
 
     static DragPreviewAdorner()
     {
@@ -31,11 +32,12 @@ public class DragPreviewAdorner : Border, IDisposable
         ZIndexProperty.OverrideDefaultValue<DragPreviewAdorner>(int.MaxValue);
     }
 
-    private DragPreviewAdorner(Point grabOffset, Bitmap snapshot, Size size, int payloadCount)
+    private DragPreviewAdorner(Point grabOffset, int payloadCount, Bitmap? snapshot, Size size, Control? content)
     {
         _grabOffset = grabOffset;
         _snapshot = snapshot;
-        _image = new Image { Source = snapshot, Width = size.Width, Height = size.Height };
+        _image = snapshot is null ? null : new Image { Source = snapshot, Width = size.Width, Height = size.Height };
+        _content = content;
         PayloadCount = payloadCount;
         PseudoClasses.Set(":multiple", payloadCount > 1);
     }
@@ -66,7 +68,7 @@ public class DragPreviewAdorner : Border, IDisposable
             _ => default
         };
 
-        var preview = new DragPreviewAdorner(grabOffset, snapshot, size, payloadCount) { CornerRadius = cornerRadius };
+        var preview = new DragPreviewAdorner(grabOffset, payloadCount, snapshot, size, null) { CornerRadius = cornerRadius };
         var backdrop = new Border
         {
             CornerRadius = cornerRadius,
@@ -74,9 +76,28 @@ public class DragPreviewAdorner : Border, IDisposable
             Background = FindBackdrop(source),
             Child = preview._image
         };
-        preview.Child = payloadCount > 1 ? new Panel { Children = { backdrop, CreateCountBadge(payloadCount) } } : backdrop;
+        preview.Child = WithCountBadge(backdrop, payloadCount);
         return preview;
     }
+
+    /// <summary>
+    /// Creates a preview that shows <paramref name="content"/> as it is, with no backdrop or corner radius of its own. Disposing the preview
+    /// releases the content, so it can show in a later preview.
+    /// </summary>
+    /// <param name="content">Control to show, built for the drag; it must have no parent.</param>
+    /// <param name="grabOffset">Point of <paramref name="content"/> kept under the pointer.</param>
+    /// <param name="payloadCount">Number of payloads the drag carries; above 1, the preview shows it in a badge.</param>
+    public static DragPreviewAdorner ForContent(Control content, Point grabOffset, int payloadCount = 1)
+    {
+        ThrowIf.Null(content);
+
+        var preview = new DragPreviewAdorner(grabOffset, payloadCount, null, default, content);
+        preview.Child = WithCountBadge(content, payloadCount);
+        return preview;
+    }
+
+    private static Control WithCountBadge(Control child, int payloadCount) =>
+        payloadCount > 1 ? new Panel { Children = { child, CreateCountBadge(payloadCount) } } : child;
 
     private static Border CreateCountBadge(int count) => new()
     {
@@ -124,7 +145,7 @@ public class DragPreviewAdorner : Border, IDisposable
     internal bool IsDisposed { get; private set; }
 
     /// <summary>
-    /// Releases the snapshot bitmap. The preview shows nothing afterwards.
+    /// Releases the snapshot bitmap, or the content of a <see cref="ForContent"/> preview. The preview shows nothing afterwards.
     /// </summary>
     public void Dispose()
     {
@@ -132,8 +153,15 @@ public class DragPreviewAdorner : Border, IDisposable
             return;
 
         IsDisposed = true;
-        _image.Source = null;
-        _snapshot.Dispose();
+        if (_image is not null)
+            _image.Source = null;
+
+        _snapshot?.Dispose();
+
+        if (_content?.Parent is Panel badged)
+            badged.Children.Remove(_content);
+        else if (ReferenceEquals(Child, _content))
+            Child = null;
     }
 
     // The snapshot omits whatever is painted behind the source, so transparent sources need the nearest opaque backdrop

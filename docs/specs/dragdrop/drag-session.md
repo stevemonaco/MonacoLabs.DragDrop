@@ -21,7 +21,7 @@ depends:
 
 ## Purpose
 
-One internal `DragSession` exists per drag, created by the drag source (DD-DRAG) just before the platform drag starts and disposed after it returns. It owns the source-side visuals: the `:dragging` pseudo-class on the drag visual (a collection drag source keeps it on the other dragged containers itself, DD-COLLECTION-005), and the `DragPreviewAdorner` snapshot that follows the pointer within the source's window. It also listens to the window's own drag events so that, with `RemoveOnDropOutside`, a drop on part of the window that is not a drop target can remove the payload.
+One internal `DragSession` exists per drag, created by the drag source (DD-DRAG) just before the platform drag starts and disposed after it returns. It owns the source-side visuals: the `:dragging` pseudo-class on the drag visual (a collection drag source keeps it on the other dragged containers itself, DD-COLLECTION-005), and the `DragPreviewAdorner` snapshot that follows the pointer within the source's window. A `DragPreviewAdorner` can also show content built for the drag (`ForContent`). It also listens to the window's own drag events so that, with `RemoveOnDropOutside`, a drop on part of the window that is not a drop target can remove the payload.
 
 ## Requirements
 
@@ -53,6 +53,10 @@ One internal `DragSession` exists per drag, created by the drag source (DD-DRAG)
 
 - **DD-SESSION-016** — When a drag carries more than one payload, the preview shall have the `:multiple` pseudo-class, report the count in `PayloadCount`, and show it in a badge over its top-right corner.
   - Tests: `DragSessionTests.APreviewOfSeveralPayloadsShowsTheirCount`
+- **DD-SESSION-019** — `DragPreviewAdorner.ForContent` shall create a preview whose child is the given control (inside a panel with the count badge when the drag carries several payloads), with no backdrop and no copied corner radius, and otherwise with the placement, pseudo-classes, badge and defaults of a snapshot preview (DD-SESSION-006, 008, 014, 016 and 017).
+  - Tests: `DragSessionTests.AContentPreviewShowsItsContentWithTheStatesAndBadgeOfASnapshot`, `DragSessionTests.AContentPreviewPaintsNoBackdropAndKeepsNoCornerRadius`
+- **DD-SESSION-020** — Disposing a content preview shall remove its content from the preview without disposing it, so the same control can show in a later preview.
+  - Tests: `DragSessionTests.DisposingAContentPreviewReleasesItsContentForReuse`
 
 ### Watching the window
 
@@ -99,6 +103,8 @@ One internal `DragSession` exists per drag, created by the drag source (DD-DRAG)
 ## Decisions
 
 - **The preview is an adorner, not the OS drag image.** Reason: Avalonia exposes no cross-platform drag image API. An adorner can be styled with pseudo-classes and matches the app's look. Rejected: native drag images per platform.
+- **Content previews paint no backdrop.** `ForContent` shows the control as it is. Reason: the backdrop (DD-SESSION-005) stands in for what a snapshot misses behind a transparent visual; content built for the preview paints its own background and corners.
+- **Disposing a content preview releases its content.** Reason: an app may build its preview control once and reuse it, and a control still parented to the last preview can't be added to the next. The preview doesn't dispose the content, because the app owns it. Rejected: leaving the content attached (reuse throws), and disposing an `IDisposable` content (it isn't the preview's).
 - **The preview is translucent at 0.6.** Reason: it sits under the pointer, right over the drop adorners that show where the drop goes; at 0.9 the onto outline and insertion lines behind it were hard to see. Apps restyle `Opacity` on `DragPreviewAdorner` for another value.
 - **Removing on drop outside is limited to the source window.** Reason: outside the window the library cannot tell a drop on the desktop from a cancel (Platform behavior), and removing on cancel would lose data.
 - **The preview owns its snapshot.** `DragPreviewAdorner` implements `IDisposable` and disposes its bitmap. Reason: the adorner creates the bitmap in `Create`, so it is the natural owner, and `IDisposable` tells other callers of `Create` to release it. Rejected: an internal release method called only by the session, which leaks for any other caller of the public `Create`.

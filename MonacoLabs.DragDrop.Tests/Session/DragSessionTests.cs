@@ -434,6 +434,53 @@ public class DragSessionTests
         Assert.Empty(single.GetVisualDescendants().OfType<TextBlock>());
     }
 
+    [AvaloniaFact]
+    public void AContentPreviewShowsItsContentWithTheStatesAndBadgeOfASnapshot()
+    {
+        var content = new Border { Width = 80, Height = 30 };
+
+        using var preview = DragPreviewAdorner.ForContent(content, new Point(10, 5), payloadCount: 3);
+        preview.MoveTo(new Point(100, 100));
+        preview.SetEffect(DragDropEffects.None, isRemoving: false);
+
+        Assert.Contains(content, preview.GetVisualDescendants());
+        Assert.Equal((90d, 95d), (Canvas.GetLeft(preview), Canvas.GetTop(preview)));
+        Assert.Equal([":nodrop"], EffectClasses(preview));
+        Assert.Equal(3, preview.PayloadCount);
+        Assert.Contains(":multiple", preview.Classes);
+        Assert.Equal("3", preview.GetVisualDescendants().OfType<TextBlock>().Single().Text);
+        Assert.False(preview.IsHitTestVisible);
+        Assert.Equal(0.6, preview.Opacity);
+        Assert.Equal(BoxShadows.Parse("0 8 20 0 #40000000"), preview.BoxShadow);
+        Assert.Equal(int.MaxValue, preview.ZIndex);
+    }
+
+    [AvaloniaFact]
+    public void AContentPreviewPaintsNoBackdropAndKeepsNoCornerRadius()
+    {
+        var content = new Border { Background = Brushes.Transparent, CornerRadius = new CornerRadius(8), Width = 80, Height = 30 };
+
+        using var preview = DragPreviewAdorner.ForContent(content, default);
+
+        Assert.Same(content, preview.Child);
+        Assert.Equal(default, preview.CornerRadius);
+    }
+
+    [AvaloniaFact]
+    public void DisposingAContentPreviewReleasesItsContentForReuse()
+    {
+        var content = new Border { Width = 80, Height = 30 };
+        var single = DragPreviewAdorner.ForContent(content, default);
+        single.Dispose();
+        var several = DragPreviewAdorner.ForContent(content, default, payloadCount: 2);
+        several.Dispose();
+
+        using var again = DragPreviewAdorner.ForContent(content, default);
+
+        Assert.Same(again, content.Parent);
+        Assert.True(single.IsDisposed && several.IsDisposed);
+    }
+
     public enum Outcome { DropOnTarget, DropOnBackground, Cancel, DropOutsideTheWindow }
 
     private static Bitmap SnapshotOf(DragPreviewAdorner preview) => (Bitmap)preview.GetVisualDescendants().OfType<Image>().Single().Source!;

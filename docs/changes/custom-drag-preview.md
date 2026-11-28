@@ -68,10 +68,7 @@ ARCHITECTURE §5 and CLAUDE.md: the two sample previews, and `CreateDragPreview`
 
 Each task first writes the listed tests and confirms they fail, then changes the code, updates the spec and cites the tests.
 
-1. **Content previews.**
-   - `DragSessionTests.AContentPreviewShowsItsContentWithTheStatesAndBadgeOfASnapshot`
-   - `DragSessionTests.AContentPreviewPaintsNoBackdropAndKeepsNoCornerRadius`
-   - `DragSessionTests.DisposingAContentPreviewLeavesItsContentAlone`
+1. ~~**Content previews.**~~ Done: DD-SESSION-019, 020, and the decisions "Content previews paint no backdrop" and "Disposing a content preview releases its content". The third test became `DisposingAContentPreviewReleasesItsContentForReuse`: disposing removes the content from the preview (without disposing it), since a control still parented to the last preview can't show in the next.
 2. **The code hook.**
    - `DragSessionTests.TheSessionShowsThePreviewCreateDragPreviewReturns`
    - `DragSessionTests.ANullPreviewShowsNone`
@@ -89,4 +86,4 @@ Each task first writes the listed tests and confirms they fail, then changes the
 
 ## Open questions
 
-- **Placement of template previews.** Proposed above: the press's relative point, or the center without a drag visual. The alternative is a styled `DragPreviewAnchor` (press point, center, top left) for apps that want a fixed placement; it could be added later without breaking the default.
+None. Settled 2026-11-28: a template preview keeps the press's relative point, or is centered without a drag visual; a styled `DragPreviewAnchor` is left for later, since adding it wouldn't break this default.
