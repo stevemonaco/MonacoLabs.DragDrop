@@ -209,11 +209,16 @@ public abstract partial class DropOperationBase : AvaloniaObject, IDropOperation
         if (DropAdorner is not null)
         {
             DropAdorner.IsDropValid = IsDropValid;
-            DropAdorner.Attach();
+            if (ShowsDropAdorner)
+                DropAdorner.Attach();
+            else if (DropAdorner.IsAttached)
+                DropAdorner.Detach();
         }
 
         ((IPseudoClasses)AttachedControl!.Classes).Set(":dropover", IsDropValid);
     }
+
+    private protected virtual bool ShowsDropAdorner => true;
 
     private protected virtual void ClearFeedback()
     {

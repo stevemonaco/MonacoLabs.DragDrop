@@ -82,7 +82,7 @@ depends:
 
 ### Hover feedback
 
-- **DD-DROP-010** — When a drag meant for the target enters, the drop target shall show its adorner with `IsDropValid` equal to the validation result (DD-DROP-038), so a rejected drag shows the adorner in its error state.
+- **DD-DROP-010** — When a drag meant for the target enters, the drop target shall show its adorner with `IsDropValid` equal to the validation result (DD-DROP-038), so a rejected drag shows the adorner in its error state. A collection target hides it during a valid drop onto an item (DD-COLLECTION-086).
   - Tests: `DropTargetTests.EnteringShowsTheAdornerWithTheValidationResult`
 - **DD-DROP-011** — While a drag meant for the target is over it, the drop target shall set `:dropover` on the attached control exactly when the drag is valid, and update the adorner's `IsDropValid` on each DragOver.
   - Tests: `DropTargetTests.DropoverAndTheAdornersValidityFollowEachDragOver`

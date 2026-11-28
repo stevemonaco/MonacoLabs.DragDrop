@@ -25,7 +25,8 @@ public class DragPreviewAdorner : Border, IDisposable
     static DragPreviewAdorner()
     {
         IsHitTestVisibleProperty.OverrideDefaultValue<DragPreviewAdorner>(false);
-        OpacityProperty.OverrideDefaultValue<DragPreviewAdorner>(0.9);
+        // Translucent enough that the drop adorners under the pointer show through
+        OpacityProperty.OverrideDefaultValue<DragPreviewAdorner>(0.6);
         BoxShadowProperty.OverrideDefaultValue<DragPreviewAdorner>(BoxShadows.Parse("0 8 20 0 #40000000"));
         ZIndexProperty.OverrideDefaultValue<DragPreviewAdorner>(int.MaxValue);
     }

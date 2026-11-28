@@ -387,7 +387,7 @@ public class DragSessionTests
         using var preview = DragPreviewAdorner.Create(source, default)!;
 
         Assert.False(preview.IsHitTestVisible);
-        Assert.Equal(0.9, preview.Opacity);
+        Assert.Equal(0.6, preview.Opacity);
         Assert.Equal(BoxShadows.Parse("0 8 20 0 #40000000"), preview.BoxShadow);
         Assert.Equal(int.MaxValue, preview.ZIndex);
     }

@@ -69,7 +69,7 @@ One internal `DragSession` exists per drag, created by the drag source (DD-DRAG)
 
 ### Preview defaults
 
-- **DD-SESSION-014** (inherited) — The preview shall not be hit-testable, shall have opacity 0.9, a `0 8 20 0 #40000000` box shadow and the highest z-index in its layer.
+- **DD-SESSION-014** (inherited) — The preview shall not be hit-testable, shall have opacity 0.6, a `0 8 20 0 #40000000` box shadow and the highest z-index in its layer.
   - Tests: `DragSessionTests.ThePreviewIsPassiveTranslucentShadowedAndOnTop`
 - **DD-SESSION-017** (inherited) — The count badge shall be 20 DIPs tall with fully rounded ends, the accent color (DD-ADORNERS-019) as its fill and white 12 DIP semibold text, and overhang the preview's corner by 8 DIPs.
   - Tests: `DragSessionTests.APreviewOfSeveralPayloadsShowsTheirCount`
@@ -99,6 +99,7 @@ One internal `DragSession` exists per drag, created by the drag source (DD-DRAG)
 ## Decisions
 
 - **The preview is an adorner, not the OS drag image.** Reason: Avalonia exposes no cross-platform drag image API. An adorner can be styled with pseudo-classes and matches the app's look. Rejected: native drag images per platform.
+- **The preview is translucent at 0.6.** Reason: it sits under the pointer, right over the drop adorners that show where the drop goes; at 0.9 the onto outline and insertion lines behind it were hard to see. Apps restyle `Opacity` on `DragPreviewAdorner` for another value.
 - **Removing on drop outside is limited to the source window.** Reason: outside the window the library cannot tell a drop on the desktop from a cancel (Platform behavior), and removing on cancel would lose data.
 - **The preview owns its snapshot.** `DragPreviewAdorner` implements `IDisposable` and disposes its bitmap. Reason: the adorner creates the bitmap in `Create`, so it is the natural owner, and `IDisposable` tells other callers of `Create` to release it. Rejected: an internal release method called only by the session, which leaks for any other caller of the public `Create`.
 - **The snapshot is copied into a 96 DPI bitmap.** It is rendered at the window's scaling, then its pixels move to a bitmap whose pixels and DIPs agree. Reason: Avalonia 12.2's `Image` draws a bitmap above 96 DPI from a source rectangle of its size in DIPs, which Skia reads as pixels, so at 150% the preview showed only the snapshot's top-left two thirds, stretched to the visual's size. Rejected: drawing the bitmap with a source rectangle in pixels (breaks if Avalonia changes how it reads it); rendering at 96 DPI under a scale transform (the renderer that would take one is internal to Avalonia).

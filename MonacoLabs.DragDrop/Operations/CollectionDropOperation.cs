@@ -70,6 +70,9 @@ public partial class CollectionDropOperation : DropOperationBase
         UpdateAutoScroll(e);
     }
 
+    // A valid drop onto an item is outlined on the item alone; a rejection keeps the target's error highlight and its message
+    private protected override bool ShowsDropAdorner => !(IsDropValid && IsOntoItem);
+
     private protected override void ClearFeedback()
     {
         ClearHoveredContainer();

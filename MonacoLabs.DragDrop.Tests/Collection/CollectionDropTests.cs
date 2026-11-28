@@ -668,6 +668,36 @@ public class CollectionDropTests
     }
 
     [AvaloniaFact]
+    public void AValidDropOntoAnItemOutlinesOnlyTheItem()
+    {
+        var items = new List<string> { "a", "b", "c" };
+        var operation = new CollectionDropOperation { TargetCollection = items, DropMode = DropMode.InsertOrOnto, PayloadCommand = new RelayCommand(_ => { }) };
+        var (window, list) = ShowList(operation, items);
+        using var drag = window.SimulateDrag(DragData.For(new CollectionDragOperation(), "x"));
+
+        drag.Enter(window.PointIn(Container(list, 1)));
+        Assert.False(operation.DropAdorner!.IsAttached);
+        Assert.True(operation.ItemDropAdorner!.IsAttached);
+
+        drag.Over(OnScreen(window, Container(list, 1), 0.5, 0.1));
+        Assert.True(operation.DropAdorner.IsAttached);
+    }
+
+    [AvaloniaFact]
+    public void ARejectedDropOntoAnItemKeepsTheTargetsErrorHighlight()
+    {
+        var items = new List<string> { "a", "b", "c" };
+        var operation = new ProbingCollectionDropOperation { TargetCollection = items, DropMode = DropMode.Onto, PayloadCommand = new RelayCommand(_ => { }), Rejection = "No" };
+        var (window, list) = ShowList(operation, items);
+        using var drag = window.SimulateDrag(DragData.For(new CollectionDragOperation(), "x"));
+
+        drag.Enter(window.PointIn(Container(list, 1)));
+
+        Assert.True(operation.DropAdorner!.IsAttached);
+        Assert.Contains(":error", operation.DropAdorner.Classes);
+    }
+
+    [AvaloniaFact]
     public void AnOntoDropWithoutACommandIsInvalid()
     {
         var items = new List<string> { "a", "b", "c" };
