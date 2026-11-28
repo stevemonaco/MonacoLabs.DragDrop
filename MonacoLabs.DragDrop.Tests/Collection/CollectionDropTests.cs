@@ -614,6 +614,60 @@ public class CollectionDropTests
     }
 
     [AvaloniaFact]
+    public void AReplaceDropReplacesTheItemAndReportsIt()
+    {
+        var items = new ObservableCollection<string> { "a", "b", "c" };
+        DropEventArgs? args = null;
+        var operation = new CollectionDropOperation { TargetCollection = items, DropMode = DropMode.Onto, OntoAction = OntoAction.Replace, PayloadCommand = Record(a => args = a) };
+        var (window, list) = ShowList(operation, items);
+        var source = new RecordingCollectionDragOperation();
+        using var drag = window.SimulateDrag(DragData.For(source, "x"));
+
+        drag.Enter(window.PointIn(Container(list, 1)));
+        Assert.Equal(DragDropEffects.Move, drag.Drop(window.PointIn(Container(list, 1))));
+
+        Assert.Equal(["a", "x", "c"], items);
+        Assert.Equal("b", args?.Location?.Item);
+        var info = Assert.IsType<CollectionDropInfo>(Assert.Single(source.Completions).DropInfo);
+        Assert.True(info.IsReplace);
+        Assert.Equal("b", info.ReplacedPayload);
+        Assert.Equal(1, info.TargetIndex);
+        Assert.Equal(1, info.TargetCount);
+        Assert.Same(list, info.HoveredControl);
+        Assert.Null(info.TargetContainer);
+    }
+
+    [AvaloniaFact]
+    public void ReplaceRejectsSeveralPayloadsOverAnItem()
+    {
+        var items = new List<string> { "a", "b", "c" };
+        var operation = new CollectionDropOperation { TargetCollection = items, DropMode = DropMode.InsertOrOnto, OntoAction = OntoAction.Replace };
+        var (window, list) = ShowList(operation, items);
+        using var drag = window.SimulateDrag(DragData.For(new CollectionDragOperation(), ["x", "y"]));
+
+        Assert.Equal(DragDropEffects.None, drag.Enter(window.PointIn(Container(list, 1))));
+        Assert.Null(operation.ErrorMessage);
+        Assert.Equal(DragDropEffects.Move, drag.Over(OnScreen(window, Container(list, 1), 0.5, 0.1)));
+    }
+
+    [AvaloniaFact]
+    public void AnInsertIsNotAReplace()
+    {
+        var items = new List<string> { "a", "b" };
+        var (window, list) = ShowList(new CollectionDropOperation { TargetCollection = items, DropMode = DropMode.InsertOrOnto, OntoAction = OntoAction.Replace }, items);
+        var source = new RecordingCollectionDragOperation();
+        using var drag = window.SimulateDrag(DragData.For(source, "x"));
+
+        drag.Enter(OnScreen(window, Container(list, 1), 0.5, 0.1));
+        drag.Drop(OnScreen(window, Container(list, 1), 0.5, 0.1));
+
+        Assert.Equal(["a", "x", "b"], items);
+        var info = Assert.IsType<CollectionDropInfo>(Assert.Single(source.Completions).DropInfo);
+        Assert.False(info.IsReplace);
+        Assert.Null(info.ReplacedPayload);
+    }
+
+    [AvaloniaFact]
     public void AnOntoDropWithoutACommandIsInvalid()
     {
         var items = new List<string> { "a", "b", "c" };

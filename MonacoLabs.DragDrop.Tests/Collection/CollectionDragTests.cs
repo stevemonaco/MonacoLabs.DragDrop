@@ -473,6 +473,9 @@ public class CollectionDragTests
     public void DraggedItemsDefaultsToSelectedItems() => Assert.Equal(DraggedItems.SelectedItems, new CollectionDragOperation().DraggedItems);
 
     [AvaloniaFact]
+    public void CollectionSwapOnDropDefaultsToFalse() => Assert.False(new CollectionDragOperation().SwapOnDrop);
+
+    [AvaloniaFact]
     public void ADragFromAFilteredViewRecordsCollectionIndexes()
     {
         var items = new List<string> { "a", "b", "c", "d", "e" };

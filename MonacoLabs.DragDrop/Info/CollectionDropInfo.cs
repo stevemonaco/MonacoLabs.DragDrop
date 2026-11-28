@@ -38,4 +38,9 @@ public class CollectionDropInfo : DropInfo
     /// True when the drop reordered the dragged items within the collection they came from, so the drag source has nothing to remove.
     /// </summary>
     public bool MovedWithinCollection { get; init; }
+
+    /// <summary>
+    /// True when the payload replaced the item at <see cref="TargetIndex"/> rather than being inserted there; the item is in <see cref="DropInfo.ReplacedPayload"/>.
+    /// </summary>
+    public bool IsReplace { get; init; }
 }

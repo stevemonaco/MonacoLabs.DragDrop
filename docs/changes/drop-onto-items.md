@@ -65,12 +65,7 @@ Each task first writes the listed tests and confirms they fail, then changes the
 
 1. ~~**Zones and location.**~~ Done: DD-COLLECTION-014, 016, 022, 074 to 078, DD-TREE-025, and the zone, location and self-onto decisions. Beyond the listed tests: `TheGapsBetweenItemsStillInsertInOntoModes` (a gap's nearest item splits in halves, so only the item under the pointer is onto), `AnInsertLocationHasNoItem`, `DropModeDefaultsToInsert` and `TreeDropTests.ATreeKeepsItsOwnZonesWhateverTheDropMode` (trees called the base split for leaves, which would have picked up `DropMode`).
 2. ~~**Command behavior.**~~ Done: DD-COLLECTION-040, 048, 079, 080, and the decisions "Mode and behavior are separate settings", "`Command` is the default onto behavior" and "An onto drop reports a count of zero". `OntoAction` has only `Command` until task 3 adds `Replace`. Beyond the listed tests: `AnOntoDropWithoutACommandIsInvalid`, `OntoActionDefaultsToCommand` and `EndToEndTests.MovingOntoAnItemAboveTheOriginalRemovesTheOriginalItself` (the untransferred drop info counted the payloads, so removal shifted past an insert that never happened and took an equal item). The zone tests and `DroppingAnItemOntoItselfIsRejected` now give their target a command, since an onto drop without one is invalid.
-3. **Replace and swap.**
-   - `CollectionDropTests.AReplaceDropReplacesTheItemAndReportsIt`
-   - `CollectionDropTests.ReplaceRejectsSeveralPayloadsOverAnItem`
-   - `EndToEndTests.ReplacingWithinOneListRemovesTheOriginalNotTheReplacement`
-   - `EndToEndTests.SwappingWithinOneListExchangesTheItems`
-   - `EndToEndTests.SwappingBetweenListsTradesTheItems`
+3. ~~**Replace and swap.**~~ Done: DD-COLLECTION-008, 009, 065, 081 to 085, DD-TRANSFER-010, and the replace and swap decisions. Beyond the listed tests: `AnInsertIsNotAReplace`, `ReplacingWithoutSwapRemovesTheOriginalAndDropsTheReplacedItem`, `CopyingOntoAnItemReplacesItAndKeepsTheOriginal`, `CollectionRemovalTests.AReplaceShiftsNoIndexAndItsEqualitySearchSkipsTheReplacement` and `CollectionDragTests.CollectionSwapOnDropDefaultsToFalse`. Found on the way: replacing an item recycles its container, so the drop info reported a detached container and a swap within one list lost its selection; the info now reports the attached control instead (DD-COLLECTION-084). `SimulatedDrag` also accepts a Drop whose source the drop detached, since it filtered events by the source's window.
 4. **Sample page** `DropOntoPage` as described.
 5. **Manual check on the Win32 sample.** Triage mail onto folders (including the rejected one), replace, insert and swap in the ranking.
 6. **Close.** Property names settled, specs cite every test, this proposal is deleted.

@@ -15,7 +15,7 @@ public class DropInfo
     public Point HoverLocation { get; init; }
 
     /// <summary>
-    /// The hovered item container on collection and tree targets, otherwise the drop target's attached control.
+    /// The hovered item container on collection and tree targets, otherwise the drop target's attached control, which also stands in for a container the drop recycled by replacing its item.
     /// </summary>
     public required Control HoveredControl { get; init; }
 
@@ -25,7 +25,7 @@ public class DropInfo
     public required DragEventArgs DragEventArgs { get; init; }
 
     /// <summary>
-    /// Value the drop target held before the payload replaced it, for single-value targets.
+    /// Value the drop target held before the payload replaced it, for single-value targets and collection replaces (<see cref="CollectionDropInfo.IsReplace"/>).
     /// </summary>
     public object? ReplacedPayload { get; init; }
 }

@@ -59,7 +59,7 @@ Defines what a drag carries and how a drop target recognizes it. Interaction ids
 
 ### DropInfo
 
-- **DD-TRANSFER-010** — `DropInfo` shall carry the drop's `DragEventArgs`, the hovered control, the pointer position relative to the drop target's attached control and, for single-value targets, the value the target held before the drop (`ReplacedPayload`).
+- **DD-TRANSFER-010** — `DropInfo` shall carry the drop's `DragEventArgs`, the hovered control, the pointer position relative to the drop target's attached control and, for single-value targets and collection replaces (DD-COLLECTION-081), the value the target held before the drop (`ReplacedPayload`).
   - Tests: `EndToEndTests.TheDropInfoDescribesTheDrop`
 
 ### DropEventArgs

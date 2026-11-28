@@ -87,8 +87,8 @@ public partial class CollectionDropOperation
         AvaloniaProperty.Register<CollectionDropOperation, OntoAction>(nameof(OntoAction), defaultValue: OntoAction.Command);
 
     /// <summary>
-    /// What a drop onto an item does when <see cref="DropMode"/> has onto zones. <c>Command</c> transfers nothing and leaves the item to
-    /// <see cref="DropOperationBase.PayloadCommand"/>.
+    /// What a drop onto an item does when <see cref="DropMode"/> has onto zones: <c>Command</c> transfers nothing and leaves the item to
+    /// <see cref="DropOperationBase.PayloadCommand"/>; <c>Replace</c> puts the payload in the item's place.
     /// </summary>
     public OntoAction OntoAction
     {

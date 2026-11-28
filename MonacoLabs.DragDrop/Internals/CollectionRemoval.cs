@@ -20,11 +20,12 @@ internal static class CollectionRemoval
     /// <summary>
     /// Removes moved originals from their collections. Each is removed at its recorded index, shifted past the insertion when the drop inserted
     /// into the same collection at or before it, if that index still holds an equal item; otherwise the first equal item outside the inserted range.
-    /// <paramref name="target"/>, <paramref name="targetIndex"/> and <paramref name="insertedCount"/> describe the insertion, when known.
-    /// <paramref name="remove"/> gets each collection's picked indexes, ascending; by default <see cref="RemoveFromHighest"/>.
+    /// <paramref name="target"/>, <paramref name="targetIndex"/> and <paramref name="insertedCount"/> describe the insertion, when known; when
+    /// <paramref name="replaced"/>, the payloads replaced that range instead, so nothing shifts. <paramref name="remove"/> gets each collection's
+    /// picked indexes, ascending; by default <see cref="RemoveFromHighest"/>.
     /// </summary>
     public static void RemoveAfterDrop(IReadOnlyList<CollectionDragItem> originals, IList? target, int? targetIndex, int insertedCount,
-        Action<IList, IReadOnlyList<int>>? remove = null)
+        Action<IList, IReadOnlyList<int>>? remove = null, bool replaced = false)
     {
         foreach (var (source, group) in GroupByCollection(originals))
         {
@@ -35,8 +36,9 @@ internal static class CollectionRemoval
             }
 
             var start = targetIndex ?? source.Count - insertedCount;
+            var shift = replaced ? 0 : insertedCount;
             Remove(source, group,
-                index => index >= start ? index + insertedCount : index,
+                index => index >= start ? index + shift : index,
                 index => index >= start && index < start + insertedCount,
                 remove ?? RemoveFromHighest);
         }

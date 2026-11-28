@@ -175,12 +175,20 @@ public partial class CollectionDropOperation : DropOperationBase
     /// <summary>
     /// Inserts <paramref name="values"/> consecutively, in order, at <see cref="DropLocation"/>, or appends them when the location has no index,
     /// and reports where the first landed. A Move whose payloads all still sit in the location's collection, when it has a public
-    /// <c>Move(int, int)</c>, moves them with it instead. Transfers nothing when <see cref="CanTransfer"/> is false.
+    /// <c>Move(int, int)</c>, moves them with it instead, and a drop onto an item with <see cref="OntoAction"/> <c>Replace</c> replaces the item.
+    /// Transfers nothing when <see cref="CanTransfer"/> is false.
     /// </summary>
     protected override DropInfo? Transfer(DragEventArgs e, DragInfo dragInfo, IReadOnlyList<object> values)
     {
         if (!CanTransfer(e) || DropLocation is not { } location)
             return null;
+
+        if (IsOntoItem && OntoAction == OntoAction.Replace && location.Index is int replacedIndex)
+        {
+            var replaced = location.Collection[replacedIndex];
+            location.Collection[replacedIndex] = values[0];
+            return CreateDropInfo(e, replacedIndex, 1, replacedPayload: replaced, isReplace: true);
+        }
 
         if (TryReorder(e, dragInfo, values, location) is { } reordered)
             return reordered;
@@ -261,18 +269,26 @@ public partial class CollectionDropOperation : DropOperationBase
 
     private protected override CollectionDropLocation? CommandLocation => DropLocation;
 
-    private CollectionDropInfo CreateDropInfo(DragEventArgs e, int? targetIndex, int targetCount, bool movedWithinCollection = false) => new()
+    private CollectionDropInfo CreateDropInfo(DragEventArgs e, int? targetIndex, int targetCount, bool movedWithinCollection = false,
+        object? replacedPayload = null, bool isReplace = false)
     {
-        MovedWithinCollection = movedWithinCollection,
-        DragEventArgs = e,
-        HoveredControl = HoveredContainer ?? AttachedControl!,
-        HoverLocation = e.GetPosition(AttachedControl!),
-        TargetCollection = DropLocation?.Collection,
-        TargetIndex = targetIndex,
-        TargetCount = targetCount,
-        TargetContainer = HoveredContainer,
-        TargetParent = DropLocation?.Parent
-    };
+        // Replacing an item recycles its container, so the info then points at the control instead
+        var container = HoveredContainer is { } hovered && ItemsControl.ItemsControlFromItemContainer(hovered) is not null ? hovered : null;
+        return new()
+        {
+            MovedWithinCollection = movedWithinCollection,
+            IsReplace = isReplace,
+            ReplacedPayload = replacedPayload,
+            DragEventArgs = e,
+            HoveredControl = container ?? AttachedControl!,
+            HoverLocation = e.GetPosition(AttachedControl!),
+            TargetCollection = DropLocation?.Collection,
+            TargetIndex = targetIndex,
+            TargetCount = targetCount,
+            TargetContainer = container,
+            TargetParent = DropLocation?.Parent
+        };
+    }
 
     /// <summary>
     /// Appends the payload to the target collection
@@ -294,7 +310,10 @@ public partial class CollectionDropOperation : DropOperationBase
         return targetIndex;
     }
 
-    private protected override bool CanDropStructurally(DragEventArgs e) => !IsOntoADraggedItem(e) && CanDropAtLocation(e);
+    private protected override bool CanDropStructurally(DragEventArgs e) => !IsOntoADraggedItem(e) && !ReplacesWithSeveral(e) && CanDropAtLocation(e);
+
+    private bool ReplacesWithSeveral(DragEventArgs e) =>
+        IsOntoItem && OntoAction == OntoAction.Replace && TryGetPayloads<object>(e, out var payloads) && payloads.Count > 1;
 
     private bool IsOntoADraggedItem(DragEventArgs e)
     {

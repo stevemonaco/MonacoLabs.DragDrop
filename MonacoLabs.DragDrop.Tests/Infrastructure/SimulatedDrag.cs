@@ -61,7 +61,8 @@ public sealed class SimulatedDrag : IDisposable
 
     private void Record(RoutedEventArgs e)
     {
-        if (e is DragEventArgs drag && e.Source is Visual source && TopLevel.GetTopLevel(source) == _topLevel)
+        // A drop that replaces an item detaches the source's container before the route finishes
+        if (e is DragEventArgs drag && e.Source is Visual source && TopLevel.GetTopLevel(source) is var owner && (owner is null || owner == _topLevel))
             _reportedEffect = drag.DragEffects;
     }
 

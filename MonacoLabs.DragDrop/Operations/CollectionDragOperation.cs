@@ -41,6 +41,19 @@ public class CollectionDragOperation : DragOperationBase
         set => SetValue(DraggedItemsProperty, value);
     }
 
+    public static readonly StyledProperty<bool> SwapOnDropProperty =
+        AvaloniaProperty.Register<CollectionDragOperation, bool>(nameof(SwapOnDrop));
+
+    /// <summary>
+    /// When a Move of one item replaces an item at the drop target, the replaced item takes the original's place instead of the original being removed.
+    /// The replaced item isn't validated against this source.
+    /// </summary>
+    public bool SwapOnDrop
+    {
+        get => GetValue(SwapOnDropProperty);
+        set => SetValue(SwapOnDropProperty, value);
+    }
+
     public CollectionDragOperation()
     {
         Routing = RoutingStrategies.Tunnel;
@@ -235,9 +248,10 @@ public class CollectionDragOperation : DragOperationBase
     }
 
     /// <summary>
-    /// On a Move, removes every original from its collection, checking each recorded index before trusting it. Read-only and fixed-size
-    /// collections are skipped with a warning, and nothing is removed when the target already moved the items within their collection.
-    /// When the drop landed in the attached control, the dragged items that were selected are selected again where they landed.
+    /// On a Move, removes every original from its collection, checking each recorded index before trusting it, or with <see cref="SwapOnDrop"/>
+    /// puts the item a one-item drop replaced in the original's place. Read-only and fixed-size collections are skipped with a warning, and nothing
+    /// is removed when the target already moved the items within their collection. When the drop landed in the attached control, the dragged
+    /// items that were selected are selected again where they landed.
     /// </summary>
     public override void DropCompleted(DragDropEffects effect, DragInfo dragInfo, DropInfo dropInfo)
     {
@@ -247,17 +261,24 @@ public class CollectionDragOperation : DragOperationBase
             return;
 
         var drop = dropInfo as CollectionDropInfo;
+        var swap = SwapOnDrop && drop is { IsReplace: true } && collectionDragInfo.Items.Count == 1;
         var removedBeforeTarget = 0;
         if (drop is not { MovedWithinCollection: true })
         {
             WarnUnchangeable(collectionDragInfo.Items);
             CollectionRemoval.RemoveAfterDrop(collectionDragInfo.Items, drop?.TargetCollection, drop?.TargetIndex, drop?.TargetCount ?? 0, (collection, indexes) =>
             {
+                if (swap)
+                {
+                    collection[indexes[0]] = drop!.ReplacedPayload;
+                    return;
+                }
+
                 if (ReferenceEquals(collection, drop?.TargetCollection) && drop.TargetIndex is int target)
                     removedBeforeTarget = indexes.Count(x => x < target);
 
                 RemoveOriginals(collection, indexes);
-            });
+            }, replaced: drop is { IsReplace: true });
         }
 
         if (drop is { TargetCollection: { } landed, TargetIndex: int index } && IsInAttachedControl(drop.HoveredControl))

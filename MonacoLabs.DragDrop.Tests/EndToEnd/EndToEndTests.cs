@@ -123,6 +123,72 @@ public class EndToEndTests
     }
 
     [AvaloniaFact]
+    public void ReplacingWithinOneListRemovesTheOriginalNotTheReplacement()
+    {
+        var a = new Card("a");
+        var equal = new Card("x");
+        var b = new Card("b");
+        var dragged = new Card("x");
+        var items = new ObservableCollection<Card> { a, equal, b, dragged };
+        var list = CardList(items);
+        DragDrop.SetDragOperation(list, new CollectionDragOperation { SourceCollection = items });
+        DragDrop.SetDropOperation(list, new CollectionDropOperation { TargetCollection = items, DropMode = DropMode.Onto, OntoAction = OntoAction.Replace });
+        var window = TestWindow.Show(list);
+
+        window.MouseDrag(window.PointIn(list.ContainerFromIndex(3)!), window.PointIn(list.ContainerFromIndex(0)!));
+
+        Assert.Equal([dragged, equal, b], items, ReferenceEqualityComparer.Instance);
+    }
+
+    [AvaloniaFact]
+    public void SwappingWithinOneListExchangesTheItems()
+    {
+        var items = new ObservableCollection<Card> { new("a"), new("b"), new("c"), new("d") };
+        var list = CardList(items);
+        DragDrop.SetDragOperation(list, new CollectionDragOperation { SourceCollection = items, SwapOnDrop = true });
+        DragDrop.SetDropOperation(list, new CollectionDropOperation { TargetCollection = items, DropMode = DropMode.InsertOrOnto, OntoAction = OntoAction.Replace });
+        var window = TestWindow.Show(list);
+
+        window.MouseDrag(window.PointIn(list.ContainerFromIndex(0)!), window.PointIn(list.ContainerFromIndex(2)!));
+
+        Assert.Equal(["c", "b", "a", "d"], items.Select(x => x.Name));
+        Assert.Equal(2, list.SelectedIndex);
+    }
+
+    [AvaloniaFact]
+    public void SwappingBetweenListsTradesTheItems()
+    {
+        var (window, left, leftItems, right, rightItems) = ShowSlotLists(swap: true);
+
+        window.MouseDrag(window.PointIn(left.ContainerFromIndex(1)!), window.PointIn(right.ContainerFromIndex(0)!));
+
+        Assert.Equal(["a", "x"], leftItems.Select(x => x.Name));
+        Assert.Equal(["b", "y"], rightItems.Select(x => x.Name));
+    }
+
+    [AvaloniaFact]
+    public void ReplacingWithoutSwapRemovesTheOriginalAndDropsTheReplacedItem()
+    {
+        var (window, left, leftItems, right, rightItems) = ShowSlotLists(swap: false);
+
+        window.MouseDrag(window.PointIn(left.ContainerFromIndex(1)!), window.PointIn(right.ContainerFromIndex(0)!));
+
+        Assert.Equal(["a"], leftItems.Select(x => x.Name));
+        Assert.Equal(["b", "y"], rightItems.Select(x => x.Name));
+    }
+
+    [AvaloniaFact]
+    public void CopyingOntoAnItemReplacesItAndKeepsTheOriginal()
+    {
+        var (window, left, leftItems, right, rightItems) = ShowSlotLists(swap: true);
+
+        window.MouseDrag(window.PointIn(left.ContainerFromIndex(1)!), window.PointIn(right.ContainerFromIndex(0)!), RawInputModifiers.Control);
+
+        Assert.Equal(["a", "b"], leftItems.Select(x => x.Name));
+        Assert.Equal(["b", "y"], rightItems.Select(x => x.Name));
+    }
+
+    [AvaloniaFact]
     public void ACommandThatInsertsAboveTheOriginalRemovesTheOriginal()
     {
         var first = new Card("x");
@@ -736,6 +802,18 @@ public class EndToEndTests
         Height = 200,
         ItemTemplate = new FuncDataTemplate<Card>((_, _) => new TextBlock { Height = 30 })
     };
+
+    private static (Window, ListBox Left, ObservableCollection<Card> LeftItems, ListBox Right, ObservableCollection<Card> RightItems) ShowSlotLists(bool swap)
+    {
+        var leftItems = new ObservableCollection<Card> { new("a"), new("b") };
+        var rightItems = new ObservableCollection<Card> { new("x"), new("y") };
+        var left = CardList(leftItems);
+        var right = CardList(rightItems);
+        DragDrop.SetDragOperation(left, new CollectionDragOperation { SourceCollection = leftItems, SwapOnDrop = swap, AllowedEffects = DragDropEffects.Copy | DragDropEffects.Move });
+        DragDrop.SetDropOperation(right, new CollectionDropOperation { TargetCollection = rightItems, DropMode = DropMode.Onto, OntoAction = OntoAction.Replace });
+        var window = TestWindow.Show(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 50, Children = { left, right } });
+        return (window, left, leftItems, right, rightItems);
+    }
 
     private sealed record Card(string Name);
 

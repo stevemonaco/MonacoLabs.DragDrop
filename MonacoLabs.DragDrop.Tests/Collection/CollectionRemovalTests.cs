@@ -99,6 +99,21 @@ public class CollectionRemovalTests
     }
 
     [Fact]
+    public void AReplaceShiftsNoIndexAndItsEqualitySearchSkipsTheReplacement()
+    {
+        var withIndex = new List<string> { "a", "x", "b", "x" };
+        var withoutIndex = new List<string> { "a", "y", "x" };
+        withIndex[0] = "x";
+        withoutIndex[0] = "x";
+
+        CollectionRemoval.RemoveAfterDrop(Originals(withIndex, ("x", 3)), withIndex, 0, 1, replaced: true);
+        CollectionRemoval.RemoveAfterDrop(Originals(withoutIndex, ("x", null)), withoutIndex, 0, 1, replaced: true);
+
+        Assert.Equal(["x", "x", "b"], withIndex);
+        Assert.Equal(["x", "y"], withoutIndex);
+    }
+
+    [Fact]
     public void MovingOneOfTwoEqualItemsRemovesThatOne()
     {
         var list = new List<string> { "x", "y", "x" };
