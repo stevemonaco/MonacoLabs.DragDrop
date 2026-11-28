@@ -84,7 +84,7 @@
                     ItemsSource="{Binding AvailableWorkers}"
                     SelectionMode="Multiple">
                     <dd:DragDrop.DragOperation>
-                        <dd:CollectionDragOperation InteractionIds="app:mining, app:crafting, app:combat" SourceCollection="{Binding AvailableWorkers}" />
+                        <cdd:WorkerDragOperation InteractionIds="app:mining, app:crafting, app:combat" SourceCollection="{Binding AvailableWorkers}" />
                     </dd:DragDrop.DragOperation>
                 </ListBox>
 

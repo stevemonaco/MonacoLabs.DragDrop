@@ -226,7 +226,18 @@
         </Setter>
     </Style>
     <Style Selector="dd|DragPreviewAdorner:nodrop">
-        <Setter Property="Opacity" Value="0.55" />
+        <Setter Property="Opacity" Value="0.35" />
+    </Style>
+    <!--  Content previews built for a drag (DragPreviewTemplate, CreateDragPreview overrides)  -->
+    <Style Selector="Border.preview-card">
+        <Setter Property="Background" Value="{DynamicResource CardBackgroundBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="Padding" Value="10,6" />
+    </Style>
+    <Style Selector="dd|DragPreviewAdorner:nodrop Border.preview-card">
+        <Setter Property="BorderBrush" Value="{DynamicResource TagForegroundBrush}" />
     </Style>
     <Style Selector="dd|DragPreviewAdorner:remove">
         <Setter Property="Opacity" Value="0.4" />

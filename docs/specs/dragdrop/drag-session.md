@@ -65,6 +65,8 @@ One internal `DragSession` exists per drag, created by the drag source (DD-DRAG)
   - Tests: `DragSessionTests.AContentPreviewShowsItsContentWithTheStatesAndBadgeOfASnapshot`, `DragSessionTests.AContentPreviewPaintsNoBackdropAndKeepsNoCornerRadius`
 - **DD-SESSION-020** — Disposing a content preview shall remove its content from the preview without disposing it, so the same control can show in a later preview.
   - Tests: `DragSessionTests.DisposingAContentPreviewReleasesItsContentForReuse`
+- **DD-SESSION-026** — Dragging one or several inbox messages shall show their template card, and dragging one or several workers their code-built summary, each following the pointer at its grab point with the count badge, dimmed over targets that reject the drag, and leaving the drop adorners under it visible.
+  - Tests: manual — Win32, `DragDropSample/DropOntoPage` (inbox and folder messages, `DragPreviewTemplate`) and `DragDropSample/ListBoxPage` (`WorkerDragOperation`). Checked 2026-11-28.
 
 ### Watching the window
 

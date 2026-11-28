@@ -562,10 +562,11 @@ public class DragSessionTests
 
         using var drag = HeldMouseDrag.Start(scene.Window, scene.InSource, scene.InTarget);
 
-        var card = scene.Preview!.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Name == "card");
+        var preview = scene.Preview!;
+        var card = preview.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Name == "card");
         Assert.Equal("A", card.DataContext);
         Assert.Equal("A", card.Text);
-        Assert.Equal(2, scene.Preview.PayloadCount);
+        Assert.Equal(2, preview.PayloadCount);
         drag.Cancel();
     }
 

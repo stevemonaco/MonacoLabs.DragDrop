@@ -24,6 +24,23 @@
         </Style>
     </UserControl.Styles>
 
+    <UserControl.Resources>
+        <!--  A compact card follows the pointer instead of a snapshot of the row  -->
+        <DataTemplate x:Key="MessagePreview" x:DataType="vm:MessageViewModel">
+            <Border Width="220" Classes="preview-card">
+                <StackPanel Spacing="2">
+                    <TextBlock FontWeight="SemiBold" Text="{Binding Sender}" />
+                    <TextBlock
+                        Classes="subtle"
+                        FontSize="12"
+                        Text="{Binding Subject}"
+                        TextTrimming="CharacterEllipsis"
+                        TextWrapping="NoWrap" />
+                </StackPanel>
+            </Border>
+        </DataTemplate>
+    </UserControl.Resources>
+
     <UserControl.DataTemplates>
         <DataTemplate x:DataType="vm:MessageViewModel">
             <StackPanel Margin="0,2" Spacing="2">
@@ -53,7 +70,10 @@
                     ColumnDefinitions="*,12,180">
                     <ListBox ItemsSource="{Binding Inbox}" SelectionMode="Multiple">
                         <dd:DragDrop.DragOperation>
-                            <dd:CollectionDragOperation InteractionIds="app:message" SourceCollection="{Binding Inbox}" />
+                            <dd:CollectionDragOperation
+                                DragPreviewTemplate="{StaticResource MessagePreview}"
+                                InteractionIds="app:message"
+                                SourceCollection="{Binding Inbox}" />
                         </dd:DragDrop.DragOperation>
                         <dd:DragDrop.DropOperation>
                             <dd:CollectionDropOperation InteractionIds="app:message" TargetCollection="{Binding Inbox}" />
@@ -93,7 +113,10 @@
                             Text="{Binding SelectedFolder.Name, StringFormat=In {0}}" />
                         <ListBox Grid.Row="3" ItemsSource="{Binding SelectedFolder.Messages}">
                             <dd:DragDrop.DragOperation>
-                                <dd:CollectionDragOperation InteractionIds="app:message" SourceCollection="{Binding SelectedFolder.Messages}" />
+                                <dd:CollectionDragOperation
+                                    DragPreviewTemplate="{StaticResource MessagePreview}"
+                                    InteractionIds="app:message"
+                                    SourceCollection="{Binding SelectedFolder.Messages}" />
                             </dd:DragDrop.DragOperation>
                         </ListBox>
                     </Grid>
