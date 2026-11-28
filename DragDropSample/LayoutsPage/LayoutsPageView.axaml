@@ -1,0 +1,185 @@
+<UserControl
+    x:Class="DragDropSample.Views.LayoutsPageView"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:dd="using:MonacoLabs.DragDrop"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:vm="using:DragDropSample.ViewModels"
+    d:DesignHeight="600"
+    d:DesignWidth="900"
+    x:DataType="vm:LayoutsPageViewModel"
+    mc:Ignorable="d">
+    <UserControl.Styles>
+        <Style Selector="ListBox.tiles ListBoxItem">
+            <Setter Property="Padding" Value="4" />
+        </Style>
+        <Style Selector="ListBox.tiles ListBoxItem:dragging, ItemsControl.home ContentPresenter:dragging">
+            <Setter Property="Opacity" Value="0.4" />
+        </Style>
+        <Style Selector="Border.swatch">
+            <Setter Property="CornerRadius" Value="6" />
+        </Style>
+        <Style Selector="Border.swatch > TextBlock">
+            <Setter Property="Margin" Value="8,6" />
+            <Setter Property="VerticalAlignment" Value="Bottom" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+    </UserControl.Styles>
+
+    <Grid
+        FlowDirection="{Binding FlowDirection}"
+        RowDefinitions="Auto,Auto,*"
+        RowSpacing="16">
+        <ToggleSwitch
+            HorizontalAlignment="Right"
+            IsChecked="{Binding IsRightToLeft}"
+            OffContent="Right to left"
+            OnContent="Right to left" />
+
+        <Border Grid.Row="1" Classes="card">
+            <Grid RowDefinitions="Auto,Auto" RowSpacing="12">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <TextBlock Classes="card-title" Text="Filmstrip" />
+                    <Border Classes="pill">
+                        <TextBlock Text="{Binding Frames.Count}" />
+                    </Border>
+                </StackPanel>
+                <ListBox
+                    Grid.Row="1"
+                    Classes="tiles"
+                    ItemsSource="{Binding Frames}"
+                    ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                    ScrollViewer.VerticalScrollBarVisibility="Disabled">
+                    <ListBox.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <VirtualizingStackPanel Orientation="Horizontal" />
+                        </ItemsPanelTemplate>
+                    </ListBox.ItemsPanel>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:TileViewModel">
+                            <Border
+                                Width="112"
+                                Height="72"
+                                Background="{Binding Fill}"
+                                Classes="swatch">
+                                <TextBlock Text="{Binding Label}" />
+                            </Border>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                    <dd:DragDrop.DragOperation>
+                        <dd:CollectionDragOperation InteractionIds="app:tile" SourceCollection="{Binding Frames}" />
+                    </dd:DragDrop.DragOperation>
+                    <dd:DragDrop.DropOperation>
+                        <dd:CollectionDropOperation InteractionIds="app:tile" TargetCollection="{Binding Frames}" />
+                    </dd:DragDrop.DropOperation>
+                </ListBox>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="2" ColumnDefinitions="*,20,*">
+            <Border Classes="card">
+                <Grid RowDefinitions="Auto,*" RowSpacing="12">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock Classes="card-title" Text="Photo grid" />
+                        <Border Classes="pill">
+                            <TextBlock Text="{Binding Photos.Count}" />
+                        </Border>
+                    </StackPanel>
+                    <ListBox
+                        Grid.Row="1"
+                        Classes="tiles"
+                        ItemsSource="{Binding Photos}"
+                        ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                        SelectionMode="Multiple">
+                        <ListBox.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel ItemSpacing="8" LineSpacing="8" />
+                            </ItemsPanelTemplate>
+                        </ListBox.ItemsPanel>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:TileViewModel">
+                                <Border
+                                    Width="96"
+                                    Height="72"
+                                    Background="{Binding Fill}"
+                                    Classes="swatch">
+                                    <TextBlock Text="{Binding Label}" />
+                                </Border>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                        <dd:DragDrop.DragOperation>
+                            <dd:CollectionDragOperation InteractionIds="app:tile" SourceCollection="{Binding Photos}" />
+                        </dd:DragDrop.DragOperation>
+                        <dd:DragDrop.DropOperation>
+                            <dd:CollectionDropOperation InteractionIds="app:tile" TargetCollection="{Binding Photos}" />
+                        </dd:DragDrop.DropOperation>
+                    </ListBox>
+                </Grid>
+            </Border>
+
+            <Border Grid.Column="2" Classes="card">
+                <Grid RowDefinitions="Auto,*" RowSpacing="12">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock Classes="card-title" Text="Home screen" />
+                        <Border Classes="pill">
+                            <TextBlock Text="{Binding HomeScreen.Count}" />
+                        </Border>
+                    </StackPanel>
+                    <ItemsControl
+                        Grid.Row="1"
+                        Background="Transparent"
+                        Classes="home"
+                        ItemsSource="{Binding HomeScreen}">
+                        <ItemsControl.Template>
+                            <ControlTemplate TargetType="ItemsControl">
+                                <ScrollViewer Background="{TemplateBinding Background}">
+                                    <ItemsPresenter Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}" />
+                                </ScrollViewer>
+                            </ControlTemplate>
+                        </ItemsControl.Template>
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Columns="4" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:TileViewModel">
+                                <StackPanel
+                                    Margin="8"
+                                    Background="Transparent"
+                                    Spacing="6">
+                                    <Border
+                                        Width="56"
+                                        Height="56"
+                                        HorizontalAlignment="Center"
+                                        Background="{Binding Fill}"
+                                        CornerRadius="14">
+                                        <TextBlock
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Center"
+                                            FontSize="24"
+                                            FontWeight="SemiBold"
+                                            Foreground="White"
+                                            Text="{Binding Initial}" />
+                                    </Border>
+                                    <TextBlock
+                                        HorizontalAlignment="Center"
+                                        FontSize="12"
+                                        Text="{Binding Label}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                        <dd:DragDrop.DragOperation>
+                            <dd:CollectionDragOperation InteractionIds="app:tile" SourceCollection="{Binding HomeScreen}" />
+                        </dd:DragDrop.DragOperation>
+                        <dd:DragDrop.DropOperation>
+                            <dd:CollectionDropOperation InteractionIds="app:tile" TargetCollection="{Binding HomeScreen}" />
+                        </dd:DragDrop.DropOperation>
+                    </ItemsControl>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

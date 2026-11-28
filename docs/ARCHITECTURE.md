@@ -117,6 +117,7 @@ All derive from `DragOperationBase` / `DropOperationBase` in `MonacoLabs.DragDro
 | `ListBoxPage` | DD-COLLECTION: one source feeding three targets through interaction ids, domain validation of every dragged worker (`WorkerDropOperation`) |
 | `FilteredCollectionPage` | DD-COLLECTION: a filtered, optionally sorted view over a backing list (display-index mapping, `ItemOrder="Sorted"`), a plain list on the other side, `CreateCopy` (`TaskDropOperation`) |
 | `LargeCollectionPage` | DD-COLLECTION at scale: up to 1M rows through an incrementally updated filtered, sortable view, the library's time per part of a drag (`TimedCollectionDragOperation`, `TimedCollectionDropOperation`), a Live feed inserting rows during drags, and Bulk removal through `RemoveOriginals` |
+| `LayoutsPage` | DD-COLLECTION, DD-ADORNERS: item flows inferred from the items panel (a horizontal filmstrip that auto-scrolls sideways, a spaced `WrapPanel` photo grid, a 4-column `UniformGrid` home screen), drops in the gaps, a right-to-left toggle |
 | `TreeViewPage` | DD-TREE: tree ↔ flat list, node rules (`NodeDropOperation`), selection drags |
 | `TreeToTreePage` | DD-TREE: two trees, selection drags |
 | `DesktopPage` | DD-PLATFORM: files and text with other applications (several at once from a selection), image validation (`ImageDropOperation`) |

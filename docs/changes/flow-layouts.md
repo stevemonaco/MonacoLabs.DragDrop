@@ -71,7 +71,7 @@ Each task first writes the listed tests and confirms they fail, then changes the
 2. ~~**Zones.**~~ Done: DD-COLLECTION-014, the right-to-left decision, and the `Grid`/`Canvas` non-goal replacing the horizontal-zones one. Right-to-left needed no code: Avalonia mirrors the control, so the container's own X already runs in its flow direction.
 3. ~~**Gaps.**~~ Done: DD-COLLECTION-015, the gap decisions, and "Trees don't resolve gaps" in DD-TREE. `PastTheLastItemAppends` passed before the change; it guards the append that the nearest-container rule must keep.
 4. ~~**Adorner and pseudo-classes.**~~ Done: DD-COLLECTION-016 and 018, DD-ADORNERS-013 (now tested), 025 and 026, the adorner decisions. Right-to-left needed the insertion adorner pinned left to right: the adorner layer mirrors it already, and the inherited direction mirrored it back, which also put a vertical list's marker on the left in right-to-left before this change.
-5. **Sample page** `LayoutsPage` as described, added to `MainWindowViewModel.Pages` and the ARCHITECTURE table.
+5. ~~**Sample page.**~~ Done: `LayoutsPage` after Large Collection, in the ARCHITECTURE table, and the flow inference in CLAUDE.md. The home screen's `ItemsControl` is templated with a `ScrollViewer`, which a plain `ItemsControl` lacks, so it scrolls and auto-scrolls once items pile up.
 6. **Manual check on the Win32 sample.** Reorder in each layout, aim at gaps, auto-scroll the filmstrip sideways, move items between layouts, flip right-to-left; confirm the line sits between the items you aimed at, crisply at 100% and 150% scaling.
 7. **Close.** The property name is settled, specs cite every test, this proposal is deleted.
 
