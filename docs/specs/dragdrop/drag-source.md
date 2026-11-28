@@ -80,6 +80,17 @@ depends:
 - **DD-DRAG-031** — After logging a drag failure (DD-DRAG-030), the drag source shall raise `DragFailed` with itself as the sender and the exception in `DragFailedEventArgs.Exception`. It shall not raise `DragFailed` for a drag that ends without an exception.
   - Tests: `DragGestureTests.AFailedDragRaisesDragFailedWithTheException`, `DragGestureTests.ASuccessfulDragDoesNotRaiseDragFailed`
 
+### Drag state and events
+
+- **DD-DRAG-032** — `IsDragging` shall be true from just before the drag source runs `DoDragDrop` until it returns or throws, and false otherwise, and it shall notify bindings, including `OneWayToSource` ones, of each change.
+  - Tests: `DragGestureTests.IsDraggingIsTrueOnlyWhileTheDragRuns`
+- **DD-DRAG-033** — When a drag starts, the drag source shall raise `DragStarted` with the drag's `DragInfo` after its payloads resolve and `IsDragging` turns true, and before the platform drag begins. When that drag ends, whatever the outcome, it shall raise `DragEnded` with the same `DragInfo` after `IsDragging` turns false. Both have the drag source as the sender.
+  - Tests: `DragGestureTests.DragStartedAndDragEndedBracketTheDrag`
+- **DD-DRAG-034** — `DragEndedEventArgs` shall carry the effect the platform drag returned and whether the drag was dropped outside any target (DD-DRAG-021).
+  - Tests: `DragGestureTests.DragEndedReportsTheEffectAndDropsOutside`
+- **DD-DRAG-035** — When the drag fails (DD-DRAG-030), the drag source shall raise `DragFailed` and then `DragEnded`, with effect None and not dropped outside.
+  - Tests: `DragGestureTests.AFailedDragRaisesDragFailedThenDragEnded`
+
 ### Payload
 
 - **DD-DRAG-016** — The drag source shall resolve its payloads through `ResolvePayloads`. By default, when `Payload` is set or bound, it shall drag its value as the one payload, even when that value is null; otherwise it shall drag the attached control's `DataContext`.
@@ -121,12 +132,14 @@ depends:
 - An explicit `DragDrop.IgnoresPress` of false does not reach past a nearer element that decides: a `Button` inside an element set to false still keeps its presses.
 - The ignore check runs before the drag-handle check, so a drag handle inside an ignored control (a handle placed in a `Button`) never starts a drag.
 - Ignored presses (DD-DRAG-005 to 008) are left unhandled, so the pressed element and its ancestors handle them as usual.
+- An override of `DoDragDrop` that doesn't call the base reports effect None and no drop outside in `DragEnded`, since the base is what records them. `DragStarted`, `DragEnded` and `IsDragging` still bracket it; an override of `StartDrag` that doesn't call the base raises neither event.
 - Releasing the button also releases the press's implicit pointer capture, so a release stops tracking through DD-DRAG-029 as well as DD-DRAG-010. An `OnPointerCaptureLost` override that skips the base still stops on release.
 
 ## Threading and lifetime
 
 - UI thread only. The private moved handler awaits `OnPointerMoved` on the UI thread, and returns to the input system while the platform drag is in progress.
-- An exception thrown while the drag runs (including the `COMException` Win32 raises when a drop handler throws) or by an `OnPointerMoved` override is caught in the private `async void` moved handler and logged (DD-DRAG-030). The `using` around the drag session still removes the preview and `:dragging`.
+- An exception thrown while the drag runs (including the `COMException` Win32 raises when a drop handler throws) is caught by the private method that runs the drag, so `DragEnded` can follow `DragFailed`. One thrown by an `OnPointerMoved` override, before any drag starts, is caught in the private `async void` moved handler. Both are logged (DD-DRAG-030). The `using` around the drag session still removes the preview and `:dragging`.
+- An exception thrown by a `DragStarted` handler fails the drag like a platform failure (DD-DRAG-035). One thrown by a `DragEnded` handler is caught by the moved handler, logged and raised as `DragFailed`, after `DragEnded`.
 
 ## Platform behavior
 
@@ -145,8 +158,10 @@ depends:
 - **Subclasses get hooks, not fields.** Every protected member is a virtual method or a read-only property with a documented meaning. Reason: protected fields freeze the implementation, and the former ones let a subclass leave the press-tracking state inconsistent. The press origin, their only subclass reader, is a parameter of `CreateMetadata`.
 - **Pointer hooks, not event handlers.** The subscribed handlers are private, and subclasses override `OnPointerPressed`, `OnPointerReleased`, `OnPointerCaptureLost` and a `Task`-returning `OnPointerMoved`. Reason: `Control_*` was designer-handler naming for a public extension point, `sender` is always the attached control, and a virtual `async void` forces overrides to be `async void` too, whose exceptions bypass the library's handling and crash the app. Rejected: keeping the handlers virtual and only renaming them (an override still decides whether the exception handling runs).
 - **Capture loss is watched on the attached control.** `PointerCaptureLost` is a direct event, but Avalonia raises it on every element the capture leaves, up to the common ancestor with the new capture. The attached control therefore hears it exactly when capture leaves its subtree, and capture moving to a descendant (a `Button` capturing its own press) does not end the press. Reason: a press whose release went elsewhere must not start a drag later. Rejected: subscribing to the captured element at press time, which changes as later handlers capture.
-- **Drag failures are logged, not rethrown.** The moved handler catches exceptions from the drag, logs them at Error under the log area `DragDrop`, and stops tracking the press. Reason: an exception escaping an `async void` handler terminates the app, and on Win32 the original exception has already been reduced to `E_FAIL`. Rejected: rethrowing (crashes the app).
+- **Drag failures are logged, not rethrown.** The drag source catches exceptions from the drag (and the moved handler those from an `OnPointerMoved` override), logs them at Error under the log area `DragDrop`, and stops tracking the press. Reason: an exception escaping an `async void` handler terminates the app, and on Win32 the original exception has already been reduced to `E_FAIL`. Rejected: rethrowing (crashes the app).
 - **Drag failures are also raised as `DragFailed`.** Agreed 2026-11-26. A plain CLR event on `DragOperationBase`, raised after the log entry, with the exception in `DragFailedEventArgs`. Reason: an app can show or report a failure itself instead of reading logs. It's a CLR event because operations are `AvaloniaObject`s, not `Interactive`, so they can't raise routed events. An exception thrown by a handler propagates like any other exception from the app's code. Rejected: a `DragFailedCommand` (an event covers code-behind and attached behaviors, and a command can be added later); passing the `DragInfo` (a failure in an `OnPointerMoved` override can happen before there is one).
+- **A bindable property and events, not commands.** Agreed 2026-11-28. `IsDragging` is a read-only direct property, and `DragStarted` / `DragEnded` are CLR events. Reason: `IsDragging` covers the common view-model need (show or hide something) with an ordinary `OneWayToSource` binding, and events cover code that needs the details; neither forces an `ICommand` on view models. Rejected: `DragStartedCommand` / `DragEndedCommand` for now.
+- **`DragEnded` follows `DragFailed`.** The drag source catches a failure where it runs the drag, not only in the moved handler. Reason: a handler that hides a trash zone or resumes live updates in `DragEnded` must run on every outcome, failures included, and see the failure first. Rejected: skipping `DragEnded` after a failure (every handler would need `DragFailed` too).
 - **Routing options are settable only while detached.** `Routing` and `HandledEventsToo` are read when `Attach` subscribes, so a later change would silently do nothing. Throwing makes the mistake visible, and XAML sets both before the attached property attaches the operation. Rejected: a protected constructor parameter (XAML users could not change the routing of a built-in operation); re-subscribing on change (state for a case nobody needs).
 
 ## Non-goals

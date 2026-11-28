@@ -199,6 +199,93 @@ public class DragGestureTests
     }
 
     [AvaloniaFact]
+    public void IsDraggingIsTrueOnlyWhileTheDragRuns()
+    {
+        var (window, source, target, operation, _) = Show(new ItemDragOperation { Payload = "A" });
+        var viewModel = new DraggingViewModel();
+        operation.Bind(DragOperationBase.IsDraggingProperty, new Avalonia.Data.Binding(nameof(DraggingViewModel.IsDragging))
+        {
+            Source = viewModel,
+            Mode = Avalonia.Data.BindingMode.OneWayToSource
+        });
+        Assert.False(operation.IsDragging);
+
+        using (var drag = HeldMouseDrag.Start(window, window.PointIn(source), window.PointIn(target)))
+        {
+            Assert.True(operation.IsDragging);
+            Assert.True(viewModel.IsDragging);
+            drag.Cancel();
+        }
+
+        Assert.False(operation.IsDragging);
+        Assert.False(viewModel.IsDragging);
+    }
+
+    [AvaloniaFact]
+    public void DragStartedAndDragEndedBracketTheDrag()
+    {
+        var (window, source, target, operation, drop) = Show(new ItemDragOperation { Payload = "A" });
+        var events = new List<(string Name, object? Sender, DragInfo Info, bool IsDragging, object? Dropped)>();
+        operation.DragStarted += (sender, e) => events.Add(("started", sender, e.DragInfo, operation.IsDragging, drop.PayloadTarget));
+        operation.DragEnded += (sender, e) => events.Add(("ended", sender, e.DragInfo, operation.IsDragging, drop.PayloadTarget));
+
+        using (var drag = HeldMouseDrag.Start(window, window.PointIn(source), window.PointIn(target)))
+        {
+            var started = Assert.Single(events);
+            Assert.Equal(("started", true, (object?)null), (started.Name, started.IsDragging, started.Dropped));
+            Assert.Equal(["A"], started.Info.Payloads);
+            drag.MoveTo(window.PointIn(target, new Point(40, 40)));
+            drag.Release();
+        }
+
+        Assert.Equal(["started", "ended"], events.Select(x => x.Name));
+        var ended = events[1];
+        Assert.Equal((false, (object?)"A"), (ended.IsDragging, ended.Dropped));
+        Assert.Same(events[0].Info, ended.Info);
+        Assert.All(events, x => Assert.Same(operation, x.Sender));
+    }
+
+    [AvaloniaTheory]
+    [InlineData("target", DragDropEffects.Move, false)]
+    [InlineData("background", DragDropEffects.Move, true)]
+    [InlineData("cancel", DragDropEffects.None, false)]
+    public void DragEndedReportsTheEffectAndDropsOutside(string outcome, DragDropEffects effect, bool droppedOutside)
+    {
+        var (window, source, target, operation, _) = Show(new ItemDragOperation { Payload = "A", RemoveOnDropOutside = true });
+        var ended = new List<DragEndedEventArgs>();
+        operation.DragEnded += (_, e) => ended.Add(e);
+
+        using (var drag = HeldMouseDrag.Start(window, window.PointIn(source), window.PointIn(target)))
+        {
+            drag.MoveTo(outcome == "background" ? new Point(350, 250) : window.PointIn(target, new Point(40, 40)));
+            if (outcome == "cancel")
+                drag.Cancel();
+            else
+                drag.Release();
+        }
+
+        var e = Assert.Single(ended);
+        Assert.Equal((effect, droppedOutside), (e.Effect, e.DroppedOutsideTarget));
+    }
+
+    [AvaloniaFact]
+    public void AFailedDragRaisesDragFailedThenDragEnded()
+    {
+        var (window, source, target, operation, _) = Show(new ThrowingDragOperation { Payload = "A" });
+        using var log = RecordingLogSink.Install();
+        var events = new List<string>();
+        operation.DragStarted += (_, _) => events.Add("started");
+        operation.DragFailed += (_, _) => events.Add("failed");
+        operation.DragEnded += (_, e) => events.Add($"ended {e.Effect} {e.DroppedOutsideTarget}");
+
+        window.MouseDrag(window.PointIn(source), window.PointIn(target));
+
+        Assert.Equal(["started", "failed", "ended None False"], events);
+        Assert.False(operation.IsDragging);
+        Assert.Single(log.Entries, x => x.Area == "DragDrop");
+    }
+
+    [AvaloniaFact]
     public void TheThresholdDefaultsToSixDips()
     {
         object threshold = new ItemDragOperation().DragThreshold;
@@ -576,6 +663,11 @@ public class DragGestureTests
         DragDrop.SetDropOperation(target, drop);
         var panel = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 50, VerticalAlignment = VerticalAlignment.Top, Children = { source, target } };
         return (TestWindow.Show(panel), source, target, operation, drop);
+    }
+
+    private sealed class DraggingViewModel
+    {
+        public bool IsDragging { get; set; }
     }
 
     private sealed class YieldingDragOperation : ItemDragOperation

@@ -24,6 +24,7 @@ public abstract partial class DragOperationBase : AvaloniaObject, IDragOperation
     private Control? _trackedControl;
     private Point? _dragOrigin;
     private PointerPressedEventArgs? _pressedEventArgs; // DoDragDropAsync requires the press event, not the move event that crossed the threshold
+    private (DragDropEffects Effect, bool DroppedOutside) _dragResult;
 
     /// <inheritdoc/>
     public IList<string> InteractionIds { get; set; } = [DragDropIds.DefaultOperation];
@@ -114,10 +115,15 @@ public abstract partial class DragOperationBase : AvaloniaObject, IDragOperation
         }
         catch (Exception ex)
         {
-            StopTrackingPress();
-            Logger.TryGet(LogEventLevel.Error, LogArea)?.Log(this, "Drag failed: {Exception}", ex);
-            DragFailed?.Invoke(this, new DragFailedEventArgs(ex));
+            ReportFailure(ex);
         }
+    }
+
+    private void ReportFailure(Exception ex)
+    {
+        StopTrackingPress();
+        Logger.TryGet(LogEventLevel.Error, LogArea)?.Log(this, "Drag failed: {Exception}", ex);
+        DragFailed?.Invoke(this, new DragFailedEventArgs(ex));
     }
 
     /// <summary>
@@ -125,6 +131,15 @@ public abstract partial class DragOperationBase : AvaloniaObject, IDragOperation
     /// </summary>
     public event EventHandler<DragFailedEventArgs>? DragFailed;
 
+    /// <summary>
+    /// Occurs when a drag starts, after its payloads resolve and before the platform drag begins.
+    /// </summary>
+    public event EventHandler<DragStartedEventArgs>? DragStarted;
+
+    /// <summary>
+    /// Occurs when a drag that raised <see cref="DragStarted"/> ends, whatever the outcome; after <see cref="DragFailed"/> when it failed.
+    /// </summary>
+    public event EventHandler<DragEndedEventArgs>? DragEnded;
     /// <summary>
     /// Called when a pointer is pressed on the attached control. Tracks the press as a possible drag unless it is filtered out.
     /// </summary>
@@ -249,7 +264,30 @@ public abstract partial class DragOperationBase : AvaloniaObject, IDragOperation
         var dragInfo = CreateMetadata(pressedEventArgs, origin);
         dragInfo.Payloads = payloads;
 
-        await DoDragDrop(pressedEventArgs, dragInfo);
+        await RunDrag(pressedEventArgs, dragInfo);
+    }
+
+    // Catches here rather than in the moved handler, so DragEnded follows DragFailed
+    private async Task RunDrag(PointerPressedEventArgs pressedEventArgs, DragInfo dragInfo)
+    {
+        _dragResult = default;
+        IsDragging = true;
+        try
+        {
+            DragStarted?.Invoke(this, new DragStartedEventArgs(dragInfo));
+            await DoDragDrop(pressedEventArgs, dragInfo);
+        }
+        catch (Exception ex)
+        {
+            _dragResult = default;
+            ReportFailure(ex);
+        }
+        finally
+        {
+            IsDragging = false;
+        }
+
+        DragEnded?.Invoke(this, new DragEndedEventArgs(dragInfo, _dragResult.Effect, _dragResult.DroppedOutside));
     }
 
     /// <summary>
@@ -315,10 +353,13 @@ public abstract partial class DragOperationBase : AvaloniaObject, IDragOperation
         var grabOffset = dragVisual is null ? default : triggerEvent.GetPosition(dragVisual);
         var preview = ShowDragPreview ? CreateDragPreview(dragInfo, dragVisual, grabOffset) : null;
         using var session = new DragSession(TopLevel.GetTopLevel(AttachedControl), dragVisual, dragVisual ?? AttachedControl, preview, RemoveOnDropOutside);
+        DragDropEffects effect;
         using (BeginDragging(dragInfo))
-            await AvaDragDrop.DoDragDropAsync(triggerEvent, data, AllowedEffects);
+            effect = await AvaDragDrop.DoDragDropAsync(triggerEvent, data, AllowedEffects);
 
-        if (RemoveOnDropOutside && session.DroppedOutsideTarget)
+        var droppedOutside = RemoveOnDropOutside && session.DroppedOutsideTarget;
+        _dragResult = (effect, droppedOutside);
+        if (droppedOutside)
             OnDroppedOutside(dragInfo);
     }
 

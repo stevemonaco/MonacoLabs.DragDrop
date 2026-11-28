@@ -8,6 +8,7 @@ namespace MonacoLabs.DragDrop.Abstractions;
 public abstract partial class DragOperationBase
 {
     private Control? _attachedControl;
+    private bool _isDragging;
 
     public static readonly DirectProperty<DragOperationBase, Control?> AttachedControlProperty =
         AvaloniaProperty.RegisterDirect<DragOperationBase, Control?>(nameof(AttachedControl), o => o.AttachedControl);
@@ -21,6 +22,17 @@ public abstract partial class DragOperationBase
         private set => SetAndRaise(AttachedControlProperty, ref _attachedControl, value);
     }
 
+    public static readonly DirectProperty<DragOperationBase, bool> IsDraggingProperty =
+        AvaloniaProperty.RegisterDirect<DragOperationBase, bool>(nameof(IsDragging), o => o.IsDragging);
+
+    /// <summary>
+    /// True from just before a drag this operation started begins until it ends, whatever the outcome. Bind it with <c>Mode=OneWayToSource</c>.
+    /// </summary>
+    public bool IsDragging
+    {
+        get => _isDragging;
+        private set => SetAndRaise(IsDraggingProperty, ref _isDragging, value);
+    }
     public static readonly StyledProperty<object?> PayloadProperty =
         AvaloniaProperty.Register<DragOperationBase, object?>(nameof(Payload));
 

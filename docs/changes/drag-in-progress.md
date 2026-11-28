@@ -18,15 +18,17 @@ Today that needs a subclass of every drag operation, plus app-wide plumbing. Pro
 
 **Window.** While a drag started by this library runs, the source's window has a `:dragactive` pseudo-class, so any style can react: `Window:dragactive Border.trash { IsVisible: True }`.
 
-**Drop side: candidate targets.** While an in-process drag runs, every attached drop operation for which the drag is meant (DD-DROP's targeting: an interaction id matches, the payload count is acceptable, the self-drop rule) sets `:dropcandidate` on its control, in any window of the app. A target the pointer is over still gets `:dropover` when the drop is valid, as today. Candidacy does not run `CanDrop`, which needs a hover position.
+**Drop side: available targets.** While an in-process drag runs, every attached drop operation for which the drag is meant (DD-DROP's targeting: an interaction id matches, the payload count is acceptable, the self-drop rule) sets `:dropavailable` on its control, in any window of the app. A target the pointer is over still gets `:dropover` when the drop is valid, as today. Availability does not run `CanDrop`, which needs a hover position.
 
 **What does not change:** hover feedback, validation and effects. Drags from other applications only become known when they enter a window (see open questions).
 
 ## Decisions
 
-- **A bindable property and events, not commands.** Reason: `IsDragging` covers the common view-model need (show or hide something) with an ordinary binding, and events cover code that needs the details; neither forces an `ICommand` on view models. Rejected: `DragStartedCommand` / `DragEndedCommand` (revisit if a sample needs them, see open questions).
-- **Candidacy is targeting only.** Reason: targeting depends only on the drag, so it is right for every target at once; validation can depend on the pointer position (collection locations, slots) and would light targets that then reject. Rejected: running `CanDrop` with no hover.
-- **A registry of attached drop operations.** Candidates are found through an app-wide registry that `Attach` adds to and `Detach` removes from, holding operations weakly. Reason: drag events only reach the element under the pointer, so a target elsewhere can't learn about the drag from Avalonia. Rejected: walking the visual tree of every window at drag start (slow, and misses windows opened mid-drag).
+- **A bindable property and events, not commands.** Reason: `IsDragging` covers the common view-model need (show or hide something) with an ordinary binding, and events cover code that needs the details; neither forces an `ICommand` on view models. Rejected: `DragStartedCommand` / `DragEndedCommand` for now (a backlog candidate).
+- **Availability is targeting only.** Reason: targeting depends only on the drag, so it is right for every target at once; validation can depend on the pointer position (collection locations, slots) and would light targets that then reject. Rejected: running `CanDrop` with no hover.
+- **A registry of attached drop operations.** Available targets are found through an app-wide registry that `Attach` adds to and `Detach` removes from, holding operations weakly. Reason: drag events only reach the element under the pointer, so a target elsewhere can't learn about the drag from Avalonia. Rejected: walking the visual tree of every window at drag start (slow, and misses windows opened mid-drag).
+- **The window's pseudo-class is `:dragactive`, a target's is `:dropavailable`.** Reason: `:dragging` on the window would match `Window:dragging ListBoxItem:dragging` ambiguously, since the dragged item has `:dragging` too; `:dropavailable` says the target would take the drag, next to `:dropover` for the one under the pointer. Rejected: `:dragging` on the window, `:dropcandidate`.
+- **Drags from other applications are left out.** Reason: they become known only when they enter a window and leave without a reliable signal per window, so `:dragactive` and availability couldn't be cleared reliably. A later change could set `:dragactive` while an external drag is over a window.
 - **Pseudo-classes for styling, properties for view models.** Reason: the library's styling hooks are pseudo-classes (ARCHITECTURE §1); view models can't observe pseudo-classes.
 
 ## Spec changes
@@ -39,10 +41,10 @@ Today that needs a subclass of every drag operation, plus app-wide plumbing. Pro
 - Added: while a drag runs, the source's top level has `:dragactive`, removed when the drag ends.
 
 **DD-DROP**
-- Added: "While an in-process drag started by this library runs, a drop target for which the drag is meant (DD-DROP-004, 035) shall have `:dropcandidate`, removed when the drag ends or the operation is detached."
+- Added: "While an in-process drag started by this library runs, a drop target for which the drag is meant (DD-DROP-004, 035) shall have `:dropavailable`, removed when the drag ends or the operation is detached."
 - Targeting must be callable from the drag's data alone, without a `DragEventArgs`: an internal refactor of `IsDropTargetFor`'s logic, behavior unchanged.
 
-**DD-WIRING**: attaching registers the drop operation for candidacy and detaching unregisters it; the registry does not keep operations alive.
+**DD-WIRING**: attaching registers the drop operation for availability and detaching unregisters it; the registry does not keep operations alive.
 
 ARCHITECTURE §5 and CLAUDE.md: the new pseudo-classes in the styling hooks list.
 
@@ -50,27 +52,21 @@ ARCHITECTURE §5 and CLAUDE.md: the new pseudo-classes in the styling hooks list
 
 Each task first writes the listed tests and confirms they fail, then changes the code, updates the spec and cites the tests.
 
-1. **Drag-side state and events.**
-   - `DragGestureTests.IsDraggingIsTrueOnlyWhileTheDragRuns`
-   - `DragGestureTests.DragStartedAndDragEndedBracketTheDrag`
-   - `DragGestureTests.DragEndedReportsTheEffectAndDropsOutside`
-   - `DragGestureTests.AFailedDragRaisesDragFailedThenDragEnded`
+1. ~~**Drag-side state and events.**~~ Done: DD-DRAG-032 to 035, the decisions "A bindable property and events, not commands" and "`DragEnded` follows `DragFailed`", and edge cases (a `DoDragDrop` override that skips the base reports None; handler exceptions). New `DragStartedEventArgs` and `DragEndedEventArgs` (`DragInfo`, `Effect`, `DroppedOutsideTarget`). A platform failure is now caught where the drag runs, not only in the moved handler, so `DragEnded` can follow `DragFailed`; the base `DoDragDrop` records the effect and the drop outside for it.
 2. **Window pseudo-class.**
    - `DragSessionTests.TheWindowIsDragActiveWhileADragRuns`
-3. **Candidates.**
-   - `DropTargetTests.TargetsTheDragIsMeantForAreCandidates`
-   - `DropTargetTests.TargetsWithoutAMatchingIdAreNotCandidates`
-   - `DropTargetTests.TheSourceIsNotACandidateForItsOwnSingleValueDrag`
-   - `DropTargetTests.CandidacyEndsWithTheDragAndOnDetach`
-   - `DropTargetTests.TargetsInAnotherWindowAreCandidates`
+3. **Available targets.**
+   - `DropTargetTests.TargetsTheDragIsMeantForAreAvailable`
+   - `DropTargetTests.TargetsWithoutAMatchingIdAreNotAvailable`
+   - `DropTargetTests.TheSourceIsNotAvailableForItsOwnSingleValueDrag`
+   - `DropTargetTests.AvailabilityEndsWithTheDragAndOnDetach`
+   - `DropTargetTests.TargetsInAnotherWindowAreAvailable`
 4. **Sample.**
    - Simple Collections: a trash zone (a command-only target that accepts the GUIDs and completes the Move) hidden until `Window:dragactive`, and a status line bound to the view model through `IsDragging`.
-   - Workers & Teams: the three teams style `:dropcandidate`, so they light up when a worker is picked up.
+   - Workers & Teams: the three teams style `:dropavailable`, so they light up when a worker is picked up.
 5. **Manual check on the Win32 sample.** Pick items up on both pages; the trash appears and disappears, teams light up, and both reset after a drop, a cancel and a drop outside.
 6. **Close.** Names settled, specs cite every test, this proposal is deleted.
 
 ## Open questions
 
-- **Names.** `:dragactive` and `:dropcandidate` versus alternatives such as `:dragging` on the window (clashes with the source's `:dragging` in descendant selectors) or `:dropavailable`.
-- **Drags from other applications.** They can't be candidates until they enter a window, and leave without a reliable signal per window. Recommended: leave them out; a later change could set `:dragactive` while an external drag is over a window.
-- **Commands.** Add `DragStartedCommand` / `DragEndedCommand` if the sample or a consumer needs view-model reactions beyond `IsDragging`.
+None. Settled 2026-11-28: the names are `:dragactive` and `:dropavailable`; drags from other applications are left out; no commands for now (a backlog candidate at the close).
