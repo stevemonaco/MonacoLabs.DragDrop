@@ -44,8 +44,8 @@ One internal `DragSession` exists per drag, created by the drag source (DD-DRAG)
   - Tests: `DragSessionTests.ATemplatePreviewKeepsThePressesRelativePoint`, `DragSessionTests.WithoutADragVisualATemplatePreviewIsCentered`
 - **DD-SESSION-022** — When `ShowDragPreview` is false, the drag source shall not call `CreateDragPreview`.
   - Tests: `DragSessionTests.WithoutShowDragPreviewCreateDragPreviewIsNotCalled`
-- **DD-SESSION-003** — The drag source shall call `CreateDragPreview` with the drag info, the drag visual and the press point relative to it before `:dragging` is applied, so a snapshot shows the visual's normal look.
-  - Tests: `DragSessionTests.TheSnapshotShowsTheVisualsNormalLook`, `DragSessionTests.CreateDragPreviewRunsBeforeTheVisualIsDragging`, `DragSessionTests.TheSessionShowsThePreviewCreateDragPreviewReturns`
+- **DD-SESSION-003** — The drag source shall call `CreateDragPreview` with the drag info, the drag visual and the press point relative to it (or to the attached control when there is no drag visual, the drag's `GrabOffset`, DD-TRANSFER-017) before `:dragging` is applied, so a snapshot shows the visual's normal look.
+  - Tests: `DragSessionTests.TheSnapshotShowsTheVisualsNormalLook`, `DragSessionTests.CreateDragPreviewRunsBeforeTheVisualIsDragging`, `DragSessionTests.TheSessionShowsThePreviewCreateDragPreviewReturns`, `DragSessionTests.WithoutADragVisualThePreviewUsesTheAttachedControlsLayer`
 - **DD-SESSION-004** — The snapshot shall be rendered at the window's render scaling, and keep the visual's corner radius when the visual is a `Border` or a templated control.
   - Tests: `DragSessionTests.TheSnapshotUsesTheRenderScalingAndKeepsABordersCornerRadius`, `DragSessionTests.TheSnapshotKeepsATemplatedControlsCornerRadius`
 - **DD-SESSION-018** — At any render scaling, the preview shall show the whole snapshot at the drag visual's size in DIPs.

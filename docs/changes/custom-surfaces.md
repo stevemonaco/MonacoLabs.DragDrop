@@ -76,7 +76,7 @@ Each task first writes the listed tests and confirms they fail, then changes the
 
 1. ~~**Protected hover steps.**~~ Done: DD-DROP-047, the decisions "The hover steps are protected" and "The hover steps take the `On` prefix", an edge case (an override that skips the base), and DD-COLLECTION-023 now names `OnValidateHover`. The collection and tree targets override them as protected members; `ShowsDropAdorner`, `BeginCompleteDrop` and the other internal steps stay `private protected`. The collection's `OnValidateHover` combines with the base's.
    - `DropTargetTests.ACustomHoverStepRunsBeforeValidationOnEveryEvent`
-2. **Grab offset.**
+2. ~~**Grab offset.**~~ Done: DD-TRANSFER-017 and 018, the decision "The grab offset travels with the drag", an edge case (zero in `DragStarted` and when a `DoDragDrop` override skips the base), and DD-SESSION-003 now says the preview's offset without a drag visual is measured from the attached control (it was zero; `WithoutADragVisualThePreviewUsesTheAttachedControlsLayer` changed to match). `DragInfo.GrabOffset` has an internal setter, like `Payloads`; `DropEventArgs.GrabOffset` is an init property rather than a constructor parameter. The slot drag side will measure it from the slot's bounds (task 4).
    - `EndToEndTests.TheDropSeesWhereTheDraggedVisualWasGrabbed`
 3. **Region preview and region adorner.**
    - `DragSessionTests.APreviewCanShowARegionOfTheDragVisual`

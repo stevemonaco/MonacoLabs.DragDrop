@@ -171,6 +171,7 @@ MonacoLabs.DragDrop.DragInfo.DragOperation.get -> MonacoLabs.DragDrop.Abstractio
 MonacoLabs.DragDrop.DragInfo.DragOperation.init -> void
 MonacoLabs.DragDrop.DragInfo.DragOrigin.get -> Avalonia.Point
 MonacoLabs.DragDrop.DragInfo.DragOrigin.init -> void
+MonacoLabs.DragDrop.DragInfo.GrabOffset.get -> Avalonia.Point
 MonacoLabs.DragDrop.DragInfo.Payload.get -> object?
 MonacoLabs.DragDrop.DragInfo.Payloads.get -> System.Collections.Generic.IReadOnlyList<object!>!
 MonacoLabs.DragDrop.DragInfo.PointerId.get -> int?
@@ -202,6 +203,8 @@ MonacoLabs.DragDrop.DropEventArgs.DropEventArgs(MonacoLabs.DragDrop.DropEventArg
 MonacoLabs.DragDrop.DropEventArgs.DropEventArgs(object? Target, object? TargetContext, System.Collections.Generic.IReadOnlyList<object!>! Items, MonacoLabs.DragDrop.DropTargetOffset Offset, Avalonia.Point Position, bool IsPlatformDrop, Avalonia.Input.DragDropEffects Effect, MonacoLabs.DragDrop.CollectionDropLocation? Location = null) -> void
 MonacoLabs.DragDrop.DropEventArgs.Effect.get -> Avalonia.Input.DragDropEffects
 MonacoLabs.DragDrop.DropEventArgs.Effect.init -> void
+MonacoLabs.DragDrop.DropEventArgs.GrabOffset.get -> Avalonia.Point
+MonacoLabs.DragDrop.DropEventArgs.GrabOffset.init -> void
 MonacoLabs.DragDrop.DropEventArgs.IsPlatformDrop.get -> bool
 MonacoLabs.DragDrop.DropEventArgs.IsPlatformDrop.init -> void
 MonacoLabs.DragDrop.DropEventArgs.Items.get -> System.Collections.Generic.IReadOnlyList<object!>!

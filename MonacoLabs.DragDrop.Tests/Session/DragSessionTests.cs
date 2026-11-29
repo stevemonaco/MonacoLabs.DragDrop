@@ -557,7 +557,7 @@ public class DragSessionTests
         Assert.NotNull(scene.Preview);
         var call = Assert.Single(operation.Calls);
         Assert.Null(call.Visual);
-        Assert.Equal(default, call.Offset);
+        Assert.Equal(scene.Window.TranslatePoint(scene.InSource, scene.Source), call.Offset);
         drag.Cancel();
     }
 

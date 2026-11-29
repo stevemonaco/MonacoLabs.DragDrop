@@ -56,6 +56,8 @@ Defines what a drag carries and how a drop target recognizes it. Interaction ids
   - Tests: `EndToEndTests.TheDragInfoDescribesTheDragWithACopyOfItsIds`, `EndToEndTests.SeveralPayloadsTravelOneItemEachInOrderWithTheDragInfoOnTheFirst`
 - **DD-TRANSFER-009** — `DragInfo.DragIds` shall be a copy, so later changes to the operation's `InteractionIds` do not change it.
   - Tests: `EndToEndTests.TheDragInfoDescribesTheDragWithACopyOfItsIds`
+- **DD-TRANSFER-017** — `DragInfo.GrabOffset` shall be the press point relative to the drag visual (DD-DRAG `ResolveDragVisual`; a collection's pressed container), or to the drag source's attached control when there is no drag visual. The base `DoDragDrop` sets it before the drag runs.
+  - Tests: `EndToEndTests.TheDropSeesWhereTheDraggedVisualWasGrabbed`, `DragSessionTests.WithoutADragVisualThePreviewUsesTheAttachedControlsLayer`
 
 ### DropInfo
 
@@ -76,6 +78,8 @@ Defines what a drag carries and how a drop target recognizes it. Interaction ids
   - Tests: `DropTargetTests.DropEventArgsCarriesTheDropEffect`
 - **DD-TRANSFER-016** — `DropEventArgs.Position` shall be the pointer position relative to the drop target's attached control, at the drop or, for `CanExecute` while hovering, at that event.
   - Tests: `DropTargetTests.DropEventArgsCarriesThePointerPositionInTheTarget`
+- **DD-TRANSFER-018** — `DropEventArgs.GrabOffset` shall be the drag's `DragInfo.GrabOffset`, so the dropped object's top-left in the target is `Position - GrabOffset`, and zero for a drag without a `DragInfo` (from another application).
+  - Tests: `EndToEndTests.TheDropSeesWhereTheDraggedVisualWasGrabbed`
 
 ## Invariants
 
@@ -84,7 +88,9 @@ Defines what a drag carries and how a drop target recognizes it. Interaction ids
 
 ## Edge cases
 
-- Two ids carrying the same payload is the normal case. A target that lists several of them reads the payloads once (DD-TRANSFER-007).- Ids are case-sensitive strings. The `app:` and `platform:` prefixes are conventions, except the two exact platform ids, which map to platform formats.
+- Two ids carrying the same payload is the normal case. A target that lists several of them reads the payloads once (DD-TRANSFER-007).
+- `GrabOffset` is zero until the base `DoDragDrop` sets it: in `DragStarted` handlers, and for the whole drag when an override of `DoDragDrop` doesn't call the base.
+- Ids are case-sensitive strings. The `app:` and `platform:` prefixes are conventions, except the two exact platform ids, which map to platform formats.
 - A drag from another instance of the same app is not in-process: Avalonia's in-process formats do not cross process boundaries, so only its platform ids are visible.
 
 ## Threading and lifetime
@@ -103,6 +109,7 @@ Defines what a drag carries and how a drop target recognizes it. Interaction ids
 - **`DropEventArgs` carries the effect.** Reason: a command that inserts the payload itself must know whether the source keeps its item (Copy) or loses it (Move), for example to clone on Copy. Rejected: leaving commands to recompute it from the modifier keys, which duplicates DD-EFFECTS and cannot see the source's allowed effects.
 - **The payload is stored once per id.** Reason: `DataTransfer` looks up by format, and a target only knows its own ids. Rejected: one shared format plus an id list, which would make every target parse the list.
 - **One `DataTransfer` item per payload.** Reason: it is how Avalonia and the platforms represent multi-item drags, so several files reach other applications as several files. Rejected: one item holding a list, which other applications cannot read and which breaks `TryGetPayload<T>` for every existing override. Building the data for 100,000 payloads took 60 ms, once per drag (large-collections, 2026-11-26), so the cost doesn't justify a different shape.
+- **The grab offset travels with the drag.** Agreed 2026-11-29 (custom-surfaces). `DragInfo` and `DropEventArgs` carry `GrabOffset`, measured from the drag visual. Reason: placing a dropped object where it was let go needs the point it was held by as well as the pointer, or it jumps so its corner is under the pointer; the drag source already computed it for the preview. It's a property of `DropEventArgs`, not a constructor parameter, so existing constructions keep compiling. It's set by the base `DoDragDrop`, where the drag visual is resolved, so `ResolveDragVisual` still runs once per drag; `DragStarted` handlers, which run before it, see zero. Rejected: measuring from the attached control (`DragOrigin` already is, and a list row's own corner is what a placement needs); a name other than `GrabOffset`, which `CreateDragPreview`'s parameter already uses.
 - **`Payload` stays, as the first payload.** `DragInfo.Payload` and `TryGetPayload<T>` read the first of `Payloads`. Reason: single-item code and `CanDrop` overrides keep working unchanged. Rejected: removing them, which breaks every override for the common single-item case.
 
 ## Non-goals

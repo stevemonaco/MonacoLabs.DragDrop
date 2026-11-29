@@ -720,6 +720,27 @@ public class EndToEndTests
     }
 
     [AvaloniaFact]
+    public void TheDropSeesWhereTheDraggedVisualWasGrabbed()
+    {
+        DropEventArgs? args = null;
+        var items = new ObservableCollection<Card> { new("first"), new("second") };
+        var source = CardList(items);
+        DragDrop.SetDragOperation(source, new CollectionDragOperation { SourceCollection = items });
+        var target = new Border { Width = 100, Height = 100, Background = Brushes.Blue };
+        var drop = new RecordingDropOperation { PayloadCommand = new RelayCommand(a => args = (DropEventArgs?)a) };
+        DragDrop.SetDropOperation(target, drop);
+        var window = TestWindow.Show(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 50, Children = { source, target } });
+
+        window.MouseDrag(window.PointIn(source.ContainerFromIndex(1)!, new Point(10, 12)), window.PointIn(target, new Point(40, 50)));
+
+        Assert.Equal(new Point(10, 12), drop.LastDragInfo?.GrabOffset);
+        Assert.NotEqual(new Point(10, 12), drop.LastDragInfo?.DragOrigin);
+        Assert.NotNull(args);
+        Assert.Equal(new Point(10, 12), args.GrabOffset);
+        Assert.Equal(new Point(30, 38), args.Position - args.GrabOffset);
+    }
+
+    [AvaloniaFact]
     public void TheCommandSeesTheElementDroppedOnAndItsContext()
     {
         DropEventArgs? args = null;

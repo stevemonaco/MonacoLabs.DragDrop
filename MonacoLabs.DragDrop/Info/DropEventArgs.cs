@@ -22,4 +22,11 @@ public record class DropEventArgs(
     Point Position,
     bool IsPlatformDrop,
     DragDropEffects Effect,
-    CollectionDropLocation? Location = null);
+    CollectionDropLocation? Location = null)
+{
+    /// <summary>
+    /// The drag's <see cref="DragInfo.GrabOffset"/>, so the dropped object's top-left is <see cref="Position"/> minus it. Zero for a drag
+    /// from another application.
+    /// </summary>
+    public Point GrabOffset { get; init; }
+}

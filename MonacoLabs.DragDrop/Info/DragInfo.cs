@@ -19,6 +19,12 @@ public class DragInfo
     public Point DragOrigin { get; init; }
 
     /// <summary>
+    /// The press point relative to the drag visual, or to the attached control when there is none, so an object dropped at a pointer
+    /// position keeps the point it was grabbed by under the pointer when placed at that position minus this offset.
+    /// </summary>
+    public Point GrabOffset { get; internal set; }
+
+    /// <summary>
     /// Ids specified by the DragOperation
     /// </summary>
     public required IList<string> DragIds { get; init; }

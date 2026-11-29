@@ -311,7 +311,8 @@ public abstract partial class DragOperationBase : AvaloniaObject, IDragOperation
     /// </summary>
     /// <param name="dragInfo">The drag's metadata and payloads.</param>
     /// <param name="dragVisual">The control from <see cref="ResolveDragVisual"/>, or null when there is none.</param>
-    /// <param name="grabOffset">The press point relative to <paramref name="dragVisual"/>.</param>
+    /// <param name="grabOffset">The press point relative to <paramref name="dragVisual"/>, or to the attached control when it is null
+    /// (<see cref="DragInfo.GrabOffset"/>).</param>
     protected virtual DragPreviewAdorner? CreateDragPreview(DragInfo dragInfo, Control? dragVisual, Point grabOffset)
     {
         ThrowIf.Null(dragInfo);
@@ -350,8 +351,8 @@ public abstract partial class DragOperationBase : AvaloniaObject, IDragOperation
     {
         var data = CreateDataTransfer(dragInfo);
         var dragVisual = ResolveDragVisual(triggerEvent);
-        var grabOffset = dragVisual is null ? default : triggerEvent.GetPosition(dragVisual);
-        var preview = ShowDragPreview ? CreateDragPreview(dragInfo, dragVisual, grabOffset) : null;
+        dragInfo.GrabOffset = triggerEvent.GetPosition(dragVisual ?? AttachedControl);
+        var preview = ShowDragPreview ? CreateDragPreview(dragInfo, dragVisual, dragInfo.GrabOffset) : null;
         using var session = new DragSession(TopLevel.GetTopLevel(AttachedControl), dragVisual, dragVisual ?? AttachedControl, preview, RemoveOnDropOutside);
         using var availability = DropTargetRegistry.BeginDrag(data, AllowedEffects);
         DragDropEffects effect;
