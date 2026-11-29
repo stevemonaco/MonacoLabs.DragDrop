@@ -40,16 +40,40 @@ public class CollectionRemovalTests
     public void UnchangeableCollectionsAreNeverRemovedFrom()
     {
         var readOnly = new List<string> { "a", "b" }.AsReadOnly();
-        string[] fixedSize = ["c", "d"];
+        int[] fixedSize = [3, 4];
         var writable = new List<string> { "e", "f" };
-        CollectionDragItem[] originals = [new("b", readOnly, 1, null), new("d", fixedSize, 1, null), new("f", writable, 1, null)];
+        CollectionDragItem[] originals = [new("b", readOnly, 1, null), new(4, fixedSize, 1, null), new("f", writable, 1, null)];
 
         CollectionRemoval.RemoveAfterDrop(originals, null, null, 0);
         CollectionRemoval.RemoveDroppedOutside(originals);
 
         Assert.Equal(["a", "b"], readOnly);
-        Assert.Equal(["c", "d"], fixedSize);
+        Assert.Equal([3, 4], fixedSize);
         Assert.Equal(["e"], writable);
+    }
+
+    [Fact]
+    public void AFixedSizeListsSlotsAreEmptiedInsteadOfRemoved()
+    {
+        string?[] slots = ["a", "b", "c"];
+        int?[] numbers = [1, 2];
+
+        CollectionRemoval.RemoveAfterDrop([new("b", slots, 1, null), new(2, numbers, null, null)], null, null, 0);
+        CollectionRemoval.RemoveDroppedOutside([new("c", slots, 2, null)]);
+
+        Assert.Equal(["a", null, null], slots.AsEnumerable());
+        Assert.Equal([1, null], numbers);
+    }
+
+    [Fact]
+    public void AReplaceWithinAFixedSizeListEmptiesTheOriginalNotTheReplacedSlot()
+    {
+        // "a" was dragged from slot 0 and replaced slot 2, so the list holds it twice
+        string?[] slots = ["a", "b", "a"];
+
+        CollectionRemoval.RemoveAfterDrop([new("a", slots, null, null)], slots, 2, 1, replaced: true);
+
+        Assert.Equal([null, "b", "a"], slots.AsEnumerable());
     }
 
     [Fact]

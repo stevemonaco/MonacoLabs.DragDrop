@@ -156,6 +156,68 @@ public class EndToEndTests
     }
 
     [AvaloniaFact]
+    public void SwappingAListItemOntoASingleValueTradesThem()
+    {
+        var (window, source, items, target, drop) = ShowListAndSingleValue(new Card("held"));
+
+        window.MouseDrag(window.PointIn(source.ContainerFromIndex(1)!), window.PointIn(target));
+
+        Assert.Equal("b", ((Card)drop.PayloadTarget!).Name);
+        Assert.Equal(["a", "held", "c"], items.Select(x => x.Name));
+    }
+
+    [AvaloniaFact]
+    public void SwappingAListItemOntoAnEmptySingleValueRemovesIt()
+    {
+        var (window, source, items, target, drop) = ShowListAndSingleValue(null);
+
+        window.MouseDrag(window.PointIn(source.ContainerFromIndex(1)!), window.PointIn(target));
+
+        Assert.Equal("b", ((Card)drop.PayloadTarget!).Name);
+        Assert.Equal(["a", "c"], items.Select(x => x.Name));
+    }
+
+    [AvaloniaFact]
+    public void SwappingWithinAFixedSizeListExchangesTheItems()
+    {
+        Card?[] slots = [new("a"), new("b"), null];
+        var list = FixedSlotList(slots, swap: true);
+        var window = TestWindow.Show(list);
+
+        window.MouseDrag(window.PointIn(list.ContainerFromIndex(0)!), window.PointIn(list.ContainerFromIndex(1)!));
+
+        Assert.Equal(["b", "a", null], slots.Select(x => x?.Name));
+    }
+
+    [AvaloniaFact]
+    public void MovingOntoAnEmptySlotOfAFixedSizeListLeavesTheOriginalSlotEmpty()
+    {
+        Card?[] slots = [new("a"), new("b"), null];
+        var list = FixedSlotList(slots, swap: true);
+        var window = TestWindow.Show(list);
+
+        window.MouseDrag(window.PointIn(list.ContainerFromIndex(0)!), window.PointIn(list.ContainerFromIndex(2)!));
+
+        Assert.Equal([null, "b", "a"], slots.Select(x => x?.Name));
+    }
+
+    [AvaloniaFact]
+    public void MovingOutOfAFixedSizeListIntoAListEmptiesTheSlot()
+    {
+        Card?[] slots = [new("a"), new("b")];
+        var items = new ObservableCollection<Card> { new("x") };
+        var source = FixedSlotList(slots, swap: false);
+        var target = CardList(items);
+        DragDrop.SetDropOperation(target, new CollectionDropOperation { TargetCollection = items });
+        var window = TestWindow.Show(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 50, Children = { source, target } });
+
+        window.MouseDrag(window.PointIn(source.ContainerFromIndex(1)!), window.PointIn(target, new Point(10, 150)));
+
+        Assert.Equal(["a", null], slots.Select(x => x?.Name));
+        Assert.Equal(["x", "b"], items.Select(x => x.Name));
+    }
+
+    [AvaloniaFact]
     public void SwappingBetweenListsTradesTheItems()
     {
         var (window, left, leftItems, right, rightItems) = ShowSlotLists(swap: true);
@@ -835,6 +897,27 @@ public class EndToEndTests
         DragDrop.SetDropOperation(right, new CollectionDropOperation { TargetCollection = rightItems, DropMode = DropMode.Onto, OntoAction = OntoAction.Replace });
         var window = TestWindow.Show(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 50, Children = { left, right } });
         return (window, left, leftItems, right, rightItems);
+    }
+
+    private static (Window, ListBox Source, ObservableCollection<Card> Items, Border Target, ItemDropOperation Drop) ShowListAndSingleValue(Card? held)
+    {
+        var items = new ObservableCollection<Card> { new("a"), new("b"), new("c") };
+        var source = CardList(items);
+        DragDrop.SetDragOperation(source, new CollectionDragOperation { SourceCollection = items, SwapOnDrop = true });
+        var target = new Border { Width = 100, Height = 100, Background = Brushes.Blue };
+        var drop = new ItemDropOperation { PayloadTarget = held };
+        DragDrop.SetDropOperation(target, drop);
+        var window = TestWindow.Show(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 50, Children = { source, target } });
+        return (window, source, items, target, drop);
+    }
+
+    // Every zone of an item is onto it, so each drop replaces a slot
+    private static ListBox FixedSlotList(Card?[] slots, bool swap)
+    {
+        var list = CardList(slots!);
+        DragDrop.SetDragOperation(list, new CollectionDragOperation { SourceCollection = slots, SwapOnDrop = swap });
+        DragDrop.SetDropOperation(list, new CollectionDropOperation { TargetCollection = slots, DropMode = DropMode.Onto, OntoAction = OntoAction.Replace });
+        return list;
     }
 
     private sealed record Card(string Name);

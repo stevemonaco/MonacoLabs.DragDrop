@@ -66,6 +66,7 @@ depends:
 ## Edge cases
 
 - `SwapOnDrop` assigns the replaced value without validating it against the source. A source restricted to meals can receive a drink by swap.
+- A list with `SwapOnDrop` dropped onto this target takes its previous value into the dragged item's place (DD-COLLECTION-083); when the target was empty, the item just leaves a list that can shrink, or empties a fixed-size list's slot.
 - A slot dropped on itself would replace the value with itself and then clear it. DD-DROP-006 blocks this.
 - With a source allowing only Copy (the menu), the source slot never changes.
 - `PayloadTarget` is set on Copy and Link drops too; the effect only changes what the drag side does.

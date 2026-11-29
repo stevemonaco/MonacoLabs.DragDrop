@@ -1,28 +1,58 @@
 using System.Collections;
+using System.Collections.Concurrent;
 
 namespace MonacoLabs.DragDrop;
 
 internal static class CollectionRemoval
 {
+    private static readonly ConcurrentDictionary<Type, bool> AcceptsNullByType = new();
+
+    /// <summary>
+    /// Whether items can be inserted into and removed from <paramref name="collection"/>.
+    /// </summary>
     public static bool CanChange(IList collection) => !collection.IsReadOnly && !collection.IsFixedSize;
 
     /// <summary>
-    /// The distinct read-only or fixed-size collections of <paramref name="originals"/>, which removal skips.
+    /// Whether an item of <paramref name="collection"/> can be replaced, which keeps its size: true for fixed-size lists such as arrays too.
+    /// </summary>
+    public static bool CanReplaceIn(IList collection) => !collection.IsReadOnly;
+
+    /// <summary>
+    /// Whether a moved original can leave <paramref name="collection"/>: removed from a changeable one, or its slot set to null in a fixed-size,
+    /// writable one whose items can be null.
+    /// </summary>
+    public static bool CanRemoveFrom(IList collection) => CanChange(collection) || (CanReplaceIn(collection) && AcceptsNull(collection));
+
+    /// <summary>
+    /// The distinct collections of <paramref name="originals"/> that moved originals can't leave, which removal skips.
     /// </summary>
     public static IEnumerable<IList> UnchangeableCollections(IReadOnlyList<CollectionDragItem> originals) =>
         originals
             .Select(x => x.Collection)
             .OfType<IList>()
-            .Where(x => !CanChange(x))
+            .Where(x => !CanRemoveFrom(x))
             .Distinct(ReferenceEqualityComparer.Instance)
             .Cast<IList>();
+
+    private static void Empty(IList collection, IReadOnlyList<int> indexes)
+    {
+        foreach (var index in indexes)
+            collection[index] = null;
+    }
+
+    // A list of a non-nullable value type, such as an int[], has no empty slot
+    private static bool AcceptsNull(IList collection) =>
+        AcceptsNullByType.GetOrAdd(collection.GetType(), type =>
+            type.GetInterfaces().FirstOrDefault(x => x.IsGenericType && x.GetGenericTypeDefinition() == typeof(IList<>)) is not { } list
+            || list.GetGenericArguments()[0] is not { IsValueType: true } element
+            || Nullable.GetUnderlyingType(element) is not null);
 
     /// <summary>
     /// Removes moved originals from their collections. Each is removed at its recorded index, shifted past the insertion when the drop inserted
     /// into the same collection at or before it, if that index still holds an equal item; otherwise the first equal item outside the inserted range.
     /// <paramref name="target"/>, <paramref name="targetIndex"/> and <paramref name="insertedCount"/> describe the insertion, when known; when
     /// <paramref name="replaced"/>, the payloads replaced that range instead, so nothing shifts. <paramref name="remove"/> gets each collection's
-    /// picked indexes, ascending; by default <see cref="RemoveFromHighest"/>.
+    /// picked indexes, ascending; by default <see cref="RemoveOrEmpty"/>.
     /// </summary>
     public static void RemoveAfterDrop(IReadOnlyList<CollectionDragItem> originals, IList? target, int? targetIndex, int insertedCount,
         Action<IList, IReadOnlyList<int>>? remove = null, bool replaced = false)
@@ -31,7 +61,7 @@ internal static class CollectionRemoval
         {
             if (!ReferenceEquals(source, target) || insertedCount <= 0)
             {
-                Remove(source, group, index => index, _ => false, remove ?? RemoveFromHighest);
+                Remove(source, group, index => index, _ => false, remove ?? RemoveOrEmpty);
                 continue;
             }
 
@@ -40,7 +70,7 @@ internal static class CollectionRemoval
             Remove(source, group,
                 index => index >= start ? index + shift : index,
                 index => index >= start && index < start + insertedCount,
-                remove ?? RemoveFromHighest);
+                remove ?? RemoveOrEmpty);
         }
     }
 
@@ -50,7 +80,19 @@ internal static class CollectionRemoval
     public static void RemoveDroppedOutside(IReadOnlyList<CollectionDragItem> originals, Action<IList, IReadOnlyList<int>>? remove = null)
     {
         foreach (var (source, group) in GroupByCollection(originals))
-            Remove(source, group, index => index, _ => false, remove ?? RemoveFromHighest);
+            Remove(source, group, index => index, _ => false, remove ?? RemoveOrEmpty);
+    }
+
+    /// <summary>
+    /// Empties the slots at <paramref name="indexes"/> of a fixed-size <paramref name="collection"/>, and otherwise removes them with
+    /// <see cref="RemoveFromHighest"/>.
+    /// </summary>
+    public static void RemoveOrEmpty(IList collection, IReadOnlyList<int> indexes)
+    {
+        if (collection.IsFixedSize)
+            Empty(collection, indexes);
+        else
+            RemoveFromHighest(collection, indexes);
     }
 
     /// <summary>
@@ -65,7 +107,7 @@ internal static class CollectionRemoval
 
     private static IEnumerable<(IList Source, IEnumerable<CollectionDragItem> Originals)> GroupByCollection(IReadOnlyList<CollectionDragItem> originals) =>
         originals
-            .Where(x => x.Collection is not null && CanChange(x.Collection))
+            .Where(x => x.Collection is not null && CanRemoveFrom(x.Collection))
             .GroupBy(x => (object)x.Collection!, ReferenceEqualityComparer.Instance)
             .Select(g => ((IList)g.Key, (IEnumerable<CollectionDragItem>)g));
 

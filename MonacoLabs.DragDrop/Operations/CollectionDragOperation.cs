@@ -248,10 +248,11 @@ public class CollectionDragOperation : DragOperationBase
     }
 
     /// <summary>
-    /// On a Move, removes every original from its collection, checking each recorded index before trusting it, or with <see cref="SwapOnDrop"/>
-    /// puts the item a one-item drop replaced in the original's place. Read-only and fixed-size collections are skipped with a warning, and nothing
-    /// is removed when the target already moved the items within their collection. When the drop landed in the attached control, the dragged
-    /// items that were selected are selected again where they landed.
+    /// On a Move, removes every original from its collection, checking each recorded index before trusting it, or empties its slot in a
+    /// fixed-size list. With <see cref="SwapOnDrop"/>, a one-item drop onto any target that replaced something puts the replaced item in the
+    /// original's place instead. Collections the originals can't leave are skipped with a warning, and nothing is removed when the target already
+    /// moved the items within their collection. When the drop landed in the attached control, the dragged items that were selected are selected
+    /// again where they landed.
     /// </summary>
     public override void DropCompleted(DragDropEffects effect, DragInfo dragInfo, DropInfo dropInfo)
     {
@@ -261,24 +262,25 @@ public class CollectionDragOperation : DragOperationBase
             return;
 
         var drop = dropInfo as CollectionDropInfo;
-        var swap = SwapOnDrop && drop is { IsReplace: true } && collectionDragInfo.Items.Count == 1;
+        var swap = SwapOnDrop && dropInfo.IsReplace && collectionDragInfo.Items.Count == 1;
         var removedBeforeTarget = 0;
         if (drop is not { MovedWithinCollection: true })
         {
             WarnUnchangeable(collectionDragInfo.Items);
             CollectionRemoval.RemoveAfterDrop(collectionDragInfo.Items, drop?.TargetCollection, drop?.TargetIndex, drop?.TargetCount ?? 0, (collection, indexes) =>
             {
-                if (swap)
+                // Swapping in nothing would put a null into a list that can shrink instead
+                if (swap && (dropInfo.ReplacedPayload is not null || collection.IsFixedSize))
                 {
-                    collection[indexes[0]] = drop!.ReplacedPayload;
+                    collection[indexes[0]] = dropInfo.ReplacedPayload;
                     return;
                 }
 
-                if (ReferenceEquals(collection, drop?.TargetCollection) && drop.TargetIndex is int target)
+                if (ReferenceEquals(collection, drop?.TargetCollection) && drop.TargetIndex is int target && !collection.IsFixedSize)
                     removedBeforeTarget = indexes.Count(x => x < target);
 
-                RemoveOriginals(collection, indexes);
-            }, replaced: drop is { IsReplace: true });
+                RemoveOrEmpty(collection, indexes);
+            }, replaced: dropInfo.IsReplace);
         }
 
         if (drop is { TargetCollection: { } landed, TargetIndex: int index } && IsInAttachedControl(drop.HoveredControl))
@@ -336,7 +338,8 @@ public class CollectionDragOperation : DragOperationBase
     }
 
     /// <summary>
-    /// Removes every original from its collection. Read-only and fixed-size collections are skipped with a warning.
+    /// Removes every original from its collection, or empties its slot in a fixed-size list. Collections the originals can't leave are skipped
+    /// with a warning.
     /// </summary>
     protected override void OnDroppedOutside(DragInfo dragInfo)
     {
@@ -344,7 +347,7 @@ public class CollectionDragOperation : DragOperationBase
             return;
 
         WarnUnchangeable(collectionDragInfo.Items);
-        CollectionRemoval.RemoveDroppedOutside(collectionDragInfo.Items, RemoveOriginals);
+        CollectionRemoval.RemoveDroppedOutside(collectionDragInfo.Items, RemoveOrEmpty);
     }
 
     /// <summary>
@@ -354,12 +357,20 @@ public class CollectionDragOperation : DragOperationBase
     /// <remarks>Override it to remove a large drag's originals in one batch, such as one compaction pass with a single Reset.</remarks>
     protected virtual void RemoveOriginals(IList collection, IReadOnlyList<int> indexes) => CollectionRemoval.RemoveFromHighest(collection, indexes);
 
+    private void RemoveOrEmpty(IList collection, IReadOnlyList<int> indexes)
+    {
+        if (collection.IsFixedSize)
+            CollectionRemoval.RemoveOrEmpty(collection, indexes);
+        else
+            RemoveOriginals(collection, indexes);
+    }
+
     private void WarnUnchangeable(IReadOnlyList<CollectionDragItem> originals)
     {
         foreach (var collection in CollectionRemoval.UnchangeableCollections(originals))
         {
             Logger.TryGet(LogEventLevel.Warning, LogArea)?.Log(this,
-                "Moved items were not removed from {Collection}, which is read-only or fixed-size; remove them in PayloadCommand", collection);
+                "Moved items were not removed from {Collection}, which is read-only, or fixed-size with items that can't be null; remove them in PayloadCommand", collection);
         }
     }
 }

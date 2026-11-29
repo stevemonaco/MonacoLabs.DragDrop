@@ -93,20 +93,20 @@ public class CollectionDragTests
     public void AMoveNeverRemovesFromAnUnchangeableCollectionAndLogsAWarning()
     {
         var readOnly = new ReadOnlyObservableCollection<string>(["a", "b"]);
-        string[] fixedSize = ["c", "d"];
+        int[] fixedSize = [3, 4];
         var operation = new CollectionDragOperation();
         var info = new CollectionDragInfo
         {
             DragOperation = operation,
             Formats = ["app:default"],
-            Items = [new CollectionDragItem("b", readOnly, 1, null), new CollectionDragItem("d", fixedSize, 1, null)]
+            Items = [new CollectionDragItem("b", readOnly, 1, null), new CollectionDragItem(4, fixedSize, 1, null)]
         };
         using var log = RecordingLogSink.Install();
 
         operation.DropCompleted(DragDropEffects.Move, info, new DropInfo { HoveredControl = new Border(), DragEventArgs = null! });
 
         Assert.Equal(["a", "b"], readOnly);
-        Assert.Equal(["c", "d"], fixedSize);
+        Assert.Equal([3, 4], fixedSize);
         Assert.Equal(2, log.Entries.Count(x => x.Area == "DragDrop" && x.Level == LogEventLevel.Warning && ReferenceEquals(x.Source, operation)));
     }
 
@@ -174,18 +174,33 @@ public class CollectionDragTests
     public void AMoveOutOfAnUnchangeableCollectionNeverCallsTheRemovalCall()
     {
         var readOnly = new ReadOnlyObservableCollection<string>(["a", "b"]);
-        string[] fixedSize = ["c", "d"];
+        int[] fixedSize = [3, 4];
         var operation = new RemovalRecordingDragOperation();
         var info = new CollectionDragInfo
         {
             DragOperation = operation,
             Formats = ["app:default"],
-            Items = [new CollectionDragItem("b", readOnly, 1, null), new CollectionDragItem("d", fixedSize, 1, null)]
+            Items = [new CollectionDragItem("b", readOnly, 1, null), new CollectionDragItem(4, fixedSize, 1, null)]
         };
 
         operation.DropCompleted(DragDropEffects.Move, info, new DropInfo { HoveredControl = new Border(), DragEventArgs = null! });
 
         Assert.Empty(operation.Calls);
+    }
+
+    [AvaloniaFact]
+    public void AMoveOutOfAFixedSizeListEmptiesTheSlotWithoutTheRemovalCallOrAWarning()
+    {
+        string?[] slots = ["a", "b", "c"];
+        var operation = new RemovalRecordingDragOperation();
+        var info = new CollectionDragInfo { DragOperation = operation, Formats = ["app:default"], Items = [new CollectionDragItem("b", slots, 1, null)] };
+        using var log = RecordingLogSink.Install();
+
+        operation.DropCompleted(DragDropEffects.Move, info, new DropInfo { HoveredControl = new Border(), DragEventArgs = null! });
+
+        Assert.Equal(["a", null, "c"], slots.AsEnumerable());
+        Assert.Empty(operation.Calls);
+        Assert.DoesNotContain(log.Entries, x => x.Area == "DragDrop");
     }
 
     [AvaloniaFact]

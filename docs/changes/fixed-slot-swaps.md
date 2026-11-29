@@ -23,7 +23,7 @@ Prompted by two backlog candidates: replace into fixed-size lists, and `SwapOnDr
 
 **List to single value or slot.** The collection drag side swaps on any `DropInfo` whose `IsReplace` is true, not only on a `CollectionDropInfo`: with `SwapOnDrop` and a Move of one item, the replaced value takes the original's place in the list.
 
-**Sample:** a loadout section on the Drop onto page: an 8-slot hotbar bound to an array (a horizontal `ListBox` in `Onto` mode with `Replace`), an inventory list, and an equipped-weapon slot (`ItemDropOperation`). Items move and swap between all three, and dragging a hotbar item onto empty inventory space leaves its slot empty.
+**Sample:** a loadout section on the Drop onto page: an 8-slot hotbar (a horizontal `ListBox` in `Onto` mode with `Replace`), an inventory list, and an equipped slot (`ItemDropOperation`). Items move and swap between all three, and dragging a hotbar item onto empty inventory space leaves its slot empty. The hotbar is bound to a `SlotCollection<T>`, a fixed-size list that notifies: changed during implementation, because an array raises no change notifications, so a `ListBox` bound to one never shows a swap. The library treats both the same. The sample allows only Move; Copy onto an item is covered by DD-COLLECTION-081's tests.
 
 **What does not change:** inserts into fixed-size lists, read-only collections, swaps between two changeable lists, and the slot operations' own swap (DD-SURFACE-004).
 
@@ -32,6 +32,7 @@ Prompted by two backlog candidates: replace into fixed-size lists, and `SwapOnDr
 - **Fixed-size isn't read-only.** `IList.IsFixedSize` without `IsReadOnly` means the indexer works, and replacing keeps the size. Reason: arrays are the natural backing for slots, and DD-COLLECTION-048 grouped the two flags only because both break `Insert`. Rejected: requiring an `ObservableCollection` of nullable slots (works, but makes apps model fixed slots as a resizable list).
 - **Emptying a fixed slot writes null.** Reason: the slot keeps its position, and null is how the library already represents an empty single value and an empty slot. Value-type elements (`int[]`) have no null; see Open questions.
 - **The drag side reads `DropInfo.IsReplace`.** Reason: every target kind reports a replace the same way now, so the list's drag side no longer needs to know what kind of target it dropped on (DD-COLLECTION, "The drag side removes the payload": the source doesn't depend on the target's type).
+- **A swap with nothing removes from a list that can shrink.** Added during implementation: swapping onto an empty single value or slot would otherwise put null into an inventory list. A fixed-size list gets the null, which empties the slot.
 
 ## Spec changes
 
@@ -40,7 +41,8 @@ Prompted by two backlog candidates: replace into fixed-size lists, and `SwapOnDr
 - Changed DD-COLLECTION-048: `CanTransfer` is also true over an item in `OntoAction` `Replace` when the location's collection is fixed-size but not read-only.
 - Changed DD-COLLECTION-054: removal still never changes a read-only collection, but for a fixed-size, writable one it writes null at the picked index instead of removing, and doesn't log.
 - Changed DD-COLLECTION-083: "completes with a `DropInfo` whose `IsReplace` is true", any target kind.
-- Edge cases: the fixed-size line is replaced by the new behavior. Swapping with an empty single value puts null in the list.
+- Added DD-COLLECTION-089, the manual check.
+- Edge cases: the fixed-size line is replaced by the new behavior; value-type lists; swapping with an empty place.
 
 **DD-DROP** (drop-target.md): changed DD-DROP-040 to exclude only read-only collections.
 
@@ -58,5 +60,4 @@ Prompted by two backlog candidates: replace into fixed-size lists, and `SwapOnDr
 
 ## Open questions
 
-- **Value-type slots.** Writing null into an `int[]` throws. Empty such slots with `default` (`0`, which may be a real value), or keep today's behavior for them (no transfer, a Warning) and document nullable element types? Recommended: keep today's behavior. An array of `int?` or of a reference type has an unambiguous empty slot.
-- **Sample placement.** A loadout section on the Drop onto page, or a new page? A new page would add a thirteenth tab, which is why the Drop onto page is suggested.
+- None. Value-type lists keep today's behavior (no transfer of a Move, a Warning), and the sample is on the Drop onto page.

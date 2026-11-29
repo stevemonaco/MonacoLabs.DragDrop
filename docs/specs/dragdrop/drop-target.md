@@ -93,8 +93,8 @@ depends:
   - Tests: `DropTargetTests.AParameterConverterShapesWhatThePayloadCommandSees`, `DropTargetTests.AConverterReturningDoNothingCountsAsACommandThatCannotExecute`
 - **DD-DROP-039** (inherited) — When `CanTransfer` is not overridden, it shall be false; a single-value target shall return true, except as DD-DROP-040 says.
   - Tests: `DropTargetTests.ABaseSubclassWithoutACommandShowsAndReportsNone`, `DropTargetTests.ATransferringTargetAcceptsDragsItsCommandCannotExecute`
-- **DD-DROP-040** — For a Move whose drag carries an original in a read-only or fixed-size collection, the single-value and collection targets' `CanTransfer` shall be false and their transfer step shall transfer nothing, so the drop is valid only where `PayloadCommand` can execute it, and a Copy (DD-EFFECTS modifiers) still transfers.
-  - Tests: `ItemDropTests.AMoveOutOfAReadOnlyListIsNotTransferred`, `CollectionDropTests.AMoveOutOfAReadOnlySourceIsInvalidWithoutACommand`, `CollectionDropTests.ACopyOutOfAReadOnlySourceIsInserted`, `CollectionDropTests.ACommandOnlyMoveOutOfAReadOnlySourceRunsTheCommand`, `EndToEndTests.MovingOutOfAReadOnlySourceNeverDuplicates`
+- **DD-DROP-040** — For a Move whose drag carries an original in a collection the drag side can't take it out of (a read-only one, or a fixed-size one whose items can't be null, DD-COLLECTION-054), the single-value and collection targets' `CanTransfer` shall be false and their transfer step shall transfer nothing, so the drop is valid only where `PayloadCommand` can execute it, and a Copy (DD-EFFECTS modifiers) still transfers.
+  - Tests: `ItemDropTests.AMoveOutOfAReadOnlyListIsNotTransferred`, `CollectionDropTests.AMoveOutOfAReadOnlySourceIsInvalidWithoutACommand`, `CollectionDropTests.ACopyOutOfAReadOnlySourceIsInserted`, `CollectionDropTests.ACommandOnlyMoveOutOfAReadOnlySourceRunsTheCommand`, `EndToEndTests.MovingOutOfAReadOnlySourceNeverDuplicates`, `CollectionDropTests.AMoveOutOfAFixedSizeSourceIsTransferredAndEmptiesTheSlot`, `CollectionDropTests.AMoveOutOfAnArrayOfValuesIsStillInvalidWithoutACommand`
 
 ### Hover feedback
 

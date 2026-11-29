@@ -1,12 +1,14 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Controls.Templates;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.VisualTree;
+using System.Collections.ObjectModel;
 using Xunit;
 
 namespace MonacoLabs.DragDrop.Tests;
@@ -214,6 +216,22 @@ public class SurfaceTests
         Assert.Equal(DragDropEffects.Move, effect);
         Assert.Equal(2, Assert.IsType<SlotDropInfo>(dropInfo).Slot);
         Assert.False(dropInfo.IsReplace);
+    }
+
+    [AvaloniaFact]
+    public void SwappingAListItemOntoAnOccupiedSlotTradesThem()
+    {
+        var items = new ObservableCollection<string> { "Lime", "Navy" };
+        var list = new ListBox { ItemsSource = items, Width = 100, Height = 100, ItemTemplate = new FuncDataTemplate<string>((_, _) => new TextBlock { Height = 30 }) };
+        DragDrop.SetDragOperation(list, new CollectionDragOperation { SourceCollection = items, SwapOnDrop = true });
+        var strip = new CellStrip("Red", null);
+        DragDrop.SetDropOperation(strip, new StripDropOperation());
+        var window = Show(list, strip);
+
+        window.MouseDrag(window.PointIn(list.ContainerFromIndex(0)!), window.PointIn(strip, new Point(20, 20)));
+
+        Assert.Equal(["Lime", null], strip.Cells.AsEnumerable());
+        Assert.Equal(["Red", "Navy"], items);
     }
 
     private static Window Show(params Control[] controls)

@@ -22,6 +22,14 @@
         <Style Selector="Border.swatch > TextBlock">
             <Setter Property="Foreground" Value="White" />
         </Style>
+        <Style Selector="ListBox.hotbar ListBoxItem">
+            <Setter Property="Width" Value="76" />
+            <Setter Property="Height" Value="40" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Background" Value="{DynamicResource TileBackgroundBrush}" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="VerticalContentAlignment" Value="Stretch" />
+        </Style>
         <!--  The window has :drag-app-message while an app:message drag runs, so the hint shows only for messages, not ranks  -->
         <Style Selector="Border.mail-hint">
             <Setter Property="IsVisible" Value="False" />
@@ -61,7 +69,7 @@
         </DataTemplate>
     </UserControl.DataTemplates>
 
-    <Grid ColumnDefinitions="*,20,*">
+    <Grid ColumnDefinitions="*,20,*" RowDefinitions="*,20,Auto">
         <!--  Mail triage: the folders take drops onto them (Onto + Command)  -->
         <Border Classes="card">
             <Grid RowDefinitions="Auto,*,Auto" RowSpacing="12">
@@ -234,6 +242,117 @@
                         x:Name="rankRejection"
                         Text="{Binding #ranking.((cdd:RankingDropOperation)(dd:DragDrop.DropOperation)).ErrorMessage}"
                         TextWrapping="Wrap" />
+                </Border>
+            </Grid>
+        </Border>
+        <!--  Loadout: the hotbar is a fixed-size list (SlotCollection), so drops onto its slots replace and moves out of it empty the slot; SwapOnDrop everywhere  -->
+        <Border
+            Grid.Row="2"
+            Grid.ColumnSpan="3"
+            Classes="card">
+            <Grid
+                ColumnDefinitions="Auto,24,*,24,160"
+                RowDefinitions="Auto,Auto"
+                RowSpacing="12">
+                <TextBlock Classes="card-title" Text="Hotbar" />
+                <ListBox
+                    Grid.Row="1"
+                    VerticalAlignment="Top"
+                    Classes="hotbar"
+                    ItemsSource="{Binding Hotbar}">
+                    <ListBox.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal" Spacing="4" />
+                        </ItemsPanelTemplate>
+                    </ListBox.ItemsPanel>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:GearViewModel">
+                            <Border Background="{Binding Fill}" Classes="swatch">
+                                <TextBlock Text="{Binding Name}" />
+                            </Border>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                    <dd:DragDrop.DragOperation>
+                        <dd:CollectionDragOperation
+                            Formats="app:gear"
+                            SourceCollection="{Binding Hotbar}"
+                            SwapOnDrop="True" />
+                    </dd:DragDrop.DragOperation>
+                    <dd:DragDrop.DropOperation>
+                        <dd:CollectionDropOperation
+                            AcceptedFormats="app:gear"
+                            DropMode="Onto"
+                            OntoAction="Replace"
+                            TargetCollection="{Binding Hotbar}" />
+                    </dd:DragDrop.DropOperation>
+                </ListBox>
+
+                <TextBlock
+                    Grid.Column="2"
+                    Classes="card-title"
+                    Text="Inventory" />
+                <ListBox
+                    Grid.Row="1"
+                    Grid.Column="2"
+                    MinHeight="48"
+                    ItemsSource="{Binding Inventory}"
+                    ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                    <ListBox.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel ItemSpacing="4" LineSpacing="4" />
+                        </ItemsPanelTemplate>
+                    </ListBox.ItemsPanel>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:GearViewModel">
+                            <Border Background="{Binding Fill}" Classes="swatch">
+                                <TextBlock Text="{Binding Name}" />
+                            </Border>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                    <dd:DragDrop.DragOperation>
+                        <dd:CollectionDragOperation
+                            Formats="app:gear"
+                            SourceCollection="{Binding Inventory}"
+                            SwapOnDrop="True" />
+                    </dd:DragDrop.DragOperation>
+                    <dd:DragDrop.DropOperation>
+                        <dd:CollectionDropOperation AcceptedFormats="app:gear" TargetCollection="{Binding Inventory}" />
+                    </dd:DragDrop.DropOperation>
+                </ListBox>
+
+                <TextBlock
+                    Grid.Column="4"
+                    Classes="card-title"
+                    Text="Equipped" />
+                <Border
+                    Grid.Row="1"
+                    Grid.Column="4"
+                    VerticalAlignment="Top"
+                    Classes="slot"
+                    Classes.filled="{Binding Equipped, Converter={x:Static ObjectConverters.IsNotNull}}">
+                    <dd:DragDrop.DragOperation>
+                        <dd:ItemDragOperation
+                            Formats="app:gear"
+                            Payload="{Binding Equipped}"
+                            SwapOnDrop="True" />
+                    </dd:DragDrop.DragOperation>
+                    <dd:DragDrop.DropOperation>
+                        <dd:ItemDropOperation AcceptedFormats="app:gear" PayloadTarget="{Binding Equipped}" />
+                    </dd:DragDrop.DropOperation>
+                    <Panel>
+                        <Rectangle Classes="slot-outline" />
+                        <TextBlock
+                            Classes="slot-hint"
+                            IsVisible="{Binding Equipped, Converter={x:Static ObjectConverters.IsNull}}"
+                            Text="Drop gear here" />
+                        <Border
+                            Margin="10"
+                            Background="{Binding Equipped.Fill}"
+                            Classes="swatch"
+                            IsVisible="{Binding Equipped, Converter={x:Static ObjectConverters.IsNotNull}}">
+                            <TextBlock Text="{Binding Equipped.Name}" />
+                        </Border>
+                    </Panel>
                 </Border>
             </Grid>
         </Border>

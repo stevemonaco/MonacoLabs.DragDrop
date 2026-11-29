@@ -195,7 +195,7 @@ public partial class CollectionDropOperation : DropOperationBase
         if (!CanTransfer(e) || DropLocation is not { } location)
             return null;
 
-        if (IsOntoItem && OntoAction == OntoAction.Replace && location.Index is int replacedIndex)
+        if (IsReplacingItem && location.Index is int replacedIndex)
         {
             var replaced = location.Collection[replacedIndex];
             location.Collection[replacedIndex] = values[0];
@@ -261,14 +261,17 @@ public partial class CollectionDropOperation : DropOperationBase
 
     /// <summary>
     /// True when <see cref="TransfersPayload"/> is true and there is a <see cref="DropLocation"/> whose collection is neither read-only nor fixed-size,
-    /// unless the drop is a Move out of such a collection, whose original the source can't remove, or a drop onto an item with <see cref="OntoAction"/> <c>Command</c>.
+    /// or, for a drop onto an item with <see cref="OntoAction"/> <c>Replace</c>, isn't read-only. False for a Move out of a collection the source
+    /// can't remove the original from, and for a drop onto an item with <see cref="OntoAction"/> <c>Command</c>.
     /// </summary>
     protected override bool CanTransfer(DragEventArgs e) =>
         TransfersPayload
         && DropLocation is { } location
-        && CollectionRemoval.CanChange(location.Collection)
+        && (CollectionRemoval.CanChange(location.Collection) || (IsReplacingItem && CollectionRemoval.CanReplaceIn(location.Collection)))
         && !MovesOutOfUnchangeableCollection(e)
         && !(IsOntoItem && OntoAction == OntoAction.Command);
+
+    private bool IsReplacingItem => IsOntoItem && OntoAction == OntoAction.Replace;
 
     // Nothing lands at an item a drop went onto, so removal shifts no index for it
     private protected override DropInfo CreateUntransferredDropInfo(DragEventArgs e, IReadOnlyList<object> values) =>
@@ -329,7 +332,7 @@ public partial class CollectionDropOperation : DropOperationBase
         base.OnValidateHover(e) && !IsOntoADraggedItem(e) && !ReplacesWithSeveral(e) && CanDropAtLocation(e);
 
     private bool ReplacesWithSeveral(DragEventArgs e) =>
-        IsOntoItem && OntoAction == OntoAction.Replace && TryGetPayloads<object>(e, out var payloads) && payloads.Count > 1;
+        IsReplacingItem && TryGetPayloads<object>(e, out var payloads) && payloads.Count > 1;
 
     private bool IsOntoADraggedItem(DragEventArgs e)
     {

@@ -1216,6 +1216,51 @@ public class CollectionDropTests
     }
 
     [AvaloniaFact]
+    public void AFixedSizeListTakesAReplaceButNoInsert()
+    {
+        string[] items = ["a", "b", "c"];
+        var operation = new CollectionDropOperation { TargetCollection = items, DropMode = DropMode.InsertOrOnto, OntoAction = OntoAction.Replace };
+        var (window, list) = ShowList(operation, items);
+        using var drag = window.SimulateDrag(DragData.For(new CollectionDragOperation(), "x"));
+
+        Assert.Equal(DragDropEffects.None, drag.Enter(window.PointIn(Container(list, 1), new Point(10, 2))));
+        Assert.Equal(DragDropEffects.Move, drag.Over(window.PointIn(Container(list, 1))));
+        Assert.Equal(DragDropEffects.Move, drag.Drop(window.PointIn(Container(list, 1))));
+
+        Assert.Equal(["a", "x", "c"], items);
+    }
+
+    [AvaloniaFact]
+    public void AMoveOutOfAFixedSizeSourceIsTransferredAndEmptiesTheSlot()
+    {
+        var items = new List<string> { "a" };
+        string?[] source = ["x"];
+        var (window, list) = ShowList(new CollectionDropOperation { TargetCollection = items }, items);
+        using var drag = window.SimulateDrag(DragData.For(new CollectionDragOperation { SourceCollection = source }, "x"));
+
+        Assert.Equal(DragDropEffects.Move, drag.Enter(Top(window, Container(list, 0))));
+        Assert.Equal(DragDropEffects.Move, drag.Drop(Top(window, Container(list, 0))));
+
+        Assert.Equal(["x", "a"], items);
+        Assert.Equal([null], source.AsEnumerable());
+    }
+
+    [AvaloniaFact]
+    public void AMoveOutOfAnArrayOfValuesIsStillInvalidWithoutACommand()
+    {
+        var items = new List<int> { 1 };
+        int[] source = [2];
+        var (window, list) = ShowList(new CollectionDropOperation { TargetCollection = items }, items);
+        using var drag = window.SimulateDrag(DragData.For(new CollectionDragOperation { SourceCollection = source }, 2));
+
+        Assert.Equal(DragDropEffects.None, drag.Enter(Top(window, Container(list, 0))));
+        Assert.Equal(DragDropEffects.None, drag.Drop(Top(window, Container(list, 0))));
+
+        Assert.Equal([1], items);
+        Assert.Equal([2], source);
+    }
+
+    [AvaloniaFact]
     public void AMoveOutOfAReadOnlySourceIsInvalidWithoutACommand()
     {
         var items = new List<string> { "a" };

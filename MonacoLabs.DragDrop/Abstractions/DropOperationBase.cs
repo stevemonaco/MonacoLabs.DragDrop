@@ -323,7 +323,7 @@ public abstract partial class DropOperationBase : AvaloniaObject, IDropOperation
     private protected bool MovesOutOfUnchangeableCollection(DragEventArgs e) =>
         GetDropEffect(e) == DragDropEffects.Move
         && TryGetDragInfo<CollectionDragInfo>(e, out var dragInfo)
-        && dragInfo.Items.Any(x => x.Collection is { } collection && !CollectionRemoval.CanChange(collection));
+        && dragInfo.Items.Any(x => x.Collection is { } collection && !CollectionRemoval.CanRemoveFrom(collection));
 
     private protected virtual DropInfo CreateUntransferredDropInfo(DragEventArgs e, IReadOnlyList<object> values) => new()
     {
