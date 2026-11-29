@@ -24,15 +24,21 @@ public partial class TreeDropOperation : CollectionDropOperation
     /// </summary>
     protected override bool TransfersPayload => true;
 
-    private protected override void UpdateFeedback(DragEventArgs e)
+    /// <summary>
+    /// Also starts or cancels the hover expand of the node under the pointer.
+    /// </summary>
+    protected override void OnUpdateFeedback(DragEventArgs e)
     {
-        base.UpdateFeedback(e);
+        base.OnUpdateFeedback(e);
         UpdateHoverExpand();
     }
 
-    private protected override void ClearFeedback()
+    /// <summary>
+    /// Also cancels a pending hover expand.
+    /// </summary>
+    protected override void OnClearFeedback()
     {
-        base.ClearFeedback();
+        base.OnClearFeedback();
         CancelHoverExpand();
     }
 

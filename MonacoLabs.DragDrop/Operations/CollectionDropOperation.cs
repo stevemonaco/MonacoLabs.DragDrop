@@ -51,15 +51,21 @@ public partial class CollectionDropOperation : DropOperationBase
 
     private protected override void OnAttached() => ItemDropAdorner ??= new DropInsertionAdorner();
 
-    private protected override void ResolveHover(DragEventArgs e)
+    /// <summary>
+    /// Resolves <see cref="HoveredContainer"/>, <see cref="HoveredOffset"/> and <see cref="DropLocation"/>.
+    /// </summary>
+    protected override void OnResolveHover(DragEventArgs e)
     {
         UpdateHoveredContainer(e);
         DropLocation = ResolveDropLocation();
     }
 
-    private protected override void UpdateFeedback(DragEventArgs e)
+    /// <summary>
+    /// Also updates <see cref="ItemDropAdorner"/>, the hovered container's pseudo-classes and auto-scroll.
+    /// </summary>
+    protected override void OnUpdateFeedback(DragEventArgs e)
     {
-        base.UpdateFeedback(e);
+        base.OnUpdateFeedback(e);
 
         if (ItemDropAdorner is not null)
             ItemDropAdorner.IsDropValid = IsDropValid;
@@ -73,14 +79,17 @@ public partial class CollectionDropOperation : DropOperationBase
     // A valid drop onto an item is outlined on the item alone; a rejection keeps the target's error highlight and its message
     private protected override bool ShowsDropAdorner => !(IsDropValid && IsOntoItem);
 
-    private protected override void ClearFeedback()
+    /// <summary>
+    /// Also clears the hovered container, auto-scroll and <see cref="DropLocation"/>.
+    /// </summary>
+    protected override void OnClearFeedback()
     {
         ClearHoveredContainer();
         StopAutoScroll();
         _autoScrollViewer = null;
         DropLocation = null;
         _targetIndexes.Clear();
-        base.ClearFeedback();
+        base.OnClearFeedback();
     }
 
     // Avalonia 12.2 (#22002) scrolls to a shifted selection anchor before the panel sees the insert, leaving a stale container
@@ -313,7 +322,11 @@ public partial class CollectionDropOperation : DropOperationBase
         return targetIndex;
     }
 
-    private protected override bool CanDropStructurally(DragEventArgs e) => !IsOntoADraggedItem(e) && !ReplacesWithSeveral(e) && CanDropAtLocation(e);
+    /// <summary>
+    /// Rejects drops onto a dragged item and replaces by several payloads, then runs <see cref="CanDropAtLocation"/>.
+    /// </summary>
+    protected override bool OnValidateHover(DragEventArgs e) =>
+        base.OnValidateHover(e) && !IsOntoADraggedItem(e) && !ReplacesWithSeveral(e) && CanDropAtLocation(e);
 
     private bool ReplacesWithSeveral(DragEventArgs e) =>
         IsOntoItem && OntoAction == OntoAction.Replace && TryGetPayloads<object>(e, out var payloads) && payloads.Count > 1;

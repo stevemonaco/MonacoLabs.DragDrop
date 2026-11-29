@@ -21,9 +21,9 @@ Prompted by the review of 2026-11-26: a tilemap grid sample is required, and an 
 
 Three layers, each usable without the next.
 
-**1. The hover steps become protected.** `DropOperationBase` exposes the steps every target runs (names open): resolving the hover, the structural check, updating and clearing feedback. They keep their order (DD-DROP's flow); the collection and tree targets become ordinary users of them.
+**1. The hover steps become protected.** `DropOperationBase` exposes the steps every target runs: resolving the hover (`OnResolveHover`), the structural check (`OnValidateHover`), updating and clearing feedback (`OnUpdateFeedback`, `OnClearFeedback`). They keep their order (DD-DROP's flow); the collection and tree targets become ordinary users of them.
 
-**2. Slot operations.** A *slot* is an app-defined object naming a place on the surface: a cell coordinate, a seat, a time slot. A pair of operations (names open: `SlotDragOperation` / `SlotDropOperation`) is overridden with:
+**2. Slot operations.** A *slot* is an app-defined object naming a place on the surface: a cell coordinate, a seat, a time slot. A pair of operations, `SlotDragOperation` / `SlotDropOperation`, is overridden with:
 
 | Drag side | Drop side |
 |---|---|
@@ -36,7 +36,7 @@ The drop target outlines the slot's bounds with a new `DropRegionAdorner` (a sty
 
 **3. Free placement.**
 - `DragInfo` and `DropEventArgs` carry the **grab offset**: the press point relative to the drag visual (or to the slot's bounds), so the dropped object's top-left is `Position - GrabOffset`.
-- A drop target can show a **placement preview** instead of the floating preview while the drag is over it: an override (name open, `ResolvePlacement(position, grabOffset)`) returns the rectangle where the object would land, after snapping or clamping, and the session draws the preview `CreateDragPreview` built there. The floating preview reappears when the pointer leaves the target.
+- A drop target can show a **placement preview** instead of the floating preview while the drag is over it: an override, `ResolvePlacement(position, grabOffset)`, returns the rectangle where the object would land, after snapping or clamping, and the session draws the preview `CreateDragPreview` built there. The floating preview reappears when the pointer leaves the target.
 
 **Samples** (both required by this change):
 - **`TilemapPage` ("Tilemap"):** a level editor. A `TileMapView` control renders a 16×12 map itself, with no child per cell, from a view model holding the tiles. A palette strip drags tiles onto cells (Copy, paints). A cell drags onto another cell (Move, swaps when the target is occupied), and dragging a tile off the map erases it (`RemoveOnDropOutside`). `CanDropAt` rejects a building on water with a message. The hovered cell is outlined by `DropRegionAdorner`.
@@ -52,6 +52,9 @@ The drop target outlines the slot's bounds with a new `DropRegionAdorner` (a sty
 - **Placement preview replaces the floating preview over its target.** Reason: two previews (one at the pointer, one at the snapped spot) is confusing; the snapped one is where the object will actually land.
 - **Paste stays in the sample.** Reason: clipboard handling isn't drag and drop; the library's part is placing what arrives, whether pasted, dropped from another app or dragged within the canvas.
 - **Both samples ship.** Reason: they exercise different halves, discrete slots and continuous placement. Either alone would leave one half unproven.
+- **Names.** Agreed 2026-11-29: the hover steps are `OnResolveHover`, `OnValidateHover`, `OnUpdateFeedback` and `OnClearFeedback`; the slot operations are `SlotDragOperation` / `SlotDropOperation` with `ResolveSlot` and `GetSlotBounds`; the placement hook is `ResolvePlacement`, and the grab point is `GrabOffset`, matching `CreateDragPreview`'s parameter. Rejected: the internal step names, `Surface…` and `Region…` operations, `GetPlacementBounds` and `GrabPoint`.
+- **Drags within one control use the platform drag loop.** Agreed 2026-11-29. Moving the editor's layer is a drag like any other (cursor effects, Esc cancels, the placement preview). Rejected: a capture-based move inside one control, a second drag path to spec and test.
+- **The editor pastes bitmaps.** Avalonia 12.2 reads them from the clipboard (`IClipboard.TryGetBitmapAsync`, `DataFormat.Bitmap`); the manual check confirms it on Win32.
 
 ## Spec changes
 
@@ -71,7 +74,7 @@ ARCHITECTURE §5 and CLAUDE.md: the two pages and the slot operations.
 
 Each task first writes the listed tests and confirms they fail, then changes the code, updates the spec and cites the tests.
 
-1. **Protected hover steps.** Expose and document them; the existing suite stays green.
+1. ~~**Protected hover steps.**~~ Done: DD-DROP-047, the decisions "The hover steps are protected" and "The hover steps take the `On` prefix", an edge case (an override that skips the base), and DD-COLLECTION-023 now names `OnValidateHover`. The collection and tree targets override them as protected members; `ShowsDropAdorner`, `BeginCompleteDrop` and the other internal steps stay `private protected`. The collection's `OnValidateHover` combines with the base's.
    - `DropTargetTests.ACustomHoverStepRunsBeforeValidationOnEveryEvent`
 2. **Grab offset.**
    - `EndToEndTests.TheDropSeesWhereTheDraggedVisualWasGrabbed`
@@ -95,6 +98,4 @@ Each task first writes the listed tests and confirms they fail, then changes the
 
 ## Open questions
 
-- **Names** for the protected steps, the slot operations, `GetSlotBounds`, `ResolvePlacement` and the grab offset property.
-- **Dragging within one control.** Moving the image layer inside the canvas goes through the platform drag loop (cursor effects, Esc cancels), as every drag does today. Confirm that is acceptable for the editor, or whether a capture-based move inside one control belongs in this change.
-- **Clipboard images.** Confirm Avalonia 12 reads bitmaps from the clipboard on Win32; if not, the editor's paste takes image files and paths only.
+None. Settled 2026-11-29: the names (see Decisions), the platform drag loop for drags within one control, and clipboard bitmaps.

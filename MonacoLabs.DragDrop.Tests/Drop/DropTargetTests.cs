@@ -118,6 +118,22 @@ public class DropTargetTests
     }
 
     [AvaloniaFact]
+    public void ACustomHoverStepRunsBeforeValidationOnEveryEvent()
+    {
+        var operation = new StepRecordingDropOperation();
+        var (window, target) = Show(operation);
+        using var drag = window.SimulateDrag(DragData.For(new ItemDragOperation(), "A"));
+
+        drag.Enter(window.PointIn(target));
+        drag.Over(window.PointIn(target));
+        drag.Drop(window.PointIn(target));
+
+        string[] hover = ["resolve", "validate", "can drop", "feedback"];
+        Assert.Equal([.. hover, .. hover, "resolve", "validate", "can drop", "clear"], operation.Steps);
+        Assert.Equal("A", operation.PayloadTarget);
+    }
+
+    [AvaloniaFact]
     public void ADragFromTheTargetsOwnControlIsNotMeantForIt()
     {
         var operation = new ItemDropOperation();
@@ -957,6 +973,44 @@ public class DropTargetTests
     private sealed class CopyingDropOperation : ItemDropOperation
     {
         protected override object CreateCopy(object payload) => $"{payload} copy";
+    }
+
+    // Validation records whether it saw the event the hover step resolved
+    private sealed class StepRecordingDropOperation : ItemDropOperation
+    {
+        private DragEventArgs? _resolved;
+
+        public List<string> Steps { get; } = [];
+
+        protected override void OnResolveHover(DragEventArgs e)
+        {
+            _resolved = e;
+            Steps.Add("resolve");
+        }
+
+        protected override bool OnValidateHover(DragEventArgs e)
+        {
+            Steps.Add(ReferenceEquals(_resolved, e) ? "validate" : "validate unresolved");
+            return base.OnValidateHover(e);
+        }
+
+        protected override bool CanDrop(DragEventArgs e)
+        {
+            Steps.Add(ReferenceEquals(_resolved, e) ? "can drop" : "can drop unresolved");
+            return base.CanDrop(e);
+        }
+
+        protected override void OnUpdateFeedback(DragEventArgs e)
+        {
+            Steps.Add("feedback");
+            base.OnUpdateFeedback(e);
+        }
+
+        protected override void OnClearFeedback()
+        {
+            Steps.Add("clear");
+            base.OnClearFeedback();
+        }
     }
 
     private sealed class LeaveCountingDropOperation : ItemDropOperation

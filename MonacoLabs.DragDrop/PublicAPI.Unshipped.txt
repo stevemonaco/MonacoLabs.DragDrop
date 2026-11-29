@@ -290,6 +290,10 @@ override MonacoLabs.DragDrop.CollectionDropLocation.GetHashCode() -> int
 override MonacoLabs.DragDrop.CollectionDropLocation.ToString() -> string!
 override MonacoLabs.DragDrop.CollectionDropOperation.AllowsSelfDrop.get -> bool
 override MonacoLabs.DragDrop.CollectionDropOperation.CanTransfer(Avalonia.Input.DragEventArgs! e) -> bool
+override MonacoLabs.DragDrop.CollectionDropOperation.OnClearFeedback() -> void
+override MonacoLabs.DragDrop.CollectionDropOperation.OnResolveHover(Avalonia.Input.DragEventArgs! e) -> void
+override MonacoLabs.DragDrop.CollectionDropOperation.OnUpdateFeedback(Avalonia.Input.DragEventArgs! e) -> void
+override MonacoLabs.DragDrop.CollectionDropOperation.OnValidateHover(Avalonia.Input.DragEventArgs! e) -> bool
 override MonacoLabs.DragDrop.CollectionDropOperation.Transfer(Avalonia.Input.DragEventArgs! e, MonacoLabs.DragDrop.DragInfo! dragInfo, System.Collections.Generic.IReadOnlyList<object!>! values) -> MonacoLabs.DragDrop.DropInfo?
 override MonacoLabs.DragDrop.DropAdornerBase.OnPropertyChanged(Avalonia.AvaloniaPropertyChangedEventArgs! change) -> void
 override MonacoLabs.DragDrop.DropEventArgs.Equals(object? obj) -> bool
@@ -311,6 +315,8 @@ override MonacoLabs.DragDrop.TreeDropOperation.GetDropOffset(Avalonia.Controls.C
 override MonacoLabs.DragDrop.TreeDropOperation.GetInsertionTarget(Avalonia.Controls.Control! container) -> Avalonia.Controls.Control!
 override MonacoLabs.DragDrop.TreeDropOperation.LocateTargetContainer(Avalonia.Interactivity.RoutedEventArgs! triggerEvent) -> Avalonia.Controls.Control?
 override MonacoLabs.DragDrop.TreeDropOperation.LocateTargetContainerIndex(Avalonia.Controls.Control? container) -> int?
+override MonacoLabs.DragDrop.TreeDropOperation.OnClearFeedback() -> void
+override MonacoLabs.DragDrop.TreeDropOperation.OnUpdateFeedback(Avalonia.Input.DragEventArgs! e) -> void
 override MonacoLabs.DragDrop.TreeDropOperation.ResolveDropLocation() -> MonacoLabs.DragDrop.CollectionDropLocation?
 override MonacoLabs.DragDrop.TreeDropOperation.TransfersPayload.get -> bool
 static MonacoLabs.DragDrop.CollectionDragItem.operator !=(MonacoLabs.DragDrop.CollectionDragItem? left, MonacoLabs.DragDrop.CollectionDragItem? right) -> bool
@@ -396,10 +402,14 @@ virtual MonacoLabs.DragDrop.Abstractions.DropOperationBase.CanTransfer(Avalonia.
 virtual MonacoLabs.DragDrop.Abstractions.DropOperationBase.CreateCopy(object! payload) -> object!
 virtual MonacoLabs.DragDrop.Abstractions.DropOperationBase.GetDropEffect(Avalonia.Input.DragEventArgs! e) -> Avalonia.Input.DragDropEffects
 virtual MonacoLabs.DragDrop.Abstractions.DropOperationBase.IsDropTargetFor(Avalonia.Input.DragEventArgs! e) -> bool
+virtual MonacoLabs.DragDrop.Abstractions.DropOperationBase.OnClearFeedback() -> void
 virtual MonacoLabs.DragDrop.Abstractions.DropOperationBase.OnDragEnter(Avalonia.Input.DragEventArgs! e) -> void
 virtual MonacoLabs.DragDrop.Abstractions.DropOperationBase.OnDragLeave(Avalonia.Input.DragEventArgs! e) -> void
 virtual MonacoLabs.DragDrop.Abstractions.DropOperationBase.OnDragOver(Avalonia.Input.DragEventArgs! e) -> void
 virtual MonacoLabs.DragDrop.Abstractions.DropOperationBase.OnDrop(Avalonia.Input.DragEventArgs! e) -> void
+virtual MonacoLabs.DragDrop.Abstractions.DropOperationBase.OnResolveHover(Avalonia.Input.DragEventArgs! e) -> void
+virtual MonacoLabs.DragDrop.Abstractions.DropOperationBase.OnUpdateFeedback(Avalonia.Input.DragEventArgs! e) -> void
+virtual MonacoLabs.DragDrop.Abstractions.DropOperationBase.OnValidateHover(Avalonia.Input.DragEventArgs! e) -> bool
 virtual MonacoLabs.DragDrop.Abstractions.DropOperationBase.Transfer(Avalonia.Input.DragEventArgs! e, MonacoLabs.DragDrop.DragInfo! dragInfo, System.Collections.Generic.IReadOnlyList<object!>! values) -> MonacoLabs.DragDrop.DropInfo?
 virtual MonacoLabs.DragDrop.Abstractions.DropOperationBase.TryGetPayloads<TPayload>(Avalonia.Input.DragEventArgs! e, out System.Collections.Generic.IReadOnlyList<TPayload!>! payloads) -> bool
 virtual MonacoLabs.DragDrop.CollectionDragOperation.LocatePayloadContainer(Avalonia.Interactivity.RoutedEventArgs! triggerEvent) -> Avalonia.Controls.Control?

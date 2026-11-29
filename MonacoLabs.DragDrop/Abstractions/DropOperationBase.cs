@@ -14,8 +14,9 @@ namespace MonacoLabs.DragDrop.Abstractions;
 /// <summary>
 /// Makes its attached control accept drags. Every target runs one flow: targeting (<see cref="IsDropTargetFor"/>), validation
 /// (<see cref="CanDrop"/>), feedback, the effect (<see cref="GetDropEffect"/>) and, on drop, <see cref="Transfer"/>, the report back to the
-/// drag source and <see cref="PayloadCommand"/>. Subclasses override those steps and observe the drag through
-/// <see cref="OnDragEnter"/>, <see cref="OnDragOver"/>, <see cref="OnDragLeave"/> and <see cref="OnDrop"/>.
+/// drag source and <see cref="PayloadCommand"/>. Subclasses override those steps, the hover steps around validation
+/// (<see cref="OnResolveHover"/>, <see cref="OnValidateHover"/>, <see cref="OnUpdateFeedback"/>, <see cref="OnClearFeedback"/>), and observe
+/// the drag through <see cref="OnDragEnter"/>, <see cref="OnDragOver"/>, <see cref="OnDragLeave"/> and <see cref="OnDrop"/>.
 /// </summary>
 public abstract partial class DropOperationBase : AvaloniaObject, IDropOperation
 {
@@ -158,7 +159,7 @@ public abstract partial class DropOperationBase : AvaloniaObject, IDropOperation
         _hoverEventArgs = e;
 
         Evaluate(e);
-        UpdateFeedback(e);
+        OnUpdateFeedback(e);
 
         e.DragEffects = IsDropValid ? GetDropEffect(e) : DragDropEffects.None;
         if (IsDropValid)
@@ -176,7 +177,7 @@ public abstract partial class DropOperationBase : AvaloniaObject, IDropOperation
         var wasHovering = _hoverEventArgs is not null;
         _hoverEventArgs = null;
         IsDropValid = false;
-        ClearFeedback();
+        OnClearFeedback();
 
         if (wasHovering && leaveArgs is not null)
             OnDragLeave(leaveArgs);
@@ -184,10 +185,10 @@ public abstract partial class DropOperationBase : AvaloniaObject, IDropOperation
 
     private bool Evaluate(DragEventArgs e)
     {
-        ResolveHover(e);
+        OnResolveHover(e);
 
         ErrorMessage = null;
-        IsDropValid = CanDropStructurally(e) && CanDrop(e) && WouldDoSomething(e);
+        IsDropValid = OnValidateHover(e) && CanDrop(e) && WouldDoSomething(e);
         MirrorErrorMessage();
         return IsDropValid;
     }
@@ -201,14 +202,25 @@ public abstract partial class DropOperationBase : AvaloniaObject, IDropOperation
         return TryGetPlatformItems(e, out var items) && CanExecutePayloadCommand(e, items, isPlatformDrop: true, GetDropEffect(e));
     }
 
-    private protected virtual void ResolveHover(DragEventArgs e)
+    /// <summary>
+    /// Resolves what is under the pointer, on every DragEnter, DragOver and Drop before validation, so <see cref="OnValidateHover"/>,
+    /// <see cref="CanDrop"/> and <see cref="OnUpdateFeedback"/> can use it. Does nothing by default.
+    /// </summary>
+    protected virtual void OnResolveHover(DragEventArgs e)
     {
     }
 
-    // Collection targets run their location check here, before CanDrop, so overrides of CanDrop can't skip it
-    private protected virtual bool CanDropStructurally(DragEventArgs e) => true;
+    /// <summary>
+    /// Checks the place <see cref="OnResolveHover"/> resolved, before <see cref="CanDrop"/>, so overrides of <see cref="CanDrop"/> can't skip it.
+    /// Collection targets check their drop location here; overrides should combine their check with the base's. True by default.
+    /// </summary>
+    protected virtual bool OnValidateHover(DragEventArgs e) => true;
 
-    private protected virtual void UpdateFeedback(DragEventArgs e)
+    /// <summary>
+    /// Shows the feedback for a DragEnter or DragOver after validation, before the effect is set and <see cref="OnDragEnter"/> or
+    /// <see cref="OnDragOver"/> runs. By default it shows <see cref="DropAdorner"/> and sets <c>:dropover</c> while <see cref="IsDropValid"/>.
+    /// </summary>
+    protected virtual void OnUpdateFeedback(DragEventArgs e)
     {
         if (DropAdorner is not null)
         {
@@ -224,7 +236,11 @@ public abstract partial class DropOperationBase : AvaloniaObject, IDropOperation
 
     private protected virtual bool ShowsDropAdorner => true;
 
-    private protected virtual void ClearFeedback()
+    /// <summary>
+    /// Removes the feedback when the hover ends: after a drop, when the drag leaves or stops being meant for this target, or on detach.
+    /// Overrides should call the base.
+    /// </summary>
+    protected virtual void OnClearFeedback()
     {
         if (AttachedControl is not null)
             ((IPseudoClasses)AttachedControl.Classes).Set(":dropover", false);
