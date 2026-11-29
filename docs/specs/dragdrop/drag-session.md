@@ -35,7 +35,7 @@ One internal `DragSession` exists per drag, created by the drag source (DD-DRAG)
 - **DD-SESSION-035** — While a drag runs, the source's top level shall also have, for each of the drag operation's `InteractionIds`, the pseudo-class `:drag-` followed by the id with every character other than a letter, digit, `-` or `_` replaced by `-` (`app:message` gives `:drag-app-message`), and they shall be removed when the drag ends, whatever its outcome, a failed drag included.
   - Tests: `DragSessionTests.TheWindowHasAPseudoClassPerInteractionIdWhileTheDragRuns`, `DragSessionTests.TheInteractionIdPseudoClassesAreRemovedAfterAFailedDrag`, `DragDropIdsTests.AnInteractionIdsPseudoClassReplacesWhatAPseudoClassCantHoldWithHyphens`
 - **DD-SESSION-036** — On the Drop onto page, the hint beside the Inbox title shall show only while inbox or folder messages are dragged, not while ranks or candidates are, and shall disappear after a drop, a cancel and a drop outside the window.
-  - Tests: manual — Win32, `DragDropSample/DropOntoPage` (`Window:drag-app-message`). Not yet checked.
+  - Tests: manual — Win32, `DragDropSample/DropOntoPage` (`Window:drag-app-message`). Checked 2026-11-29.
 
 ### Preview
 

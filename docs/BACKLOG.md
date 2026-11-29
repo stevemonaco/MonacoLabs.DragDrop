@@ -24,7 +24,6 @@ In progress elsewhere: see the proposals listed in [changes/README.md](changes/R
 ## Candidates
 
 - Animating the preview back to its source on cancel.
-- [DD-SESSION] Let a drag operation name a pseudo-class its window gets while that drag runs (e.g. `ActivePseudoClass=":draggingguids"`), for UI meant for one kind of drag that isn't a drop target. `:dragactive` is the same for every drag, and drop targets already style `:dropavailable` (drag-in-progress, 2026-11-28). Proposed: `drag-pseudo-class`.
 - [DD-COLLECTION] Bulk inserts and bulk reorders: dropping or reordering thousands of rows in the middle of a large collection is one `Insert` or `Move` each. The drop side's hooks report the landing index and count to the drag side, so a batch version needs its own design (bulk-removal, 2026-11-27).
 - [DD-COLLECTION] Replace into fixed-size lists: an array of slots supports `collection[index] = payload`, but transfers require a changeable collection (DD-COLLECTION-048), so a fixed-size list is command-only even in `Replace` mode. Allowing replaces (and swaps within it) there would suit hotbars and equipment slots backed by arrays. Proposed: `fixed-slot-swaps`.
 - [DD-COLLECTION, DD-ITEM] `SwapOnDrop` from a list onto a single-value or slot target: the list's drag side swaps only on a `CollectionDropInfo` replace (DD-COLLECTION-083), although every target now reports `DropInfo.IsReplace`. Proposed: `fixed-slot-swaps`.
