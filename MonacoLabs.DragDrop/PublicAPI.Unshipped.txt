@@ -1,4 +1,29 @@
 #nullable enable
+abstract MonacoLabs.DragDrop.SlotDragOperation.GetSlotBounds(object! slot) -> Avalonia.Rect
+abstract MonacoLabs.DragDrop.SlotDragOperation.ResolvePayloads(object! slot) -> System.Collections.Generic.IReadOnlyList<object!>!
+abstract MonacoLabs.DragDrop.SlotDragOperation.ResolveSlot(Avalonia.Point point) -> object?
+abstract MonacoLabs.DragDrop.SlotDropOperation.GetSlotBounds(object! slot) -> Avalonia.Rect
+abstract MonacoLabs.DragDrop.SlotDropOperation.ResolveSlot(Avalonia.Point point) -> object?
+MonacoLabs.DragDrop.DropEventArgs.Slot.get -> object?
+MonacoLabs.DragDrop.DropEventArgs.Slot.init -> void
+MonacoLabs.DragDrop.SlotDragInfo
+MonacoLabs.DragDrop.SlotDragInfo.Slot.get -> object!
+MonacoLabs.DragDrop.SlotDragInfo.Slot.init -> void
+MonacoLabs.DragDrop.SlotDragInfo.SlotDragInfo() -> void
+MonacoLabs.DragDrop.SlotDragOperation
+MonacoLabs.DragDrop.SlotDragOperation.DraggedSlot.get -> object?
+MonacoLabs.DragDrop.SlotDragOperation.SlotDragOperation() -> void
+MonacoLabs.DragDrop.SlotDragOperation.SwapOnDrop.get -> bool
+MonacoLabs.DragDrop.SlotDragOperation.SwapOnDrop.set -> void
+MonacoLabs.DragDrop.SlotDropInfo
+MonacoLabs.DragDrop.SlotDropInfo.Slot.get -> object!
+MonacoLabs.DragDrop.SlotDropInfo.Slot.init -> void
+MonacoLabs.DragDrop.SlotDropInfo.SlotDropInfo() -> void
+MonacoLabs.DragDrop.SlotDropOperation
+MonacoLabs.DragDrop.SlotDropOperation.HoveredSlot.get -> object?
+MonacoLabs.DragDrop.SlotDropOperation.SlotDropAdorner.get -> MonacoLabs.DragDrop.DropRegionAdorner?
+MonacoLabs.DragDrop.SlotDropOperation.SlotDropAdorner.set -> void
+MonacoLabs.DragDrop.SlotDropOperation.SlotDropOperation() -> void
 const MonacoLabs.DragDrop.PlatformInteractionIds.Files = "platform:files" -> string!
 const MonacoLabs.DragDrop.PlatformInteractionIds.Text = "platform:text" -> string!
 MonacoLabs.DragDrop.Abstractions.DragOperationBase
@@ -312,6 +337,18 @@ override MonacoLabs.DragDrop.ItemDragOperation.DropCompleted(Avalonia.Input.Drag
 override MonacoLabs.DragDrop.ItemDragOperation.OnDroppedOutside(MonacoLabs.DragDrop.DragInfo! dragInfo) -> void
 override MonacoLabs.DragDrop.ItemDropOperation.CanTransfer(Avalonia.Input.DragEventArgs! e) -> bool
 override MonacoLabs.DragDrop.ItemDropOperation.Transfer(Avalonia.Input.DragEventArgs! e, MonacoLabs.DragDrop.DragInfo! dragInfo, System.Collections.Generic.IReadOnlyList<object!>! values) -> MonacoLabs.DragDrop.DropInfo?
+override MonacoLabs.DragDrop.SlotDragOperation.CreateDragPreview(MonacoLabs.DragDrop.DragInfo! dragInfo, Avalonia.Controls.Control? dragVisual, Avalonia.Point grabOffset) -> MonacoLabs.DragDrop.DragPreviewAdorner?
+override MonacoLabs.DragDrop.SlotDragOperation.CreateMetadata(Avalonia.Input.PointerEventArgs! e, Avalonia.Point origin) -> MonacoLabs.DragDrop.DragInfo!
+override MonacoLabs.DragDrop.SlotDragOperation.DropCompleted(Avalonia.Input.DragDropEffects effect, MonacoLabs.DragDrop.DragInfo! dragInfo, MonacoLabs.DragDrop.DropInfo! dropInfo) -> void
+override MonacoLabs.DragDrop.SlotDragOperation.OnDroppedOutside(MonacoLabs.DragDrop.DragInfo! dragInfo) -> void
+override MonacoLabs.DragDrop.SlotDragOperation.ResolveDragVisual(Avalonia.Input.PointerPressedEventArgs! pressedEventArgs) -> Avalonia.Controls.Control?
+override MonacoLabs.DragDrop.SlotDropOperation.AllowsSelfDrop.get -> bool
+override MonacoLabs.DragDrop.SlotDropOperation.CanTransfer(Avalonia.Input.DragEventArgs! e) -> bool
+override MonacoLabs.DragDrop.SlotDropOperation.OnClearFeedback() -> void
+override MonacoLabs.DragDrop.SlotDropOperation.OnResolveHover(Avalonia.Input.DragEventArgs! e) -> void
+override MonacoLabs.DragDrop.SlotDropOperation.OnUpdateFeedback(Avalonia.Input.DragEventArgs! e) -> void
+override MonacoLabs.DragDrop.SlotDropOperation.OnValidateHover(Avalonia.Input.DragEventArgs! e) -> bool
+override MonacoLabs.DragDrop.SlotDropOperation.Transfer(Avalonia.Input.DragEventArgs! e, MonacoLabs.DragDrop.DragInfo! dragInfo, System.Collections.Generic.IReadOnlyList<object!>! values) -> MonacoLabs.DragDrop.DropInfo?
 override MonacoLabs.DragDrop.TreeDragOperation.LocatePayloadContainer(Avalonia.Interactivity.RoutedEventArgs! triggerEvent) -> Avalonia.Controls.Control?
 override MonacoLabs.DragDrop.TreeDragOperation.LocatePayloadContainerIndex(Avalonia.Controls.Control? container) -> int?
 override MonacoLabs.DragDrop.TreeDragOperation.ResolveSourceCollection(Avalonia.Controls.Control? container) -> System.Collections.IList?
@@ -325,6 +362,7 @@ override MonacoLabs.DragDrop.TreeDropOperation.OnClearFeedback() -> void
 override MonacoLabs.DragDrop.TreeDropOperation.OnUpdateFeedback(Avalonia.Input.DragEventArgs! e) -> void
 override MonacoLabs.DragDrop.TreeDropOperation.ResolveDropLocation() -> MonacoLabs.DragDrop.CollectionDropLocation?
 override MonacoLabs.DragDrop.TreeDropOperation.TransfersPayload.get -> bool
+override sealed MonacoLabs.DragDrop.SlotDragOperation.ResolvePayloads(Avalonia.Input.PointerPressedEventArgs! pressedEventArgs) -> System.Collections.Generic.IReadOnlyList<object!>!
 static MonacoLabs.DragDrop.CollectionDragItem.operator !=(MonacoLabs.DragDrop.CollectionDragItem? left, MonacoLabs.DragDrop.CollectionDragItem? right) -> bool
 static MonacoLabs.DragDrop.CollectionDragItem.operator ==(MonacoLabs.DragDrop.CollectionDragItem? left, MonacoLabs.DragDrop.CollectionDragItem? right) -> bool
 static MonacoLabs.DragDrop.CollectionDropLocation.operator !=(MonacoLabs.DragDrop.CollectionDropLocation? left, MonacoLabs.DragDrop.CollectionDropLocation? right) -> bool
@@ -383,6 +421,9 @@ static readonly MonacoLabs.DragDrop.DropInsertionAdorner.OffsetProperty -> Avalo
 static readonly MonacoLabs.DragDrop.DropRegionAdorner.RegionProperty -> Avalonia.DirectProperty<MonacoLabs.DragDrop.DropRegionAdorner!, Avalonia.Rect>!
 static readonly MonacoLabs.DragDrop.ItemDragOperation.SwapOnDropProperty -> Avalonia.StyledProperty<bool>!
 static readonly MonacoLabs.DragDrop.ItemDropOperation.PayloadTargetProperty -> Avalonia.StyledProperty<object?>!
+static readonly MonacoLabs.DragDrop.SlotDragOperation.DraggedSlotProperty -> Avalonia.DirectProperty<MonacoLabs.DragDrop.SlotDragOperation!, object?>!
+static readonly MonacoLabs.DragDrop.SlotDragOperation.SwapOnDropProperty -> Avalonia.StyledProperty<bool>!
+static readonly MonacoLabs.DragDrop.SlotDropOperation.SlotDropAdornerProperty -> Avalonia.StyledProperty<MonacoLabs.DragDrop.DropRegionAdorner?>!
 static readonly MonacoLabs.DragDrop.TreeDropOperation.HoverExpandDelayProperty -> Avalonia.StyledProperty<System.TimeSpan>!
 static readonly MonacoLabs.DragDrop.TreeDropOperation.SelfDropMessageProperty -> Avalonia.StyledProperty<string?>!
 virtual MonacoLabs.DragDrop.Abstractions.DragOperationBase.CreateDataTransferItem(MonacoLabs.DragDrop.DragInfo! dragInfo, int index) -> Avalonia.Input.DataTransferItem!
@@ -443,3 +484,7 @@ virtual MonacoLabs.DragDrop.DropEventArgs.Equals(MonacoLabs.DragDrop.DropEventAr
 virtual MonacoLabs.DragDrop.DropEventArgs.PrintMembers(System.Text.StringBuilder! builder) -> bool
 virtual MonacoLabs.DragDrop.DropInsertionAdorner.Update(MonacoLabs.DragDrop.DropTargetOffset offset) -> void
 virtual MonacoLabs.DragDrop.DropRegionAdorner.Update(Avalonia.Rect region) -> void
+virtual MonacoLabs.DragDrop.SlotDragOperation.RemoveFrom(object! slot, System.Collections.Generic.IReadOnlyList<object!>! payloads, object? replacement) -> void
+virtual MonacoLabs.DragDrop.SlotDropOperation.CanDropAt(Avalonia.Input.DragEventArgs! e, object! slot, System.Collections.Generic.IReadOnlyList<object!>! payloads) -> bool
+virtual MonacoLabs.DragDrop.SlotDropOperation.TransferTo(object! slot, System.Collections.Generic.IReadOnlyList<object!>! values) -> object?
+virtual MonacoLabs.DragDrop.SlotDropOperation.TransfersPayload.get -> bool

@@ -68,7 +68,7 @@ public abstract class DropAdornerBase : Border
     /// <summary>
     /// True while this adorner is placed over <see cref="TargetControl"/>.
     /// </summary>
-    public bool IsAttached => TargetControl is not null && ReferenceEquals(TargetControl.GetValue(AdornerLayer.AdornerProperty), this);
+    public bool IsAttached => TargetControl is not null && IsPlacedOver(TargetControl);
 
     private CancellationTokenSource? _fadeCts;
 
@@ -91,7 +91,7 @@ public abstract class DropAdornerBase : Border
         if (TargetControl is null || IsAttached)
             return;
 
-        AdornerLayer.SetAdorner(TargetControl, this);
+        PlaceOver(TargetControl);
         FadeIn();
     }
 
@@ -104,8 +104,15 @@ public abstract class DropAdornerBase : Border
             return;
 
         _fadeCts?.Cancel();
-        AdornerLayer.SetAdorner(TargetControl, null);
+        RemoveFrom(TargetControl);
     }
+
+    // As the target's single AdornerLayer.Adorner; DropRegionAdorner shares its target with the highlight instead
+    private protected virtual bool IsPlacedOver(Control target) => ReferenceEquals(target.GetValue(AdornerLayer.AdornerProperty), this);
+
+    private protected virtual void PlaceOver(Control target) => AdornerLayer.SetAdorner(target, this);
+
+    private protected virtual void RemoveFrom(Control target) => AdornerLayer.SetAdorner(target, null);
 
     private void FadeIn()
     {

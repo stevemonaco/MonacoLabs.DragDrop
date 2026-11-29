@@ -82,6 +82,8 @@ Drop adorners are the drop target's visual feedback, placed in the `AdornerLayer
   - Tests: `DropAdornerTests.TheRegionAdornerOutlinesItsRectangle`
 - **DD-ADORNERS-028** — The region adorner's default look shall come from a built-in control theme, as the highlight adorner's does: an accent fill and a 2 DIP accent border, and under `:error` an error fill and border.
   - Tests: `DropAdornerTests.TheRegionAdornerOutlinesItsRectangle`
+- **DD-ADORNERS-029** — The region adorner shall be placed in the adorner layer beside the target control's own adorner (`AdornerLayer.Adorner`) rather than as it, so it can show together with a highlight on the same control; `IsAttached` shall be true exactly while it is in the layer adorning its `TargetControl`.
+  - Tests: `SurfaceTests.TheHoveredSlotIsOutlinedAndValidated`
 
 ### Defaults
 
@@ -104,7 +106,7 @@ Drop adorners are the drop target's visual feedback, placed in the `AdornerLayer
 
 ## Invariants
 
-- An adorner instance is the adorner of at most one control at a time (`AdornerLayer.SetAdorner` replaces any previous one).
+- An adorner instance adorns at most one control at a time. The highlight and insertion adorners are their target's single `AdornerLayer.Adorner` (`SetAdorner` replaces any previous one); the region adorner sits beside it (DD-ADORNERS-029).
 - A drop adorner never receives pointer or drag input.
 
 ## Edge cases

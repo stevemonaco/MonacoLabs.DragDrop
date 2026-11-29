@@ -20,10 +20,11 @@ One spec per feature; format and usage in [../README.md](../README.md). Find a t
 | [Single-value operations](item.md) | DD-ITEM | `ItemDragOperation`, `ItemDropOperation` |
 | [Collection operations](collection.md) | DD-COLLECTION | `CollectionDragOperation`, `CollectionDropOperation`, `CollectionDragInfo`, `CollectionDragItem`, `DraggedItems`, `ItemOrder`, `ItemFlow`, `DropMode`, `OntoAction`, `CollectionDropInfo`, `CollectionDropLocation`, `DropTargetOffset` |
 | [Tree operations](tree.md) | DD-TREE | `TreeDragOperation`, `TreeDropOperation` |
+| [Slot operations](surface.md) | DD-SURFACE | `SlotDragOperation`, `SlotDropOperation`, `SlotDragInfo`, `SlotDropInfo` |
 
 ## Visuals
 
 | Spec | Id | Owns |
 |---|---|---|
 | [Drag session, preview and drops outside targets](drag-session.md) | DD-SESSION | `DragPreviewAdorner` |
-| [Drop adorners](adorners.md) | DD-ADORNERS | `DropAdornerBase`, `DropHighlightAdorner`, `DropInsertionAdorner`, `DropAdornerKind` |
+| [Drop adorners](adorners.md) | DD-ADORNERS | `DropAdornerBase`, `DropHighlightAdorner`, `DropInsertionAdorner`, `DropRegionAdorner`, `DropAdornerKind` |

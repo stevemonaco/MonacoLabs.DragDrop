@@ -351,7 +351,7 @@ public abstract partial class DragOperationBase : AvaloniaObject, IDragOperation
     {
         var data = CreateDataTransfer(dragInfo);
         var dragVisual = ResolveDragVisual(triggerEvent);
-        dragInfo.GrabOffset = triggerEvent.GetPosition(dragVisual ?? AttachedControl);
+        dragInfo.GrabOffset = ResolveGrabOffset(triggerEvent, dragInfo, dragVisual);
         var preview = ShowDragPreview ? CreateDragPreview(dragInfo, dragVisual, dragInfo.GrabOffset) : null;
         using var session = new DragSession(TopLevel.GetTopLevel(AttachedControl), dragVisual, dragVisual ?? AttachedControl, preview, RemoveOnDropOutside);
         using var availability = DropTargetRegistry.BeginDrag(data, AllowedEffects);
@@ -364,6 +364,9 @@ public abstract partial class DragOperationBase : AvaloniaObject, IDragOperation
         if (droppedOutside)
             OnDroppedOutside(dragInfo);
     }
+
+    private protected virtual Point ResolveGrabOffset(PointerPressedEventArgs triggerEvent, DragInfo dragInfo, Control? dragVisual) =>
+        triggerEvent.GetPosition(dragVisual ?? AttachedControl);
 
     internal DataTransfer CreateDataTransfer(DragInfo dragInfo)
     {

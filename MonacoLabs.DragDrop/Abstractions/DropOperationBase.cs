@@ -318,6 +318,8 @@ public abstract partial class DropOperationBase : AvaloniaObject, IDropOperation
 
     private protected virtual CollectionDropLocation? CommandLocation => null;
 
+    private protected virtual object? CommandSlot => null;
+
     // Returns false when there is no command or it cannot execute
     private bool InvokePayloadCommand(DragEventArgs e, IReadOnlyList<object> items, bool isPlatformDrop)
     {
@@ -338,7 +340,8 @@ public abstract partial class DropOperationBase : AvaloniaObject, IDropOperation
     private DropEventArgs CreateCommandArgs(DragEventArgs e, IReadOnlyList<object> items, bool isPlatformDrop, DragDropEffects effect) =>
         new(e.Source, (e.Source as StyledElement)?.DataContext, items, CommandOffset, e.GetPosition(AttachedControl!), isPlatformDrop, effect, CommandLocation)
         {
-            GrabOffset = TryGetDragInfo<DragInfo>(e, out var dragInfo) ? dragInfo.GrabOffset : default
+            GrabOffset = TryGetDragInfo<DragInfo>(e, out var dragInfo) ? dragInfo.GrabOffset : default,
+            Slot = CommandSlot
         };
 
     /// <summary>

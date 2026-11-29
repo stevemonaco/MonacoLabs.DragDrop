@@ -29,4 +29,9 @@ public record class DropEventArgs(
     /// from another application.
     /// </summary>
     public Point GrabOffset { get; init; }
+
+    /// <summary>
+    /// The slot under the pointer on a <see cref="SlotDropOperation"/>, otherwise null.
+    /// </summary>
+    public object? Slot { get; init; }
 }

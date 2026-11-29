@@ -1,4 +1,6 @@
 using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Layout;
 using Avalonia.Styling;
 
@@ -52,6 +54,22 @@ public class DropRegionAdorner : DropAdornerBase
         HorizontalAlignmentProperty.OverrideDefaultValue<DropRegionAdorner>(HorizontalAlignment.Left);
         VerticalAlignmentProperty.OverrideDefaultValue<DropRegionAdorner>(VerticalAlignment.Top);
     }
+
+    private protected override bool IsPlacedOver(Control target) =>
+        Parent is AdornerLayer && ReferenceEquals(AdornerLayer.GetAdornedElement(this), target);
+
+    // Added to the layer beside the target's own adorner, so a drop target's highlight can show with it
+    private protected override void PlaceOver(Control target)
+    {
+        if (AdornerLayer.GetAdornerLayer(target) is not { } layer)
+            return;
+
+        (Parent as AdornerLayer)?.Children.Remove(this);
+        AdornerLayer.SetAdornedElement(this, target);
+        layer.Children.Add(this);
+    }
+
+    private protected override void RemoveFrom(Control target) => (Parent as AdornerLayer)?.Children.Remove(this);
 
     /// <summary>
     /// Moves the adorner to <paramref name="region"/>, in <see cref="DropAdornerBase.TargetControl"/>'s coordinates.

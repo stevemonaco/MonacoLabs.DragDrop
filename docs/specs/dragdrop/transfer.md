@@ -80,6 +80,8 @@ Defines what a drag carries and how a drop target recognizes it. Interaction ids
   - Tests: `DropTargetTests.DropEventArgsCarriesThePointerPositionInTheTarget`
 - **DD-TRANSFER-018** — `DropEventArgs.GrabOffset` shall be the drag's `DragInfo.GrabOffset`, so the dropped object's top-left in the target is `Position - GrabOffset`, and zero for a drag without a `DragInfo` (from another application).
   - Tests: `EndToEndTests.TheDropSeesWhereTheDraggedVisualWasGrabbed`
+- **DD-TRANSFER-019** — `DropEventArgs.Slot` shall be the hovered slot on a slot target (DD-SURFACE), and null on other targets.
+  - Tests: `SurfaceTests.ACommandOnlySurfaceReceivesTheSlot`
 
 ## Invariants
 
