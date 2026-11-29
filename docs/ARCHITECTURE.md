@@ -121,6 +121,7 @@ All derive from `DragOperationBase` / `DropOperationBase` in `MonacoLabs.DragDro
 | `DropOntoPage` | DD-COLLECTION: drops onto items. Mail triage files inbox messages onto folders (`Onto` + `Command`, a `CanDrop` override rejecting Sent and a folder the messages are already in); a top 5 ranking replaces and swaps (`InsertOrOnto` + `Replace`, `SwapOnDrop` on both lists, a `CanDrop` override refusing inserts once full); DD-SESSION: messages drag a compact card from a `DragPreviewTemplate` |
 | `TreeViewPage` | DD-TREE: tree ↔ flat list, node rules (`NodeDropOperation`), selection drags |
 | `TreeToTreePage` | DD-TREE: two trees, selection drags |
+| `TilemapPage` | DD-SURFACE: a level editor whose `TileMapView` draws a 16×12 map itself, with no control per cell; a palette (a 1×7 map whose drag allows only Copy) paints cells, the level moves tiles (`SwapOnDrop`, Ctrl copies) and erases one dropped off it (`RemoveOnDropOutside`), `TileDropOperation.CanDropAt` rejects buildings on water, and the level's `DraggedSlot` binds one way to source so the map fades the cell a drag came from |
 | `DesktopPage` | DD-PLATFORM: files and text with other applications (several at once from a selection), image validation (`ImageDropOperation`) |
 
 Decisions:

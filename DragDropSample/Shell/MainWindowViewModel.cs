@@ -17,6 +17,7 @@ public partial class MainWindowViewModel : ObservableObject
         new DropOntoPageViewModel(),
         new TreeViewPageViewModel(),
         new TreeToTreePageViewModel(),
+        new TilemapPageViewModel(),
         new DesktopPageViewModel()
     };
 

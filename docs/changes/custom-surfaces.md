@@ -91,7 +91,7 @@ Each task first writes the listed tests and confirms they fail, then changes the
 5. ~~**Placement preview.**~~ Done: DD-DROP-048 and DD-SESSION-029 (DD-SESSION-006 now defers to it), the decisions "A placement is a point, offered only while valid" and "A placement preview replaces the floating preview over its target", and an edge case (nested targets: the innermost wins). `ResolvePlacement(position, grabOffset)` returns a `Point?`, the top-left, rather than a rectangle, since the preview keeps its size. Each valid DragEnter or DragOver offers the placement in `Internals/DragPlacements`, keyed weakly by the event args, and the session's window handler consumes it. Added `ARejectedDragKeepsTheFloatingPreview`.
    - `DragSessionTests.ATargetsPlacementPreviewReplacesTheFloatingPreview`
    - `DragSessionTests.LeavingTheTargetRestoresTheFloatingPreview`
-6. **`TilemapPage`** as described.
+6. ~~**`TilemapPage`**~~ Done, as described, plus Ctrl to copy within the level. The palette is a 1×7 `TileMap` in the same `TileMapView`, dragged by the same `TileDragOperation` with `AllowedEffects="Copy"`; an empty cell (after an erase) draws gray. The sample theme styles `DropRegionAdorner` and its `:error` with the sample's accent and tag brushes. The page loads with no binding errors; the drags are for the manual check (task 8). The tab strip now wraps to a second line at the default window width.
 7. **`ImageEditorPage`** as described.
 8. **Manual check on the Win32 sample.** Paint, move, swap and erase tiles, and see a rejection; paste an image and drop one from Explorer, drag it with snapping, and apply it.
 9. **Close.** Names settled, specs cite every test, this proposal is deleted.

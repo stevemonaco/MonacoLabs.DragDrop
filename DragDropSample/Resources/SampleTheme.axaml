@@ -215,6 +215,15 @@
         <Setter Property="Background" Value="{DynamicResource AccentFillBrush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
     </Style>
+    <Style Selector="dd|DropRegionAdorner">
+        <Setter Property="Background" Value="{DynamicResource AccentFillBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+        <Setter Property="CornerRadius" Value="4" />
+    </Style>
+    <Style Selector="dd|DropRegionAdorner:error">
+        <Setter Property="Background" Value="{DynamicResource TagBackgroundBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource TagForegroundBrush}" />
+    </Style>
     <Style Selector="dd|DropInsertionAdorner">
         <Setter Property="LineBrush" Value="{DynamicResource AccentBrush}" />
     </Style>

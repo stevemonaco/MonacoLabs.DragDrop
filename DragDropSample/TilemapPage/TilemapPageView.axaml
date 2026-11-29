@@ -1,0 +1,49 @@
+<UserControl
+    x:Class="DragDropSample.Views.TilemapPageView"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cdd="using:DragDropSample.CustomDragDrop"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:dd="using:MonacoLabs.DragDrop"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:v="using:DragDropSample.Views"
+    xmlns:vm="using:DragDropSample.ViewModels"
+    d:DesignHeight="550"
+    d:DesignWidth="800"
+    x:DataType="vm:TilemapPageViewModel"
+    mc:Ignorable="d">
+    <StackPanel
+        VerticalAlignment="Top"
+        Orientation="Horizontal"
+        Spacing="20">
+        <Border VerticalAlignment="Top" Classes="card">
+            <StackPanel Spacing="12">
+                <TextBlock Classes="card-title" Text="Palette" />
+                <v:TileMapView HorizontalAlignment="Center" Map="{Binding Palette}">
+                    <dd:DragDrop.DragOperation>
+                        <cdd:TileDragOperation AllowedEffects="Copy" InteractionIds="app:tile" />
+                    </dd:DragDrop.DragOperation>
+                </v:TileMapView>
+            </StackPanel>
+        </Border>
+
+        <Border VerticalAlignment="Top" Classes="card">
+            <StackPanel Spacing="12">
+                <TextBlock Classes="card-title" Text="Level" />
+                <v:TileMapView DraggedCell="{Binding DraggedCell}" Map="{Binding Level}">
+                    <dd:DragDrop.DragOperation>
+                        <cdd:TileDragOperation
+                            AllowedEffects="Move,Copy"
+                            DraggedSlot="{Binding DraggedCell, Mode=OneWayToSource}"
+                            InteractionIds="app:tile"
+                            RemoveOnDropOutside="True"
+                            SwapOnDrop="True" />
+                    </dd:DragDrop.DragOperation>
+                    <dd:DragDrop.DropOperation>
+                        <cdd:TileDropOperation InteractionIds="app:tile" />
+                    </dd:DragDrop.DropOperation>
+                </v:TileMapView>
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>
