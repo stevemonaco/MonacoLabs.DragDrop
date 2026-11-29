@@ -81,7 +81,7 @@ One internal `DragSession` exists per drag, created by the drag source (DD-DRAG)
 - **DD-SESSION-026** — Dragging one or several inbox messages shall show their template card, and dragging one or several workers their code-built summary, each following the pointer at its grab point with the count badge, dimmed over targets that reject the drag, and leaving the drop adorners under it visible.
   - Tests: manual — Win32, `DragDropSample/DropOntoPage` (inbox and folder messages, `DragPreviewTemplate`) and `DragDropSample/ListBoxPage` (`WorkerDragOperation`). Checked 2026-11-28.
 - **DD-SESSION-033** — Dragging an inbox or folder message, one or several workers, or an Image editor sample image shall hold its preview by its center whichever part of the source was pressed, and a placement preview on the Image editor canvas shall still land where the drop puts the image.
-  - Tests: manual — Win32, `DragDropSample/DropOntoPage` (`DragPreviewGrabPoint="50%,50%"`), `DragDropSample/ListBoxPage` (`WorkerDragOperation`) and `DragDropSample/ImageEditorPage` (`SampleDragOperation`). Not yet checked.
+  - Tests: manual — Win32, `DragDropSample/DropOntoPage` (`DragPreviewGrabPoint="50%,50%"`), `DragDropSample/ListBoxPage` (`WorkerDragOperation`) and `DragDropSample/ImageEditorPage` (`SampleDragOperation`). Checked 2026-11-29.
 
 ### Watching the window
 

@@ -8,12 +8,11 @@ Small fixes that need no design skip the proposal: take the item from [`docs/BAC
 
 | Proposal | Depends on |
 |---|---|
-| [preview-grab-point.md](preview-grab-point.md): `DragPreviewGrabPoint` and a `RelativePoint` overload of `DragPreviewAdorner.ForContent`, so previews are held at the center or a corner | — |
 | [drag-pseudo-class.md](drag-pseudo-class.md): `WindowPseudoClass`, a window pseudo-class per kind of drag, a hint bar on the Drop onto page | — |
 | [fixed-slot-swaps.md](fixed-slot-swaps.md): replaces into fixed-size lists, emptying fixed slots on a Move, list swaps with single values and slots, a loadout sample | — |
 | [styled-operations.md](styled-operations.md): operations declared in styles and control themes, starting with a probe of Avalonia's `<Template>` setters | — |
 
-Suggested order: preview-grab-point, drag-pseudo-class, fixed-slot-swaps, styled-operations.
+Suggested order: drag-pseudo-class, fixed-slot-swaps, styled-operations.
 
 ## Format
 
