@@ -8,10 +8,9 @@ Small fixes that need no design skip the proposal: take the item from [`docs/BAC
 
 | Proposal | Depends on |
 |---|---|
-| [fixed-slot-swaps.md](fixed-slot-swaps.md): replaces into fixed-size lists, emptying fixed slots on a Move, list swaps with single values and slots, a loadout sample | — |
 | [styled-operations.md](styled-operations.md): operations declared in styles and control themes, starting with a probe of Avalonia's `<Template>` setters | — |
 
-Suggested order: fixed-slot-swaps, styled-operations.
+Suggested order: styled-operations.
 
 ## Format
 
