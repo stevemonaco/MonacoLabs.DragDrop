@@ -49,7 +49,7 @@ depends:
 
 ### Drop side
 
-- **DD-ITEM-008** — `ItemDropOperation` shall follow the DD-DROP flow, refuse drags that started from its own attached control, and transfer by setting `PayloadTarget` to the payload, or its copy on a Copy drop, reporting the previous value as `ReplacedPayload`.
+- **DD-ITEM-008** — `ItemDropOperation` shall follow the DD-DROP flow, refuse drags that started from its own attached control, and transfer by setting `PayloadTarget` to the payload, or its copy on a Copy drop, reporting a replace (`IsReplace`) with the previous value as `ReplacedPayload`.
   - Tests: `DropTargetTests.AnAcceptedDropAssignsThePayloadCompletesTheDragThenRunsTheCommand`, `DropTargetTests.ACopyDropAssignsTheCreatedCopy`, `DropTargetTests.ADropWritesPayloadTargetBackThroughADefaultBinding`, `ItemDropTests.ASlotDroppedOnItselfKeepsItsValue`
 - **DD-ITEM-010** — Unless `AcceptsMultiplePayloads` is set to true, `ItemDropOperation` shall not be meant for a drag with more than one payload (DD-DROP-035): it shows no adorner and reports effect None. When it is true, the first payload shall be assigned to `PayloadTarget`.
   - Tests: `ItemDropTests.ASingleValueTargetRefusesSeveralPayloads`, `ItemDropTests.AnItemTargetThatAcceptsSeveralPayloadsTakesTheFirst`, `DropTargetTests.AcceptsMultiplePayloadsDefaultsToTrueExceptOnItemTargets`

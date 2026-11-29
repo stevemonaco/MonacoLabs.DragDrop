@@ -23,7 +23,7 @@ public partial class DropOntoPageViewModel : PageViewModel
 
     public DropOntoPageViewModel()
     {
-        Title = "Drop onto items";
+        Title = "Drop onto";
         Description = "File messages by dropping them onto a folder; Sent rejects them. Rank fruits: drop onto a rank to replace it (the replaced one takes the dragged one's place), between ranks to insert while there's room, or a rank onto a rank to swap them.";
 
         var faker = new Faker { Random = new Randomizer(7) };

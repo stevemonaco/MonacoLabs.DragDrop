@@ -11,7 +11,7 @@ public class TreeToTreePageViewModel : PageViewModel
 
     public TreeToTreePageViewModel()
     {
-        Title = "Tree ↔ Tree";
+        Title = "Tree ↔ tree";
         Description = "Move nodes within or between trees. Hover over the middle of a collapsed folder to expand it, and drag near the top or bottom "
             + "edge to scroll. A node can't be dropped into its own subtree.";
 

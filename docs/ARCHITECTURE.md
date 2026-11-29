@@ -17,6 +17,7 @@ An MVVM-friendly drag-and-drop library for Avalonia 12, plus a sample app that e
 - Cross-process in-app payloads. Only files and text leave the process.
 - Touch-specific gestures, keyboard drags, and native OS drag images.
 - Hierarchical controls other than `TreeView` (no `TreeDataGrid`).
+- Item hosts that aren't `ItemsControl`s, such as `DataGrid` and `ItemsRepeater`, for now (DD-COLLECTION Non-goals).
 
 ## 2. Architecture
 

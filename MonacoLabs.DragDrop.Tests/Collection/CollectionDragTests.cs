@@ -54,6 +54,23 @@ public class CollectionDragTests
     }
 
     [AvaloniaFact]
+    public void TheDragInfosItemsAreAReadOnlyIndexedList()
+    {
+        var items = new List<string> { "a", "b", "c" };
+        var (window, list, target, drop) = ShowSelection(items, 0, 2);
+
+        window.MouseDrag(window.PointIn(list.ContainerFromIndex(2)!), window.PointIn(target));
+
+        var info = Assert.IsType<CollectionDragInfo>(drop.LastDragInfo);
+        var indexed = Assert.IsAssignableFrom<IList<CollectionDragItem>>(info.Items);
+        Assert.True(indexed.IsReadOnly);
+        Assert.Equal("c", indexed[1].Item);
+        Assert.Equal(1, indexed.IndexOf(indexed[1]));
+        Assert.Throws<NotSupportedException>(() => indexed.Add(indexed[0]));
+        Assert.Throws<NotSupportedException>(() => indexed[0] = indexed[1]);
+    }
+
+    [AvaloniaFact]
     public void OnlyAMoveWithASourceCollectionRemovesTheOriginal()
     {
         var items = new List<string> { "a", "b" };

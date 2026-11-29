@@ -15,8 +15,8 @@ public partial class ItemDropOperation : DropOperationBase
     }
 
     /// <summary>
-    /// Sets <see cref="PayloadTarget"/> to the first of <paramref name="values"/> and reports the previous value as
-    /// <see cref="DropInfo.ReplacedPayload"/>.
+    /// Sets <see cref="PayloadTarget"/> to the first of <paramref name="values"/> and reports a replace (<see cref="DropInfo.IsReplace"/>) of the
+    /// previous value.
     /// </summary>
     protected override DropInfo? Transfer(DragEventArgs e, DragInfo dragInfo, IReadOnlyList<object> values)
     {
@@ -31,7 +31,8 @@ public partial class ItemDropOperation : DropOperationBase
             DragEventArgs = e,
             HoveredControl = AttachedControl!,
             HoverLocation = e.GetPosition(AttachedControl!),
-            ReplacedPayload = replaced
+            ReplacedPayload = replaced,
+            IsReplace = true
         };
     }
 

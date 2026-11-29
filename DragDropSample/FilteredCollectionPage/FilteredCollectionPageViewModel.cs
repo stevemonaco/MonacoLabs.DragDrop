@@ -44,7 +44,7 @@ public partial class FilteredCollectionPageViewModel : PageViewModel
 
     public FilteredCollectionPageViewModel()
     {
-        Title = "Filtered & Sorted";
+        Title = "Filtered";
         Description = "The backlog shows a filtered, optionally sorted view of its list. Drops land next to the item you point at in the underlying list, "
             + "and moves remove the right original. With Sort by priority on, drops append and the list sorts them into place.";
         _backlogView = new FilteredView<TaskItemViewModel>(Backlog);

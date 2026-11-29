@@ -127,8 +127,6 @@ MonacoLabs.DragDrop.CollectionDropInfo
 MonacoLabs.DragDrop.CollectionDropInfo.CollectionDropInfo() -> void
 MonacoLabs.DragDrop.CollectionDropInfo.MovedWithinCollection.get -> bool
 MonacoLabs.DragDrop.CollectionDropInfo.MovedWithinCollection.init -> void
-MonacoLabs.DragDrop.CollectionDropInfo.IsReplace.get -> bool
-MonacoLabs.DragDrop.CollectionDropInfo.IsReplace.init -> void
 MonacoLabs.DragDrop.CollectionDropInfo.TargetCollection.get -> System.Collections.IList?
 MonacoLabs.DragDrop.CollectionDropInfo.TargetCollection.init -> void
 MonacoLabs.DragDrop.CollectionDropInfo.TargetContainer.get -> Avalonia.Controls.Control?
@@ -258,6 +256,8 @@ MonacoLabs.DragDrop.DropInfo.HoveredControl.get -> Avalonia.Controls.Control!
 MonacoLabs.DragDrop.DropInfo.HoveredControl.init -> void
 MonacoLabs.DragDrop.DropInfo.HoverLocation.get -> Avalonia.Point
 MonacoLabs.DragDrop.DropInfo.HoverLocation.init -> void
+MonacoLabs.DragDrop.DropInfo.IsReplace.get -> bool
+MonacoLabs.DragDrop.DropInfo.IsReplace.init -> void
 MonacoLabs.DragDrop.DropInfo.ReplacedPayload.get -> object?
 MonacoLabs.DragDrop.DropInfo.ReplacedPayload.init -> void
 MonacoLabs.DragDrop.DropInsertionAdorner

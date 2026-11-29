@@ -61,8 +61,8 @@ Defines what a drag carries and how a drop target recognizes it. Interaction ids
 
 ### DropInfo
 
-- **DD-TRANSFER-010** — `DropInfo` shall carry the drop's `DragEventArgs`, the hovered control, the pointer position relative to the drop target's attached control and, for single-value targets and collection replaces (DD-COLLECTION-081), the value the target held before the drop (`ReplacedPayload`).
-  - Tests: `EndToEndTests.TheDropInfoDescribesTheDrop`
+- **DD-TRANSFER-010** — `DropInfo` shall carry the drop's `DragEventArgs`, the hovered control, the pointer position relative to the drop target's attached control and whether the payload took the place of the target's value (`IsReplace`: true for a single-value target, a slot target that transferred and a collection replace, DD-COLLECTION-081), with that value in `ReplacedPayload`.
+  - Tests: `EndToEndTests.TheDropInfoDescribesTheDrop`, `SurfaceTests.AMoveRemovesFromTheSourceSlot`, `SurfaceTests.ACommandOnlySurfaceReceivesTheSlot`, `CollectionDropTests.AReplaceDropReplacesTheItemAndReportsIt`, `CollectionDropTests.AnInsertIsNotAReplace`
 
 ### DropEventArgs
 
@@ -107,6 +107,7 @@ Defines what a drag carries and how a drop target recognizes it. Interaction ids
 
 ## Decisions
 
+- **Every target reports a replace.** `IsReplace` is on `DropInfo`, not only on `CollectionDropInfo`, and single-value and slot targets set it. Reason: a drag side that swaps (`SwapOnDrop`) needs to know whether the target replaced a value, and `ReplacedPayload` alone can't tell an empty slot from no replace; the flag was moved before the first release, while moving it broke nobody. Rejected: keeping it on `CollectionDropInfo`, so a list's drag side could never swap with a single-value or slot target (a backlog candidate).
 - **Interaction ids are typed channels.** One drag can advertise several ids, and each target accepts a subset. Reason: a source shared by several targets (the ListBox page's worker pool feeding three teams) needs to be told apart by the targets without a type check on the payload. Rejected: matching on payload type, which cannot distinguish two targets that both take `WorkerViewModel`.
 - **`DropEventArgs` carries the effect.** Reason: a command that inserts the payload itself must know whether the source keeps its item (Copy) or loses it (Move), for example to clone on Copy. Rejected: leaving commands to recompute it from the modifier keys, which duplicates DD-EFFECTS and cannot see the source's allowed effects.
 - **The payload is stored once per id.** Reason: `DataTransfer` looks up by format, and a target only knows its own ids. Rejected: one shared format plus an id list, which would make every target parse the list.

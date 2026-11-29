@@ -88,7 +88,8 @@ public abstract partial class SlotDropOperation : DropOperationBase
     protected override bool CanTransfer(DragEventArgs e) => TransfersPayload && HoveredSlot is not null && !MovesOutOfUnchangeableCollection(e);
 
     /// <summary>
-    /// Puts the values in the slot under the pointer through <see cref="TransferTo"/>, and reports a <see cref="SlotDropInfo"/> with the replaced value.
+    /// Puts the values in the slot under the pointer through <see cref="TransferTo"/>, and reports a <see cref="SlotDropInfo"/> with a replace
+    /// (<see cref="DropInfo.IsReplace"/>) of the slot's previous value.
     /// </summary>
     protected override DropInfo? Transfer(DragEventArgs e, DragInfo dragInfo, IReadOnlyList<object> values)
     {
@@ -98,19 +99,20 @@ public abstract partial class SlotDropOperation : DropOperationBase
             return null;
 
         var replaced = TransferTo(slot, values);
-        return CreateDropInfo(e, slot, replaced);
+        return CreateDropInfo(e, slot, replaced, isReplace: true);
     }
 
     private protected override DropInfo CreateUntransferredDropInfo(DragEventArgs e, IReadOnlyList<object> values) =>
-        HoveredSlot is { } slot ? CreateDropInfo(e, slot, null) : base.CreateUntransferredDropInfo(e, values);
+        HoveredSlot is { } slot ? CreateDropInfo(e, slot, null, isReplace: false) : base.CreateUntransferredDropInfo(e, values);
 
-    private SlotDropInfo CreateDropInfo(DragEventArgs e, object slot, object? replaced) => new()
+    private SlotDropInfo CreateDropInfo(DragEventArgs e, object slot, object? replaced, bool isReplace) => new()
     {
         DragEventArgs = e,
         HoveredControl = AttachedControl!,
         HoverLocation = e.GetPosition(AttachedControl!),
         Slot = slot,
-        ReplacedPayload = replaced
+        ReplacedPayload = replaced,
+        IsReplace = isReplace
     };
 
     private protected override object? CommandSlot => HoveredSlot;

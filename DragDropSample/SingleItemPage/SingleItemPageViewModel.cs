@@ -28,7 +28,7 @@ public partial class SingleItemPageViewModel : PageViewModel
 
     public SingleItemPageViewModel()
     {
-        Title = "Single Item";
+        Title = "Single item";
         Description = "Drag a meal or drink onto a guest's order. Drag a filled slot by its grip to move it (or swap with an occupied slot), "
             + "hold Ctrl to copy, or drop it on empty space to remove it. Sold-out items and locked orders are rejected.";
 

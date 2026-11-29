@@ -90,7 +90,7 @@ depends:
   - Tests: `DragGestureTests.DragEndedReportsTheEffectAndDropsOutside`
 - **DD-DRAG-035** — When the drag fails (DD-DRAG-030), the drag source shall raise `DragFailed` and then `DragEnded`, with effect None and not dropped outside.
   - Tests: `DragGestureTests.AFailedDragRaisesDragFailedThenDragEnded`
-- **DD-DRAG-036** — A view model bound to `IsDragging` with `OneWayToSource` shall see a drag start and end: the Simple Collection status line names the list being dragged from, and returns to idle after a drop, a cancel and a drop outside a target.
+- **DD-DRAG-036** — A view model bound to `IsDragging` with `OneWayToSource` shall see a drag start and end: the Simple list page's status line names the list being dragged from, and returns to idle after a drop, a cancel and a drop outside a target.
   - Tests: manual — Win32, `DragDropSample/SimpleCollectionPage` (`IsDraggingFromInbox`, `IsDraggingFromArchive`). Checked 2026-11-28.
 
 ### Payload

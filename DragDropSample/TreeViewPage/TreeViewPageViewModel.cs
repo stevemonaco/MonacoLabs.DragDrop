@@ -10,7 +10,7 @@ public partial class TreeViewPageViewModel : PageViewModel
 
     public TreeViewPageViewModel()
     {
-        Title = "Tree ↔ List";
+        Title = "Tree ↔ list";
         Description = "Drag nodes between the tree and the flat list, or rearrange the tree. Drop on a node's top or bottom edge to insert beside it, "
             + "or on its middle to move it inside. Folders hold folders and files, and only projects can be at the top level.";
 

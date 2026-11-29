@@ -63,7 +63,7 @@ public partial class LargeCollectionPageViewModel : PageViewModel
 
     public LargeCollectionPageViewModel()
     {
-        Title = "Large Collection";
+        Title = "Large list";
         Description = "A virtualized list over a large collection, shown through a filter and an optional sort, with the time the library spends on each "
             + "part of a drag. Select many rows (Ctrl+A) to see how drag start and drops scale with the selection.";
         _view = new IncrementalFilteredView<RowItemViewModel>(Rows);

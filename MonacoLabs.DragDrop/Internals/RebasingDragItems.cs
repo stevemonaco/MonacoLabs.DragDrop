@@ -5,9 +5,9 @@ namespace MonacoLabs.DragDrop;
 
 /// <summary>
 /// The items of a collection drag, whose recorded indexes follow their collections' change notifications from <see cref="Start"/> until
-/// <see cref="Stop"/>, so they are still exact when the drop reads them.
+/// <see cref="Stop"/>, so they are still exact when the drop reads them. A read-only <see cref="IList{T}"/>, so LINQ indexes it.
 /// </summary>
-internal sealed class RebasingDragItems(IEnumerable<CollectionDragItem> items) : IReadOnlyList<CollectionDragItem>
+internal sealed class RebasingDragItems(IEnumerable<CollectionDragItem> items) : IReadOnlyList<CollectionDragItem>, IList<CollectionDragItem>
 {
     private readonly CollectionDragItem[] _items = [.. items];
     private readonly List<(INotifyCollectionChanged Collection, NotifyCollectionChangedEventHandler Handler)> _subscriptions = [];
@@ -15,6 +15,30 @@ internal sealed class RebasingDragItems(IEnumerable<CollectionDragItem> items) :
     public CollectionDragItem this[int index] => _items[index];
 
     public int Count => _items.Length;
+
+    public bool IsReadOnly => true;
+
+    CollectionDragItem IList<CollectionDragItem>.this[int index]
+    {
+        get => _items[index];
+        set => throw new NotSupportedException();
+    }
+
+    public int IndexOf(CollectionDragItem item) => Array.IndexOf(_items, item);
+
+    public bool Contains(CollectionDragItem item) => IndexOf(item) >= 0;
+
+    public void CopyTo(CollectionDragItem[] array, int arrayIndex) => _items.CopyTo(array, arrayIndex);
+
+    void IList<CollectionDragItem>.Insert(int index, CollectionDragItem item) => throw new NotSupportedException();
+
+    void IList<CollectionDragItem>.RemoveAt(int index) => throw new NotSupportedException();
+
+    void ICollection<CollectionDragItem>.Add(CollectionDragItem item) => throw new NotSupportedException();
+
+    void ICollection<CollectionDragItem>.Clear() => throw new NotSupportedException();
+
+    bool ICollection<CollectionDragItem>.Remove(CollectionDragItem item) => throw new NotSupportedException();
 
     public void Start()
     {

@@ -59,9 +59,9 @@ Slot operations make a control that draws its own content, with no control per i
   - Tests: `SurfaceTests.TheHoveredSlotIsOutlinedAndValidated`
 - **DD-SURFACE-010** — The target-wide `DropAdorner` shall show only while the drag is invalid and `ErrorMessage` is not empty, alongside the slot's outline, so a valid drag shows only the outline.
   - Tests: `SurfaceTests.TheHoveredSlotIsOutlinedAndValidated`
-- **DD-SURFACE-011** — When `TransfersPayload` is true, an accepted in-process drop shall call `TransferTo` with the hovered slot and the values (DD-DROP-026), and report a `SlotDropInfo` with that slot and `TransferTo`'s return value as `ReplacedPayload`.
+- **DD-SURFACE-011** — When `TransfersPayload` is true, an accepted in-process drop shall call `TransferTo` with the hovered slot and the values (DD-DROP-026), and report a `SlotDropInfo` with that slot, `IsReplace` true and `TransferTo`'s return value as `ReplacedPayload`.
   - Tests: `SurfaceTests.AMoveRemovesFromTheSourceSlot`, `SurfaceTests.SwapOnDropTradesTheTwoSlots`
-- **DD-SURFACE-012** — When `TransfersPayload` is false, the default, the slot drop operation shall transfer nothing, so a drag is valid only where `PayloadCommand` can execute (DD-DROP-038); the command's `DropEventArgs.Slot` shall be the hovered slot, and the drag side shall receive a `SlotDropInfo` with that slot and no `ReplacedPayload`.
+- **DD-SURFACE-012** — When `TransfersPayload` is false, the default, the slot drop operation shall transfer nothing, so a drag is valid only where `PayloadCommand` can execute (DD-DROP-038); the command's `DropEventArgs.Slot` shall be the hovered slot, and the drag side shall receive a `SlotDropInfo` with that slot, `IsReplace` false and no `ReplacedPayload`.
   - Tests: `SurfaceTests.ACommandOnlySurfaceReceivesTheSlot`
 
 ### Sample

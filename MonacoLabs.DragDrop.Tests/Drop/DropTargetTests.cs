@@ -300,6 +300,7 @@ public class DropTargetTests
         var (effect, dropInfo) = Assert.Single(source.Completions);
         Assert.Equal(DragDropEffects.Move, effect);
         Assert.Equal("old", dropInfo.ReplacedPayload);
+        Assert.True(dropInfo.IsReplace);
         Assert.Same(target, dropInfo.HoveredControl);
         Assert.True(completedBeforeCommand);
     }

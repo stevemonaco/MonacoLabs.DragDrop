@@ -7,6 +7,7 @@ MVVM-friendly drag and drop for Avalonia 12. You attach drag and drop operations
 - Interaction ids act as typed channels, so each target accepts only the drags meant for it
 - Files and text from and to other applications (`platform:files`, `platform:text`)
 - Custom validation by overriding `CanDrop`, with an error message shown on the target
+- Surfaces that draw their own content, such as a tilemap or a canvas (`SlotDragOperation` / `SlotDropOperation`, placement previews)
 
 ![Dragging between lists](https://raw.githubusercontent.com/stevemonaco/MonacoLabs.DragDrop/main/Assets/listbox.gif)
 
@@ -36,6 +37,13 @@ Move items between two lists, or reorder them within one:
 ```
 
 Give a second `ListBox` the same operations, bound to another collection, and items move between the two. Hold Ctrl (Option on macOS) to copy instead, when the drag operation's `AllowedEffects` includes `Copy`. To handle drops in your view model instead, leave `TargetCollection` unset and bind `PayloadCommand`: it receives the payloads and the insertion index.
+
+## Status
+
+This is a preview: the API may change before 1.0.
+
+- **Supported controls:** `ListBox` and other `ItemsControl`s, `TreeView`, and any control for single values and slots. `DataGrid` and `ItemsRepeater` aren't `ItemsControl`s and aren't supported yet: a collection drag operation attached to one drags the grid's `DataContext`, not the row.
+- **Platforms:** tested on Windows. The headless test suite also runs on Linux in CI, but real drags haven't been checked on Linux, and nothing has been run on macOS.
 
 ## Learn more
 

@@ -717,6 +717,7 @@ public class EndToEndTests
         Assert.Same(target, dropInfo.HoveredControl);
         Assert.Equal(new Point(20, 25), dropInfo.HoverLocation);
         Assert.Equal("old", dropInfo.ReplacedPayload);
+        Assert.True(dropInfo.IsReplace);
     }
 
     [AvaloniaFact]

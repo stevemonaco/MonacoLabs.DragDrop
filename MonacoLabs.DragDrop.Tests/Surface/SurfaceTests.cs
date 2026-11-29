@@ -146,6 +146,7 @@ public class SurfaceTests
         Assert.Equal(DragDropEffects.Move, effect);
         Assert.Equal(2, Assert.IsType<SlotDropInfo>(dropInfo).Slot);
         Assert.Null(dropInfo.ReplacedPayload);
+        Assert.True(dropInfo.IsReplace);
     }
 
     [AvaloniaFact]
@@ -212,6 +213,7 @@ public class SurfaceTests
         var (effect, dropInfo) = Assert.Single(drag.Completions);
         Assert.Equal(DragDropEffects.Move, effect);
         Assert.Equal(2, Assert.IsType<SlotDropInfo>(dropInfo).Slot);
+        Assert.False(dropInfo.IsReplace);
     }
 
     private static Window Show(params Control[] controls)

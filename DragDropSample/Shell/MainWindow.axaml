@@ -36,13 +36,20 @@
                         <TextBlock Text="Samples" />
                     </Border>
                 </StackPanel>
-                <TabStrip ItemsSource="{Binding Pages}" SelectedItem="{Binding SelectedPage}">
-                    <TabStrip.ItemTemplate>
-                        <DataTemplate x:DataType="vm:PageViewModel">
-                            <TextBlock Text="{Binding Title}" />
-                        </DataTemplate>
-                    </TabStrip.ItemTemplate>
-                </TabStrip>
+                <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                    <TabStrip ItemsSource="{Binding Pages}" SelectedItem="{Binding SelectedPage}">
+                        <TabStrip.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal" />
+                            </ItemsPanelTemplate>
+                        </TabStrip.ItemsPanel>
+                        <TabStrip.ItemTemplate>
+                            <DataTemplate x:DataType="vm:PageViewModel">
+                                <TextBlock Text="{Binding Title}" />
+                            </DataTemplate>
+                        </TabStrip.ItemTemplate>
+                    </TabStrip>
+                </ScrollViewer>
             </StackPanel>
         </Border>
 

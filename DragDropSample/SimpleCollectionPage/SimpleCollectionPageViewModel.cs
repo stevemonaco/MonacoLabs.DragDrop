@@ -35,7 +35,7 @@ public partial class SimpleCollectionPageViewModel : PageViewModel
 
     public SimpleCollectionPageViewModel()
     {
-        Title = "Simple Collection";
+        Title = "Simple list";
         Description = "Reorder within a list, move items between lists, or drop them on the trash, which shows while a drag runs. Ctrl+click to multi-select, then drag any selected item. Hold Ctrl while dropping to copy instead of move.";
         LeftGuids = new(Enumerable.Range(0, 20).Select(x => Guid.NewGuid()));
     }

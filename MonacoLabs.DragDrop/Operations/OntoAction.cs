@@ -11,7 +11,7 @@ public enum OntoAction
     Command,
 
     /// <summary>
-    /// The payload takes the item's place, reported as <see cref="CollectionDropInfo.IsReplace"/> with the item in <see cref="DropInfo.ReplacedPayload"/>.
+    /// The payload takes the item's place, reported as <see cref="DropInfo.IsReplace"/> with the item in <see cref="DropInfo.ReplacedPayload"/>.
     /// Only single-payload drags can drop onto an item.
     /// </summary>
     Replace
