@@ -242,6 +242,9 @@ MonacoLabs.DragDrop.DropInsertionAdorner.Flow.set -> void
 MonacoLabs.DragDrop.DropInsertionAdorner.LineBrush.get -> Avalonia.Media.IBrush?
 MonacoLabs.DragDrop.DropInsertionAdorner.LineBrush.set -> void
 MonacoLabs.DragDrop.DropInsertionAdorner.Offset.get -> MonacoLabs.DragDrop.DropTargetOffset
+MonacoLabs.DragDrop.DropRegionAdorner
+MonacoLabs.DragDrop.DropRegionAdorner.DropRegionAdorner() -> void
+MonacoLabs.DragDrop.DropRegionAdorner.Region.get -> Avalonia.Rect
 MonacoLabs.DragDrop.DropTargetOffset
 MonacoLabs.DragDrop.DropTargetOffset.AfterTarget = 2 -> MonacoLabs.DragDrop.DropTargetOffset
 MonacoLabs.DragDrop.DropTargetOffset.BeforeTarget = 1 -> MonacoLabs.DragDrop.DropTargetOffset
@@ -336,6 +339,7 @@ static MonacoLabs.DragDrop.DragDrop.SetIgnoresPress(Avalonia.AvaloniaObject! ele
 static MonacoLabs.DragDrop.DragDrop.SetIsDragHandle(Avalonia.AvaloniaObject! element, bool value) -> void
 static MonacoLabs.DragDrop.DragPreviewAdorner.Create(Avalonia.Controls.Control! source, Avalonia.Point grabOffset, int payloadCount = 1) -> MonacoLabs.DragDrop.DragPreviewAdorner?
 static MonacoLabs.DragDrop.DragPreviewAdorner.ForContent(Avalonia.Controls.Control! content, Avalonia.Point grabOffset, int payloadCount = 1) -> MonacoLabs.DragDrop.DragPreviewAdorner!
+static MonacoLabs.DragDrop.DragPreviewAdorner.ForRegion(Avalonia.Controls.Control! source, Avalonia.Rect region, Avalonia.Point grabOffset, int payloadCount = 1) -> MonacoLabs.DragDrop.DragPreviewAdorner?
 static MonacoLabs.DragDrop.DropEventArgs.operator !=(MonacoLabs.DragDrop.DropEventArgs? left, MonacoLabs.DragDrop.DropEventArgs? right) -> bool
 static MonacoLabs.DragDrop.DropEventArgs.operator ==(MonacoLabs.DragDrop.DropEventArgs? left, MonacoLabs.DragDrop.DropEventArgs? right) -> bool
 static readonly MonacoLabs.DragDrop.Abstractions.DragOperationBase.AllowedEffectsProperty -> Avalonia.StyledProperty<Avalonia.Input.DragDropEffects>!
@@ -376,6 +380,7 @@ static readonly MonacoLabs.DragDrop.DropHighlightAdorner.KindProperty -> Avaloni
 static readonly MonacoLabs.DragDrop.DropInsertionAdorner.FlowProperty -> Avalonia.DirectProperty<MonacoLabs.DragDrop.DropInsertionAdorner!, MonacoLabs.DragDrop.ItemFlow>!
 static readonly MonacoLabs.DragDrop.DropInsertionAdorner.LineBrushProperty -> Avalonia.StyledProperty<Avalonia.Media.IBrush?>!
 static readonly MonacoLabs.DragDrop.DropInsertionAdorner.OffsetProperty -> Avalonia.DirectProperty<MonacoLabs.DragDrop.DropInsertionAdorner!, MonacoLabs.DragDrop.DropTargetOffset>!
+static readonly MonacoLabs.DragDrop.DropRegionAdorner.RegionProperty -> Avalonia.DirectProperty<MonacoLabs.DragDrop.DropRegionAdorner!, Avalonia.Rect>!
 static readonly MonacoLabs.DragDrop.ItemDragOperation.SwapOnDropProperty -> Avalonia.StyledProperty<bool>!
 static readonly MonacoLabs.DragDrop.ItemDropOperation.PayloadTargetProperty -> Avalonia.StyledProperty<object?>!
 static readonly MonacoLabs.DragDrop.TreeDropOperation.HoverExpandDelayProperty -> Avalonia.StyledProperty<System.TimeSpan>!
@@ -437,3 +442,4 @@ virtual MonacoLabs.DragDrop.DropEventArgs.EqualityContract.get -> System.Type!
 virtual MonacoLabs.DragDrop.DropEventArgs.Equals(MonacoLabs.DragDrop.DropEventArgs? other) -> bool
 virtual MonacoLabs.DragDrop.DropEventArgs.PrintMembers(System.Text.StringBuilder! builder) -> bool
 virtual MonacoLabs.DragDrop.DropInsertionAdorner.Update(MonacoLabs.DragDrop.DropTargetOffset offset) -> void
+virtual MonacoLabs.DragDrop.DropRegionAdorner.Update(Avalonia.Rect region) -> void

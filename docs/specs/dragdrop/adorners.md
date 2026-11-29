@@ -8,12 +8,14 @@ sources:
   - MonacoLabs.DragDrop/Adorners/DropAdornerBase.cs
   - MonacoLabs.DragDrop/Adorners/DropHighlightAdorner.cs
   - MonacoLabs.DragDrop/Adorners/DropInsertionAdorner.cs
+  - MonacoLabs.DragDrop/Adorners/DropRegionAdorner.cs
   - MonacoLabs.DragDrop/Adorners/DropAdornerKind.cs
   - MonacoLabs.DragDrop/Adorners/AdornerBrushes.cs
 types:
   - DropAdornerBase
   - DropHighlightAdorner
   - DropInsertionAdorner
+  - DropRegionAdorner
   - DropAdornerKind
 tests:
   - DropAdornerTests
@@ -25,7 +27,7 @@ depends:
 
 ## Purpose
 
-Drop adorners are the drop target's visual feedback, placed in the `AdornerLayer` over a target control. `DropHighlightAdorner` covers the whole drop target and shows validation messages (DD-DROP). `DropInsertionAdorner` marks where a collection or tree drop will land (DD-COLLECTION, DD-TREE). Both are passive: the drop operations attach, detach, retarget and update them. They expose pseudo-classes and brushes for app styling.
+Drop adorners are the drop target's visual feedback, placed in the `AdornerLayer` over a target control. `DropHighlightAdorner` covers the whole drop target and shows validation messages (DD-DROP). `DropInsertionAdorner` marks where a collection or tree drop will land (DD-COLLECTION, DD-TREE). `DropRegionAdorner` marks a rectangle of the target, such as a cell of a control that draws its own content (DD-SURFACE). All are passive: the drop operations attach, detach, retarget and update them. They expose pseudo-classes and brushes for app styling.
 
 ## Requirements
 
@@ -74,10 +76,17 @@ Drop adorners are the drop target's visual feedback, placed in the `AdornerLayer
 - **DD-ADORNERS-017** — The insertion adorner shall not be clipped by the adorner layer or its own bounds, so a line in the gap between containers is fully visible.
   - Tests: `DropAdornerTests.TheInsertionLineIsNotClippedToTheTarget`
 
+### Region adorner
+
+- **DD-ADORNERS-027** — When `Update` is called, the region adorner shall take the given rectangle as `Region` and cover exactly that rectangle of the target control, in its coordinates.
+  - Tests: `DropAdornerTests.TheRegionAdornerOutlinesItsRectangle`
+- **DD-ADORNERS-028** — The region adorner's default look shall come from a built-in control theme, as the highlight adorner's does: an accent fill and a 2 DIP accent border, and under `:error` an error fill and border.
+  - Tests: `DropAdornerTests.TheRegionAdornerOutlinesItsRectangle`
+
 ### Defaults
 
-- **DD-ADORNERS-018** (inherited) — When `FadeInDuration` is not set, it shall be 120 ms for the highlight adorner and zero for the insertion adorner.
-  - Tests: `DropAdornerTests.FadeInDefaultsToAShortFadeForTheHighlightAndNoneForTheInsertionLine`
+- **DD-ADORNERS-018** (inherited) — When `FadeInDuration` is not set, it shall be 120 ms for the highlight adorner and zero for the insertion and region adorners.
+  - Tests: `DropAdornerTests.FadeInDefaultsToAShortFadeForTheHighlightAndNoneForTheInsertionLine`, `DropAdornerTests.TheRegionAdornerOutlinesItsRectangle`
 - **DD-ADORNERS-019** (inherited) — The accent color shall be `#0078D4` (fill at alpha `0x24`) and the error color `#C42B1C` (fill at alpha `0x24`); `LineBrush` and `ErrorBadgeBackground` shall default to the accent and error colors.
   - Tests: `DropAdornerTests.TheHighlightThemeDrawsAnAccentLookAndAnErrorLook`, `DropAdornerTests.BrushesDefaultToTheAccentAndErrorColors`
 - **DD-ADORNERS-020** (inherited) — The insertion line shall be 2 DIPs thick with a 3.5 DIP marker radius.
@@ -120,6 +129,7 @@ Drop adorners are the drop target's visual feedback, placed in the `AdornerLayer
 - **Defaults come from a control theme, not local values.** Reason: local values outrank styles, so app styles could not restyle the adorner. `Kind` follows the same rule: it only sets pseudo-classes, and the theme maps them to the background and visibility. Rejected: hard-coded brushes set in the constructor; `Kind` setting `Background` or `IsVisible` directly, as the former constructor argument did, which blocked an app style hiding the highlight.
 - **The highlight's kind is a styled property.** Reason: an app picks `Border` or `None` per target in XAML, or for every target with one style, without subclassing an operation. Rejected: a constructor argument chosen through a protected property on the operation (unreachable from XAML and styles); an extra shortcut property on the operation (two ways to set one thing, and unclear when `DropAdorner` is also set).
 - **The insertion line sits in the middle of the gap.** Reason: lists with item spacing or margins would otherwise draw "below N" and "above N+1" as two different lines, and the line would jump while crossing the gap.
+- **The region adorner is the rectangle.** Agreed 2026-11-29 (custom-surfaces). `Update` places the adorner itself at the region through its margin and size, so app styles set its `Background`, `BorderBrush`, `BorderThickness` and `CornerRadius` as on the highlight. Its fade is zero, because it moves from cell to cell. Reason: feedback by rectangle, not by control, for surfaces with no control per cell; a styled `Border` needs no drawing code. Rejected: covering the target and drawing the rectangle in a render override, as the insertion adorner draws its line (its look couldn't be styled with setters).
 - **No shared gap across a line break.** At the end of a line, "after the last item of this line" and "before the first item of the next" are the same index, but the two items are far apart, so the line stays at the edge of the hovered item and shows on the side the pointer is on. Reason: centering between them would draw the line in empty space, or over another item.
 - **The operation tells the adorner the flow.** `Flow` is a property the drop operation sets on each hover. Reason: the operation already resolves the flow, including an `ItemFlow` set by the app, and adorners stay passive. Rejected: the adorner inferring it from the target's panel (would ignore the override); a new `Update` overload (breaks custom adorners that override `Update`).
 - **The insertion adorner is laid out left to right.** Avalonia's adorner layer mirrors the adorner of a right-to-left target, and the adorner also inherits `RightToLeft` and would mirror back, so the line was drawn as if left to right. Reason: with its own direction pinned, the layer's mirror alone puts the leading edge on the right, and a vertical flow's marker moves to the right end, where the line starts in that direction.
@@ -131,4 +141,5 @@ Drop adorners are the drop target's visual feedback, placed in the `AdornerLayer
 
 ## Open items
 
+- The region adorner on a right-to-left target is untested.
 - DD-ADORNERS-014 and 016 are untested. They describe the outline and how crisply the line is drawn at other scalings, and the headless test windows render at scaling 1. Pixel tests are logged in the backlog.

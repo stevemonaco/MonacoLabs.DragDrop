@@ -78,7 +78,7 @@ Each task first writes the listed tests and confirms they fail, then changes the
    - `DropTargetTests.ACustomHoverStepRunsBeforeValidationOnEveryEvent`
 2. ~~**Grab offset.**~~ Done: DD-TRANSFER-017 and 018, the decision "The grab offset travels with the drag", an edge case (zero in `DragStarted` and when a `DoDragDrop` override skips the base), and DD-SESSION-003 now says the preview's offset without a drag visual is measured from the attached control (it was zero; `WithoutADragVisualThePreviewUsesTheAttachedControlsLayer` changed to match). `DragInfo.GrabOffset` has an internal setter, like `Payloads`; `DropEventArgs.GrabOffset` is an init property rather than a constructor parameter. The slot drag side will measure it from the slot's bounds (task 4).
    - `EndToEndTests.TheDropSeesWhereTheDraggedVisualWasGrabbed`
-3. **Region preview and region adorner.**
+3. ~~**Region preview and region adorner.**~~ Done: DD-SESSION-028 and DD-ADORNERS-027, 028 (018 now covers the region adorner's zero fade), the decisions "A region preview is a factory, `ForRegion`" and "The region adorner is the rectangle", and an open item (right-to-left targets untested). `ForRegion(source, region, grabOffset, payloadCount)` takes the grab offset relative to the source, like `Create`, renders the source and crops the region; `DropRegionAdorner.Update(Rect)` places the adorner itself through its margin and size, styled by a built-in theme like the highlight's. `DropAdornersAreNotHitTestableAndRefuseDrops` gained a row for it.
    - `DragSessionTests.APreviewCanShowARegionOfTheDragVisual`
    - `DropAdornerTests.TheRegionAdornerOutlinesItsRectangle` (pixel test)
 4. **Slot operations.**

@@ -623,6 +623,27 @@ public class DragSessionTests
     }
 
     [AvaloniaFact]
+    public void APreviewCanShowARegionOfTheDragVisual()
+    {
+        var quadrant = new Border { Width = 50, Height = 50, Background = Brushes.Blue, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Bottom };
+        var source = new Border { Width = 100, Height = 100, Background = Brushes.Red, Child = quadrant };
+        var region = new Rect(50, 50, 50, 50);
+        var scene = Scene.Show(new PreviewingDragOperation { Payload = "A", Build = (info, visual, offset) => DragPreviewAdorner.ForRegion(visual!, region, offset, info.Payloads.Count) }, source);
+        var pointer = scene.Window.PointIn(scene.Target, new Point(40, 40));
+
+        using var drag = HeldMouseDrag.Start(scene.Window, scene.Window.PointIn(source, new Point(60, 70)), scene.InTarget);
+        drag.MoveTo(pointer);
+
+        var snapshot = SnapshotOf(scene.Preview!);
+        Assert.Equal(PixelSize.FromSize(region.Size, scene.Window.RenderScaling), snapshot.PixelSize);
+        Assert.Equal(Colors.Blue, WindowSnapshot.Of(snapshot)[1, 1]);
+        Assert.Equal(Colors.Blue, WindowSnapshot.Of(snapshot)[48, 48]);
+        var inLayer = scene.Window.TranslatePoint(pointer, AdornerLayer.GetAdornerLayer(source)!)!.Value;
+        Assert.Equal((inLayer.X - 10, inLayer.Y - 20), (Canvas.GetLeft(scene.Preview!), Canvas.GetTop(scene.Preview!)));
+        drag.Cancel();
+    }
+
+    [AvaloniaFact]
     public void ATemplateWinsOverTheSnapshot()
     {
         var scene = Scene.Show(new ItemDragOperation { Payload = "A", DragPreviewTemplate = CardTemplate() });

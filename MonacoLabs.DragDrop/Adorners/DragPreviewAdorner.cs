@@ -62,8 +62,6 @@ public class DragPreviewAdorner : Border, IDisposable
         if (size.Width < 1 || size.Height < 1)
             return null;
 
-        var snapshot = VisualSnapshot.Take(source, TopLevel.GetTopLevel(source)?.RenderScaling ?? 1d);
-
         var cornerRadius = source switch
         {
             Border border => border.CornerRadius,
@@ -71,7 +69,33 @@ public class DragPreviewAdorner : Border, IDisposable
             _ => default
         };
 
-        var preview = new DragPreviewAdorner(grabOffset, payloadCount, snapshot, size, null) { CornerRadius = cornerRadius };
+        return FromSnapshot(source, new Rect(size), grabOffset, payloadCount, cornerRadius);
+    }
+
+    /// <summary>
+    /// Creates a preview from a snapshot of a <paramref name="region"/> of <paramref name="source"/>, such as one cell of a control that draws
+    /// its own content, or null if the region has no visible size within the source.
+    /// </summary>
+    /// <param name="source">Control to snapshot.</param>
+    /// <param name="region">Rectangle of <paramref name="source"/> to show, in its coordinates; the part outside its bounds is left out.</param>
+    /// <param name="grabOffset">Pointer position relative to <paramref name="source"/> when the drag started, so the region starts out where it
+    /// is in the source.</param>
+    /// <param name="payloadCount">Number of payloads the drag carries; above 1, the preview shows it in a badge.</param>
+    public static DragPreviewAdorner? ForRegion(Control source, Rect region, Point grabOffset, int payloadCount = 1)
+    {
+        ThrowIf.Null(source);
+
+        var visible = region.Intersect(new Rect(source.Bounds.Size));
+        if (visible.Width < 1 || visible.Height < 1)
+            return null;
+
+        return FromSnapshot(source, visible, new Point(grabOffset.X - visible.X, grabOffset.Y - visible.Y), payloadCount, default);
+    }
+
+    private static DragPreviewAdorner FromSnapshot(Control source, Rect region, Point grabOffset, int payloadCount, CornerRadius cornerRadius)
+    {
+        var snapshot = VisualSnapshot.Take(source, TopLevel.GetTopLevel(source)?.RenderScaling ?? 1d, region);
+        var preview = new DragPreviewAdorner(grabOffset, payloadCount, snapshot, region.Size, null) { CornerRadius = cornerRadius };
         var backdrop = new Border
         {
             CornerRadius = cornerRadius,

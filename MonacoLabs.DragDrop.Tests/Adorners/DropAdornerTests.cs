@@ -26,6 +26,7 @@ public class DropAdornerTests
     [AvaloniaTheory]
     [InlineData(typeof(DropHighlightAdorner))]
     [InlineData(typeof(DropInsertionAdorner))]
+    [InlineData(typeof(DropRegionAdorner))]
     public void DropAdornersAreNotHitTestableAndRefuseDrops(Type type)
     {
         var adorner = (DropAdornerBase)Activator.CreateInstance(type)!;
@@ -354,6 +355,34 @@ public class DropAdornerTests
 
         adorner.Update(DropTargetOffset.AfterTarget);
         Assert.Equal(Accent, WindowSnapshot.Take(window)[lineEndBounds.Right, lineEndBounds.Center.Y]);
+    }
+
+    [AvaloniaFact]
+    public void TheRegionAdornerOutlinesItsRectangle()
+    {
+        var (target, adorner) = ShowTarget(new DropRegionAdorner { IsDropValid = true });
+        adorner.Attach();
+
+        adorner.Update(new Rect(20, 10, 30, 20));
+
+        var window = (Window)TopLevel.GetTopLevel(target)!;
+        var bounds = PixelRectOf(window, target);
+        var snapshot = WindowSnapshot.Take(window);
+        Assert.Equal(TimeSpan.Zero, adorner.FadeInDuration);
+        Assert.Equal(new Rect(20, 10, 30, 20), adorner.Region);
+        Assert.Equal(Colors.White, snapshot[bounds.X + 19, bounds.Y + 20]);
+        Assert.Equal(Accent, snapshot[bounds.X + 20, bounds.Y + 20]);
+        Assert.Equal(Accent, snapshot[bounds.X + 35, bounds.Y + 10]);
+        Assert.NotEqual(Colors.White, snapshot[bounds.X + 35, bounds.Y + 20]);
+        Assert.NotEqual(Accent, snapshot[bounds.X + 35, bounds.Y + 20]);
+        Assert.Equal(Accent, snapshot[bounds.X + 49, bounds.Y + 20]);
+        Assert.Equal(Colors.White, snapshot[bounds.X + 50, bounds.Y + 20]);
+        Assert.Equal(Colors.White, snapshot[bounds.X + 35, bounds.Y + 30]);
+
+        adorner.IsDropValid = false;
+
+        Assert.Contains(":error", adorner.Classes);
+        Assert.Equal(Error, WindowSnapshot.Take(window)[bounds.X + 20, bounds.Y + 20]);
     }
 
     [AvaloniaFact]
