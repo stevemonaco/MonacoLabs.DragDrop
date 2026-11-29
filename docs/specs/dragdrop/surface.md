@@ -76,7 +76,7 @@ Slot operations make a control that draws its own content, with no control per i
 
 ## Edge cases
 
-- With `DragPreviewTemplate` set, the slot drag operation shows the template instead of the region, centered under the pointer, because the drag has no drag visual (DD-SESSION-024).
+- With `DragPreviewTemplate` set, the slot drag operation shows the template instead of the region, centered under the pointer, because the drag has no drag visual (DD-SESSION-024), or held at `DragPreviewGrabPoint` when it is set (DD-SESSION-031). Without a template, the region preview ignores `DragPreviewGrabPoint`.
 - A Move whose drag carries an original in a read-only or fixed-size collection doesn't transfer (as DD-DROP-040 says for the other targets), so it is valid only where `PayloadCommand` can execute.
 - `SwapOnDrop` swaps with whatever the target reports as replaced, so a slot dropped onto an `ItemDropOperation` takes its previous value, and onto a collection replace (DD-COLLECTION-081) the replaced item. A target that replaced nothing reports null, and the slot is emptied.
 - A copy onto the same control (Ctrl, DD-EFFECTS) puts the payloads in the hovered slot and leaves the source slot as it was.

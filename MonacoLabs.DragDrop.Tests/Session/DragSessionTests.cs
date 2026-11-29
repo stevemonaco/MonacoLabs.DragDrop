@@ -461,7 +461,7 @@ public class DragSessionTests
     {
         var content = new Border { Width = 80, Height = 30 };
 
-        using var preview = DragPreviewAdorner.ForContent(content, new Point(10, 5), payloadCount: 3);
+        using var preview = DragPreviewAdorner.ForContent(content, new RelativePoint(10, 5, RelativeUnit.Absolute), payloadCount: 3);
         preview.MoveTo(new Point(100, 100));
         preview.SetEffect(DragDropEffects.None, isRemoving: false);
 
@@ -507,7 +507,7 @@ public class DragSessionTests
     public void TheSessionShowsThePreviewCreateDragPreviewReturns()
     {
         var content = new Border { Width = 40, Height = 20 };
-        var operation = new PreviewingDragOperation { Payload = "A", Build = (_, _, offset) => DragPreviewAdorner.ForContent(content, offset) };
+        var operation = new PreviewingDragOperation { Payload = "A", Build = (_, _, offset) => DragPreviewAdorner.ForContent(content, new RelativePoint(offset, RelativeUnit.Absolute)) };
         var scene = Scene.Show(operation);
 
         using var drag = HeldMouseDrag.Start(scene.Window, scene.InSource, scene.InTarget);
@@ -549,7 +549,7 @@ public class DragSessionTests
     [AvaloniaFact]
     public void WithoutADragVisualThePreviewUsesTheAttachedControlsLayer()
     {
-        var operation = new PreviewingDragOperation { Payload = "A", HasDragVisual = false, Build = (_, _, offset) => DragPreviewAdorner.ForContent(new Border(), offset) };
+        var operation = new PreviewingDragOperation { Payload = "A", HasDragVisual = false, Build = (_, _, offset) => DragPreviewAdorner.ForContent(new Border(), new RelativePoint(offset, RelativeUnit.Absolute)) };
         var scene = Scene.Show(operation);
 
         using var drag = HeldMouseDrag.Start(scene.Window, scene.InSource, scene.InTarget);
@@ -575,6 +575,9 @@ public class DragSessionTests
 
     [AvaloniaFact]
     public void DragPreviewTemplateDefaultsToNull() => Assert.Null(new ItemDragOperation().DragPreviewTemplate);
+
+    [AvaloniaFact]
+    public void DragPreviewGrabPointDefaultsToNull() => Assert.Null(new ItemDragOperation().DragPreviewGrabPoint);
 
     [AvaloniaFact]
     public void ATemplatePreviewShowsTheFirstPayloadThroughTheTemplate()
@@ -620,6 +623,68 @@ public class DragSessionTests
         var inLayer = scene.Window.TranslatePoint(pointer, AdornerLayer.GetAdornerLayer(scene.Source)!)!.Value;
         Assert.Equal((inLayer.X - 20, inLayer.Y - 10), (Canvas.GetLeft(scene.Preview!), Canvas.GetTop(scene.Preview!)));
         drag.Cancel();
+    }
+
+    [AvaloniaFact]
+    public void ARelativeGrabPointHoldsATemplatePreviewAtThatFractionOfItsSize()
+    {
+        var operation = new ItemDragOperation { Payload = "A", DragPreviewTemplate = CardTemplate(), DragPreviewGrabPoint = RelativePoint.Center };
+        DragInfo? started = null;
+        operation.DragStarted += (_, e) => started = e.DragInfo;
+        var scene = Scene.Show(operation);
+        var pointer = scene.Window.PointIn(scene.Target, new Point(40, 40));
+
+        using var drag = HeldMouseDrag.Start(scene.Window, scene.Window.PointIn(scene.Source, new Point(25, 75)), scene.InTarget);
+        drag.MoveTo(pointer);
+        scene.Window.UpdateLayout();
+
+        var inLayer = scene.Window.TranslatePoint(pointer, AdornerLayer.GetAdornerLayer(scene.Source)!)!.Value;
+        Assert.Equal((inLayer.X - 20, inLayer.Y - 10), (Canvas.GetLeft(scene.Preview!), Canvas.GetTop(scene.Preview!)));
+        Assert.Equal(new Point(25, 75), started!.GrabOffset);
+        drag.Cancel();
+    }
+
+    [AvaloniaFact]
+    public void AnAbsoluteGrabPointHoldsATemplatePreviewThatManyDipsFromItsTopLeft()
+    {
+        var grabPoint = new RelativePoint(12, 6, RelativeUnit.Absolute);
+        var scene = Scene.Show(new ItemDragOperation { Payload = "A", DragPreviewTemplate = CardTemplate(), DragPreviewGrabPoint = grabPoint });
+        var pointer = scene.Window.PointIn(scene.Target, new Point(40, 40));
+
+        using var drag = HeldMouseDrag.Start(scene.Window, scene.Window.PointIn(scene.Source, new Point(25, 75)), scene.InTarget);
+        drag.MoveTo(pointer);
+        scene.Window.UpdateLayout();
+
+        var inLayer = scene.Window.TranslatePoint(pointer, AdornerLayer.GetAdornerLayer(scene.Source)!)!.Value;
+        Assert.Equal((inLayer.X - 12, inLayer.Y - 6), (Canvas.GetLeft(scene.Preview!), Canvas.GetTop(scene.Preview!)));
+        drag.Cancel();
+    }
+
+    [AvaloniaFact]
+    public void AGrabPointAlsoPlacesASnapshot()
+    {
+        var scene = Scene.Show(new ItemDragOperation { Payload = "A", DragPreviewGrabPoint = RelativePoint.Center });
+        var pointer = scene.Window.PointIn(scene.Target, new Point(40, 40));
+
+        using var drag = HeldMouseDrag.Start(scene.Window, scene.Window.PointIn(scene.Source, new Point(25, 75)), scene.InTarget);
+        drag.MoveTo(pointer);
+
+        Assert.NotNull(SnapshotOf(scene.Preview!));
+        var inLayer = scene.Window.TranslatePoint(pointer, AdornerLayer.GetAdornerLayer(scene.Source)!)!.Value;
+        Assert.Equal((inLayer.X - 50, inLayer.Y - 50), (Canvas.GetLeft(scene.Preview!), Canvas.GetTop(scene.Preview!)));
+        drag.Cancel();
+    }
+
+    [AvaloniaFact]
+    public void AContentPreviewResolvesARelativeGrabPointOnceLaidOut()
+    {
+        using var preview = DragPreviewAdorner.ForContent(new Border { Width = 80, Height = 30 }, RelativePoint.Center);
+        preview.MoveTo(new Point(100, 100));
+
+        var window = TestWindow.Show(new Canvas { Children = { preview } });
+        window.UpdateLayout();
+
+        Assert.Equal((60d, 85d), (Canvas.GetLeft(preview), Canvas.GetTop(preview)));
     }
 
     [AvaloniaFact]

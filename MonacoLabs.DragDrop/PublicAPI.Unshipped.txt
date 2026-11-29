@@ -65,6 +65,8 @@ MonacoLabs.DragDrop.Abstractions.DragOperationBase.ShowDragPreview.get -> bool
 MonacoLabs.DragDrop.Abstractions.DragOperationBase.ShowDragPreview.set -> void
 MonacoLabs.DragDrop.Abstractions.DragOperationBase.DragPreviewTemplate.get -> Avalonia.Controls.Templates.IDataTemplate?
 MonacoLabs.DragDrop.Abstractions.DragOperationBase.DragPreviewTemplate.set -> void
+MonacoLabs.DragDrop.Abstractions.DragOperationBase.DragPreviewGrabPoint.get -> Avalonia.RelativePoint?
+MonacoLabs.DragDrop.Abstractions.DragOperationBase.DragPreviewGrabPoint.set -> void
 MonacoLabs.DragDrop.Abstractions.DropOperationBase
 MonacoLabs.DragDrop.Abstractions.DropOperationBase.AcceptsMultiplePayloads.get -> bool
 MonacoLabs.DragDrop.Abstractions.DropOperationBase.AcceptsMultiplePayloads.set -> void
@@ -387,7 +389,7 @@ static MonacoLabs.DragDrop.DragDrop.SetDropOperation(Avalonia.AvaloniaObject! el
 static MonacoLabs.DragDrop.DragDrop.SetIgnoresPress(Avalonia.AvaloniaObject! element, bool? value) -> void
 static MonacoLabs.DragDrop.DragDrop.SetIsDragHandle(Avalonia.AvaloniaObject! element, bool value) -> void
 static MonacoLabs.DragDrop.DragPreviewAdorner.Create(Avalonia.Controls.Control! source, Avalonia.Point grabOffset, int payloadCount = 1) -> MonacoLabs.DragDrop.DragPreviewAdorner?
-static MonacoLabs.DragDrop.DragPreviewAdorner.ForContent(Avalonia.Controls.Control! content, Avalonia.Point grabOffset, int payloadCount = 1) -> MonacoLabs.DragDrop.DragPreviewAdorner!
+static MonacoLabs.DragDrop.DragPreviewAdorner.ForContent(Avalonia.Controls.Control! content, Avalonia.RelativePoint grabPoint, int payloadCount = 1) -> MonacoLabs.DragDrop.DragPreviewAdorner!
 static MonacoLabs.DragDrop.DragPreviewAdorner.ForRegion(Avalonia.Controls.Control! source, Avalonia.Rect region, Avalonia.Point grabOffset, int payloadCount = 1) -> MonacoLabs.DragDrop.DragPreviewAdorner?
 static MonacoLabs.DragDrop.DropEventArgs.operator !=(MonacoLabs.DragDrop.DropEventArgs? left, MonacoLabs.DragDrop.DropEventArgs? right) -> bool
 static MonacoLabs.DragDrop.DropEventArgs.operator ==(MonacoLabs.DragDrop.DropEventArgs? left, MonacoLabs.DragDrop.DropEventArgs? right) -> bool
@@ -405,6 +407,7 @@ static readonly MonacoLabs.DragDrop.Abstractions.DragOperationBase.RemoveOnDropO
 static readonly MonacoLabs.DragDrop.Abstractions.DragOperationBase.RequiresDragHandleProperty -> Avalonia.StyledProperty<bool>!
 static readonly MonacoLabs.DragDrop.Abstractions.DragOperationBase.ShowDragPreviewProperty -> Avalonia.StyledProperty<bool>!
 static readonly MonacoLabs.DragDrop.Abstractions.DragOperationBase.DragPreviewTemplateProperty -> Avalonia.StyledProperty<Avalonia.Controls.Templates.IDataTemplate?>!
+static readonly MonacoLabs.DragDrop.Abstractions.DragOperationBase.DragPreviewGrabPointProperty -> Avalonia.StyledProperty<Avalonia.RelativePoint?>!
 static readonly MonacoLabs.DragDrop.Abstractions.DropOperationBase.AcceptsMultiplePayloadsProperty -> Avalonia.StyledProperty<bool>!
 static readonly MonacoLabs.DragDrop.Abstractions.DropOperationBase.AttachedControlProperty -> Avalonia.DirectProperty<MonacoLabs.DragDrop.Abstractions.DropOperationBase!, Avalonia.Controls.Control?>!
 static readonly MonacoLabs.DragDrop.Abstractions.DropOperationBase.DropAdornerProperty -> Avalonia.StyledProperty<MonacoLabs.DragDrop.DropAdornerBase?>!

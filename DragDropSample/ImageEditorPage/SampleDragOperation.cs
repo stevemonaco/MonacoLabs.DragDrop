@@ -19,6 +19,6 @@ public class SampleDragOperation : DragOperationBase
 
         var size = sample.Bitmap.Size;
         var image = new Image { Source = sample.Bitmap, Width = size.Width, Height = size.Height };
-        return DragPreviewAdorner.ForContent(image, new Point(size.Width / 2, size.Height / 2));
+        return DragPreviewAdorner.ForContent(image, RelativePoint.Center);
     }
 }

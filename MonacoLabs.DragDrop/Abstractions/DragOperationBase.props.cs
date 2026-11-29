@@ -190,4 +190,17 @@ public abstract partial class DragOperationBase
         get => GetValue(DragPreviewTemplateProperty);
         set => SetValue(DragPreviewTemplateProperty, value);
     }
+
+    public static readonly StyledProperty<RelativePoint?> DragPreviewGrabPointProperty =
+        AvaloniaProperty.Register<DragOperationBase, RelativePoint?>(nameof(DragPreviewGrabPoint));
+
+    /// <summary>
+    /// Point of the default preview kept under the pointer: <c>50%,50%</c> holds it by its center, <c>12,12</c> 12 DIPs in from its top-left.
+    /// Null keeps the press's point in the drag visual. It moves only the floating preview, not <see cref="DragInfo.GrabOffset"/>.
+    /// </summary>
+    public RelativePoint? DragPreviewGrabPoint
+    {
+        get => GetValue(DragPreviewGrabPointProperty);
+        set => SetValue(DragPreviewGrabPointProperty, value);
+    }
 }

@@ -41,8 +41,10 @@ One internal `DragSession` exists per drag, created by the drag source (DD-DRAG)
   - Tests: `DragSessionTests.ThePreviewIsAddedToTheSourcesAdornerLayerWhenShown`, `DragSessionTests.AVisualWithoutSizeHasNoPreview`, `DragSessionTests.ATemplateWinsOverTheSnapshot`
 - **DD-SESSION-023** — A template preview shall be a content preview (DD-SESSION-019) of what `DragPreviewTemplate` builds for the drag's first payload (`DragInfo.Payload`), with that payload as the content's `DataContext` and the badge for every payload the drag carries.
   - Tests: `DragSessionTests.ATemplatePreviewShowsTheFirstPayloadThroughTheTemplate`
-- **DD-SESSION-024** — A template preview shall keep the pointer at the same point of its laid-out size, as a fraction of it, as the press was in the drag visual, or at its center when there is no drag visual with a size of at least 1×1 DIP.
+- **DD-SESSION-024** — When `DragPreviewGrabPoint` is null, a template preview shall keep the pointer at the same point of its laid-out size, as a fraction of it, as the press was in the drag visual, or at its center when there is no drag visual with a size of at least 1×1 DIP.
   - Tests: `DragSessionTests.ATemplatePreviewKeepsThePressesRelativePoint`, `DragSessionTests.WithoutADragVisualATemplatePreviewIsCentered`
+- **DD-SESSION-031** — When `DragPreviewGrabPoint` is set, the default preview, template or snapshot, shall keep that point under the pointer: a relative point as a fraction of the preview's laid-out size, an absolute one in DIPs from its top-left corner. The drag's `GrabOffset` (DD-TRANSFER-017) stays the press point.
+  - Tests: `DragSessionTests.ARelativeGrabPointHoldsATemplatePreviewAtThatFractionOfItsSize`, `DragSessionTests.AnAbsoluteGrabPointHoldsATemplatePreviewThatManyDipsFromItsTopLeft`, `DragSessionTests.AGrabPointAlsoPlacesASnapshot`
 - **DD-SESSION-022** — When `ShowDragPreview` is false, the drag source shall not call `CreateDragPreview`.
   - Tests: `DragSessionTests.WithoutShowDragPreviewCreateDragPreviewIsNotCalled`
 - **DD-SESSION-003** — The drag source shall call `CreateDragPreview` with the drag info, the drag visual and the press point relative to it (or to the attached control when there is no drag visual, the drag's `GrabOffset`, DD-TRANSFER-017) before `:dragging` is applied, so a snapshot shows the visual's normal look.
@@ -53,7 +55,7 @@ One internal `DragSession` exists per drag, created by the drag source (DD-DRAG)
   - Tests: `DragSessionTests.TheSnapshotShowsTheWholeVisualAtItsSizeAtAnyScaling`
 - **DD-SESSION-005** — The preview shall paint the nearest ancestor's opaque background behind the snapshot (a solid brush with full alpha and opacity, or any non-solid brush), so transparent drag visuals stay legible.
   - Tests: `DragSessionTests.ATransparentVisualShowsTheNearestOpaqueBackgroundBehindIt`, `DragSessionTests.ANonSolidBackgroundCountsAsOpaque`
-- **DD-SESSION-006** — The preview shall be hidden until the drag first enters or moves over the source's window, then follow the pointer with the press point under it, except where a target places it (DD-SESSION-029).
+- **DD-SESSION-006** — The preview shall be hidden until the drag first enters or moves over the source's window, then follow the pointer with its grab point under it (the press point, unless DD-SESSION-024 or 031 say otherwise), except where a target places it (DD-SESSION-029).
   - Tests: `DragSessionTests.ThePreviewIsHiddenUntilTheDragReachesTheWindowThenFollowsThePointer`
 - **DD-SESSION-007** — When the drag leaves the window or is dropped, the preview shall be hidden; when the drag ends, it shall be removed from the adorner layer.
   - Tests: `DragSessionTests.ThePreviewHidesWhenTheDragLeavesTheWindow`, `DragSessionTests.ThePreviewHidesOnDropAndLeavesTheLayer`, `DragSessionTests.EndingTheDragDisposesThePreview`
@@ -66,6 +68,8 @@ One internal `DragSession` exists per drag, created by the drag source (DD-DRAG)
   - Tests: `DragSessionTests.APreviewOfSeveralPayloadsShowsTheirCount`
 - **DD-SESSION-019** — `DragPreviewAdorner.ForContent` shall create a preview whose child is the given control (inside a panel with the count badge when the drag carries several payloads), with no backdrop and no copied corner radius, and otherwise with the placement, pseudo-classes, badge and defaults of a snapshot preview (DD-SESSION-006, 008, 014, 016 and 017).
   - Tests: `DragSessionTests.AContentPreviewShowsItsContentWithTheStatesAndBadgeOfASnapshot`, `DragSessionTests.AContentPreviewPaintsNoBackdropAndKeepsNoCornerRadius`
+- **DD-SESSION-032** — A content preview shall keep the `RelativePoint` given to `ForContent` under the pointer: an absolute one in DIPs from the content's top-left corner, a relative one as a fraction of the content's laid-out size, placed again whenever that size changes.
+  - Tests: `DragSessionTests.AContentPreviewShowsItsContentWithTheStatesAndBadgeOfASnapshot`, `DragSessionTests.AContentPreviewResolvesARelativeGrabPointOnceLaidOut`
 - **DD-SESSION-020** — Disposing a content preview shall remove its content from the preview without disposing it, so the same control can show in a later preview.
   - Tests: `DragSessionTests.DisposingAContentPreviewReleasesItsContentForReuse`
 - **DD-SESSION-028** — `DragPreviewAdorner.ForRegion` shall create a snapshot preview of only the part of the source inside the given rectangle, at the window's render scaling and at that part's size in DIPs, placed so the press keeps the point of the region it had in the source; it shall return null when that part is smaller than 1×1 DIP. Otherwise it behaves as a snapshot preview (DD-SESSION-005, 006, 008, 016), with no copied corner radius.
@@ -76,6 +80,8 @@ One internal `DragSession` exists per drag, created by the drag source (DD-DRAG)
   - Tests: manual — Win32, `DragDropSample/ImageEditorPage`. Checked 2026-11-29.
 - **DD-SESSION-026** — Dragging one or several inbox messages shall show their template card, and dragging one or several workers their code-built summary, each following the pointer at its grab point with the count badge, dimmed over targets that reject the drag, and leaving the drop adorners under it visible.
   - Tests: manual — Win32, `DragDropSample/DropOntoPage` (inbox and folder messages, `DragPreviewTemplate`) and `DragDropSample/ListBoxPage` (`WorkerDragOperation`). Checked 2026-11-28.
+- **DD-SESSION-033** — Dragging an inbox or folder message, one or several workers, or an Image editor sample image shall hold its preview by its center whichever part of the source was pressed, and a placement preview on the Image editor canvas shall still land where the drop puts the image.
+  - Tests: manual — Win32, `DragDropSample/DropOntoPage` (`DragPreviewGrabPoint="50%,50%"`), `DragDropSample/ListBoxPage` (`WorkerDragOperation`) and `DragDropSample/ImageEditorPage` (`SampleDragOperation`). Not yet checked.
 
 ### Watching the window
 
@@ -98,6 +104,8 @@ One internal `DragSession` exists per drag, created by the drag source (DD-DRAG)
   - Tests: `DragSessionTests.APreviewOfSeveralPayloadsShowsTheirCount`
 - **DD-SESSION-025** (inherited) — When `DragPreviewTemplate` is not set, it shall be null.
   - Tests: `DragSessionTests.DragPreviewTemplateDefaultsToNull`
+- **DD-SESSION-034** (inherited) — When `DragPreviewGrabPoint` is not set, it shall be null.
+  - Tests: `DragSessionTests.DragPreviewGrabPointDefaultsToNull`
 
 ## Invariants
 
@@ -113,6 +121,8 @@ One internal `DragSession` exists per drag, created by the drag source (DD-DRAG)
 - `:dragactive` doesn't say which drag runs: every drag operation in the window sets the same pseudo-class. UI meant for one kind of drag, such as a trash zone, styles its drop target's `:dropavailable` instead (DD-DROP-042, 045).
 - The preview's snapshot is static: changes to the drag visual during the drag do not appear.
 - A snapshot preview of several payloads shows only the pressed container, with the count badge; the other dragged containers show only `:dragging`. A template preview shows only the first payload; an override of `CreateDragPreview` can summarize them all.
+- `DragPreviewGrabPoint` applies to the previews the default `CreateDragPreview` builds. A slot drag's region preview (DD-SURFACE) keeps the press point within the slot, and an override of `CreateDragPreview` honors the property only if it reads it.
+- A snapshot is the drag visual's own size, so a null `DragPreviewGrabPoint` and the press point coincide there; `50%,50%` still centers it.
 - A `DragPreviewTemplate` that builds no content (`Build` returns null) leaves the snapshot. The template's `Match` is not called, so it is built for whatever the first payload is.
 - A template preview inherits the source window's styles and resources once it is in the adorner layer, so styles can target it (`DragPreviewAdorner:nodrop Border.card`).
 
@@ -136,7 +146,12 @@ One internal `DragSession` exists per drag, created by the drag source (DD-DRAG)
 - **Content previews paint no backdrop.** `ForContent` shows the control as it is. Reason: the backdrop (DD-SESSION-005) stands in for what a snapshot misses behind a transparent visual; content built for the preview paints its own background and corners.
 - **Disposing a content preview releases its content.** Reason: an app may build its preview control once and reuse it, and a control still parented to the last preview can't be added to the next. The preview doesn't dispose the content, because the app owns it. Rejected: leaving the content attached (reuse throws), and disposing an `IDisposable` content (it isn't the preview's).
 - **The template's data is the first payload.** Reason: it lets an app reuse the item templates it already has, with compiled bindings typed to the item. A preview that needs every payload or the drag info overrides `CreateDragPreview`. Rejected: the `DragInfo` as data (every binding goes through `Payload.`, and item templates can't be reused).
-- **A template preview keeps the relative grab point.** Reason: a template close to the visual's size then feels like the snapshot, and a smaller card still sits under the pointer where the press was. Rejected: always centering (a row pressed near its left edge would jump), and the absolute press offset (it can fall outside a smaller card).
+- **A template preview keeps the relative grab point by default.** Reason: a template close to the visual's size then feels like the snapshot, and a smaller card still sits under the pointer where the press was. Rejected: always centering (a row pressed near its left edge would jump), and the absolute press offset (it can fall outside a smaller card).
+- **Where the preview is held is a `RelativePoint`, `DragPreviewGrabPoint`.** Agreed 2026-11-29 (preview-grab-point). Avalonia's `RelativePoint` already expresses a fraction of the size and DIPs from the top-left, parses from XAML (`50%,50%`, `12,12`) and is familiar from `RenderTransformOrigin`. Reason: a card shaped unlike its row reads poorly held at the row's press point; held at its center it moves the same way whichever part of the row was pressed. Rejected: a `DragPreviewAnchor` enum (a few fixed choices, and insets need another property).
+- **A null grab point follows the press.** Reason: the default placement isn't a fixed point, so it needs a value of its own, and null leaves every existing app unchanged. Rejected: a sentinel `RelativePoint`.
+- **One grab point for template and snapshot previews.** Reason: it describes the drag operation's preview, whatever builds it. A custom `CreateDragPreview` reads the property if it wants to honor it.
+- **The grab point moves only the floating preview.** `DragInfo.GrabOffset` and `DropEventArgs.GrabOffset` stay the press point in the drag visual. Reason: they say where the object was grabbed, for placing it (`Position - GrabOffset`, DD-SESSION-029), which a preview held elsewhere doesn't change.
+- **`ForContent` takes a `RelativePoint`.** Agreed 2026-11-29 (preview-grab-point). One factory, whose parameter says whether the point is a fraction of the content's size or in DIPs, so a `CreateDragPreview` override can hold content it can't measure yet by its center or a corner. Reason: a `Point` overload beside it would make two public overloads with optional parameters, which the public API analyzer flags (as for `ForRegion`), and an absolute point is one constructor away. Rejected: an overload beside the `Point` one; a public `ForContentAtRelativePoint`.
 - **A template preview is placed from its laid-out size.** The preview moves again when the layout pass that first sizes it runs, before it renders. Reason: content measured before it is in the window misses the window's styles and theme, so its size could be wrong. Rejected: measuring the detached content.
 - **The template lives on the drag side.** Reason: the preview belongs to the source's session and window, and the source knows the payload type. Rejected: a target-side preview (targets don't own the preview, and it would change as the drag crosses targets).
 - **The preview is translucent at 0.6.** Reason: it sits under the pointer, right over the drop adorners that show where the drop goes; at 0.9 the onto outline and insertion lines behind it were hard to see. Apps restyle `Opacity` on `DragPreviewAdorner` for another value.

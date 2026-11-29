@@ -326,12 +326,21 @@ public abstract partial class DragOperationBase : AvaloniaObject, IDragOperation
         if (DragPreviewTemplate?.Build(dragInfo.Payload) is { } content)
         {
             content.DataContext = dragInfo.Payload;
-            var size = dragVisual?.Bounds.Size ?? default;
-            var relativeGrab = size.Width >= 1 && size.Height >= 1 ? new Point(grabOffset.X / size.Width, grabOffset.Y / size.Height) : new Point(0.5, 0.5);
-            return DragPreviewAdorner.ForContentAtRelativePoint(content, relativeGrab, dragInfo.Payloads.Count);
+            return DragPreviewAdorner.ForContent(content, DragPreviewGrabPoint ?? RelativePressPoint(dragVisual, grabOffset), dragInfo.Payloads.Count);
         }
 
-        return dragVisual is null ? null : DragPreviewAdorner.Create(dragVisual, grabOffset, dragInfo.Payloads.Count);
+        if (dragVisual is null)
+            return null;
+
+        return DragPreviewAdorner.Create(dragVisual, DragPreviewGrabPoint?.ToPixels(dragVisual.Bounds.Size) ?? grabOffset, dragInfo.Payloads.Count);
+    }
+
+    private static RelativePoint RelativePressPoint(Control? dragVisual, Point grabOffset)
+    {
+        var size = dragVisual?.Bounds.Size ?? default;
+        return size.Width >= 1 && size.Height >= 1
+            ? new RelativePoint(grabOffset.X / size.Width, grabOffset.Y / size.Height, RelativeUnit.Relative)
+            : RelativePoint.Center;
     }
 
     // Keeps :dragging on the other controls that show dragged items, and the drag info in step with its collections, until disposed or a drop

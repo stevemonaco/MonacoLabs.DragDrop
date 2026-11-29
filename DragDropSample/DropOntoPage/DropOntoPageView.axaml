@@ -71,6 +71,7 @@
                     <ListBox ItemsSource="{Binding Inbox}" SelectionMode="Multiple">
                         <dd:DragDrop.DragOperation>
                             <dd:CollectionDragOperation
+                                DragPreviewGrabPoint="50%,50%"
                                 DragPreviewTemplate="{StaticResource MessagePreview}"
                                 InteractionIds="app:message"
                                 SourceCollection="{Binding Inbox}" />
@@ -114,6 +115,7 @@
                         <ListBox Grid.Row="3" ItemsSource="{Binding SelectedFolder.Messages}">
                             <dd:DragDrop.DragOperation>
                                 <dd:CollectionDragOperation
+                                    DragPreviewGrabPoint="50%,50%"
                                     DragPreviewTemplate="{StaticResource MessagePreview}"
                                     InteractionIds="app:message"
                                     SourceCollection="{Binding SelectedFolder.Messages}" />

@@ -18,11 +18,10 @@ namespace MonacoLabs.DragDrop;
 /// </summary>
 public class DragPreviewAdorner : Border, IDisposable
 {
-    private readonly Point _grabOffset;
+    private readonly RelativePoint _grabPoint;
     private readonly Bitmap? _snapshot;
     private readonly Image? _image;
     private readonly Control? _content;
-    private readonly Point? _relativeGrab;
     private Point? _pointer;
 
     static DragPreviewAdorner()
@@ -34,10 +33,9 @@ public class DragPreviewAdorner : Border, IDisposable
         ZIndexProperty.OverrideDefaultValue<DragPreviewAdorner>(int.MaxValue);
     }
 
-    private DragPreviewAdorner(Point grabOffset, int payloadCount, Bitmap? snapshot, Size size, Control? content, Point? relativeGrab = null)
+    private DragPreviewAdorner(RelativePoint grabPoint, int payloadCount, Bitmap? snapshot, Size size, Control? content)
     {
-        _grabOffset = grabOffset;
-        _relativeGrab = relativeGrab;
+        _grabPoint = grabPoint;
         _snapshot = snapshot;
         _image = snapshot is null ? null : new Image { Source = snapshot, Width = size.Width, Height = size.Height };
         _content = content;
@@ -95,7 +93,10 @@ public class DragPreviewAdorner : Border, IDisposable
     private static DragPreviewAdorner FromSnapshot(Control source, Rect region, Point grabOffset, int payloadCount, CornerRadius cornerRadius)
     {
         var snapshot = VisualSnapshot.Take(source, TopLevel.GetTopLevel(source)?.RenderScaling ?? 1d, region);
-        var preview = new DragPreviewAdorner(grabOffset, payloadCount, snapshot, region.Size, null) { CornerRadius = cornerRadius };
+        var preview = new DragPreviewAdorner(new RelativePoint(grabOffset, RelativeUnit.Absolute), payloadCount, snapshot, region.Size, null)
+        {
+            CornerRadius = cornerRadius
+        };
         var backdrop = new Border
         {
             CornerRadius = cornerRadius,
@@ -112,21 +113,14 @@ public class DragPreviewAdorner : Border, IDisposable
     /// releases the content, so it can show in a later preview.
     /// </summary>
     /// <param name="content">Control to show, built for the drag; it must have no parent.</param>
-    /// <param name="grabOffset">Point of <paramref name="content"/> kept under the pointer.</param>
+    /// <param name="grabPoint">Point of <paramref name="content"/> kept under the pointer: a relative one is a fraction of its laid-out size
+    /// (<see cref="RelativePoint.Center"/> holds it by its center), an absolute one is in DIPs from its top-left corner.</param>
     /// <param name="payloadCount">Number of payloads the drag carries; above 1, the preview shows it in a badge.</param>
-    public static DragPreviewAdorner ForContent(Control content, Point grabOffset, int payloadCount = 1)
+    public static DragPreviewAdorner ForContent(Control content, RelativePoint grabPoint, int payloadCount = 1)
     {
         ThrowIf.Null(content);
 
-        var preview = new DragPreviewAdorner(grabOffset, payloadCount, null, default, content);
-        preview.Child = WithCountBadge(content, payloadCount);
-        return preview;
-    }
-
-    // The grab point is a fraction of the preview's size, which is known only once it is laid out
-    internal static DragPreviewAdorner ForContentAtRelativePoint(Control content, Point relativeGrab, int payloadCount)
-    {
-        var preview = new DragPreviewAdorner(default, payloadCount, null, default, content, relativeGrab);
+        var preview = new DragPreviewAdorner(grabPoint, payloadCount, null, default, content);
         preview.Child = WithCountBadge(content, payloadCount);
         return preview;
     }
@@ -162,7 +156,7 @@ public class DragPreviewAdorner : Border, IDisposable
     public void MoveTo(Point pointer)
     {
         _pointer = pointer;
-        var grabOffset = _relativeGrab is { } relative ? new Point(relative.X * Bounds.Width, relative.Y * Bounds.Height) : _grabOffset;
+        var grabOffset = _grabPoint.ToPixels(Bounds.Size);
         Canvas.SetLeft(this, pointer.X - grabOffset.X);
         Canvas.SetTop(this, pointer.Y - grabOffset.Y);
     }
@@ -181,7 +175,7 @@ public class DragPreviewAdorner : Border, IDisposable
         base.OnPropertyChanged(change);
 
         // Repositioning within the layout pass that sized the preview keeps it from rendering once at the wrong place
-        if (change.Property == BoundsProperty && _relativeGrab is not null && _pointer is { } pointer
+        if (change.Property == BoundsProperty && _grabPoint.Unit == RelativeUnit.Relative && _pointer is { } pointer
             && change.GetOldValue<Rect>().Size != change.GetNewValue<Rect>().Size)
             MoveTo(pointer);
     }

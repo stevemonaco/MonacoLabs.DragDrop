@@ -25,7 +25,7 @@ Prompted by two backlog candidates from custom-drag-preview (2026-11-28): a styl
 
 **`DragPreviewGrabPoint`**: a styled `RelativePoint?` on `DragOperationBase`. Null (the default) keeps DD-SESSION-024: the press's relative point in the drag visual. Set, it is the point of the preview kept under the pointer, either relative to the preview's laid-out size (`50%,50%` is the center, `0%,0%` the top-left corner) or absolute in DIPs (`12,12`). It applies to the previews the default `CreateDragPreview` builds: template previews and snapshots. A snapshot is the drag visual's own size, so null and the press point coincide there, but `50%,50%` centers a snapshot too.
 
-**`DragPreviewAdorner.ForContent(Control content, RelativePoint grabPoint, int payloadCount = 1)`**: a public overload beside the existing `Point` one. A relative point is resolved once the content is laid out, as template previews are now; an absolute one behaves like the `Point` overload. The internal `ForContentAtRelativePoint` becomes this overload.
+**`DragPreviewAdorner.ForContent(Control content, RelativePoint grabPoint, int payloadCount = 1)`**: replaces the `Point` overload. A relative point is resolved once the content is laid out, as template previews are now; an absolute one behaves like the old `Point` overload. The internal `ForContentAtRelativePoint` goes.
 
 **Sample:**
 - `WorkerDragOperation` holds its card at its center (`RelativePoint.Center`), and the comment and the `(16, 12)` go.
@@ -39,7 +39,7 @@ Prompted by two backlog candidates from custom-drag-preview (2026-11-28): a styl
 - **A `RelativePoint`, not an enum.** Avalonia's `RelativePoint` already expresses "a fraction of the size" and "DIPs from the top-left", parses from XAML (`50%,50%`, `12,12`) and is familiar from `RenderTransformOrigin`. Reason: an enum (`Center`, `TopLeft`, ...) covers a few fixed choices and needs another property for insets. Rejected: the `DragPreviewAnchor` enum from the backlog line.
 - **Null means "follow the press".** Reason: the current behavior isn't a fixed point, so it needs a value of its own, and null keeps every existing app unchanged. Rejected: a sentinel `RelativePoint`.
 - **One property for template and snapshot previews.** Reason: the setting describes the drag operation's preview, whatever builds it. A custom `CreateDragPreview` reads the property if it wants to honor it.
-- **An overload, not a new name.** `ForContent(content, RelativePoint)` beside `ForContent(content, Point)`. Reason: same factory, same result, and the parameter type says which kind of point it is. Rejected: making `ForContentAtRelativePoint` public under that name.
+- **One `ForContent`, taking a `RelativePoint`.** Changed during implementation: an overload beside `ForContent(content, Point)` made two public overloads with optional parameters, which RS0026 flags (as it did for `ForRegion`). The parameter type says which kind of point it is, and an absolute point is `new RelativePoint(p, RelativeUnit.Absolute)`. Rejected: the overload; making `ForContentAtRelativePoint` public under that name.
 
 ## Spec changes
 
@@ -62,4 +62,4 @@ Prompted by two backlog candidates from custom-drag-preview (2026-11-28): a styl
 
 ## Open questions
 
-- **Name.** `DragPreviewGrabPoint` pairs with `GrabOffset`, but the two mean different things here: one is where the preview is held, the other where the object was pressed. `DragPreviewOrigin` and `DragPreviewHoldPoint` are the alternatives. Recommended: `DragPreviewGrabPoint`, with the summary saying it affects only the floating preview.
+- None. The name stayed `DragPreviewGrabPoint`, with the summary saying it moves only the floating preview.

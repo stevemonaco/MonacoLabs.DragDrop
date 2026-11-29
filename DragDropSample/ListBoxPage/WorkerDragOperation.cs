@@ -38,8 +38,6 @@ public class WorkerDragOperation : CollectionDragOperation
         });
 
         var card = new Border { MinWidth = 160, Classes = { "preview-card" }, Child = summary };
-
-        // The card's size isn't known until it's laid out, so the pointer holds it near its top-left corner
-        return DragPreviewAdorner.ForContent(card, new Point(16, 12), dragInfo.Payloads.Count);
+        return DragPreviewAdorner.ForContent(card, RelativePoint.Center, dragInfo.Payloads.Count);
     }
 }
