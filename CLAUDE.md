@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-MonacoLabs.DragDrop is a WIP/prototype MVVM-friendly drag-and-drop library for Avalonia 12, plus a demo app (`DragDropSample`) that exercises it, and a headless xUnit v3 test project (`MonacoLabs.DragDrop.Tests`). CI (`.github/workflows/ci.yml`) builds the solution and runs the tests on Windows and Linux for every push and pull request, and checks formatting against `.editorconfig` on the Windows leg.
+MonacoLabs.DragDrop is a WIP/prototype MVVM-friendly drag-and-drop library for Avalonia 12, plus a demo app (`DragDropSample`) that exercises it, and a headless xUnit v3 test project (`MonacoLabs.DragDrop.Tests`). CI (`.github/workflows/ci.yml`) builds the solution and runs the tests on Windows and Linux for every push and pull request, and checks formatting against `.editorconfig` on the Windows leg. `release.yml` publishes to nuget.org on a `v*` tag once approved in the `nuget` environment (Trusted Publishing, no API key), after running CI and checking the tag against the package version, creates the GitHub release from that version's `CHANGELOG.md` section, then calls `samples.yml` (also runnable on demand), which attaches a self-contained Windows build of the sample to the release.
 
 ## Docs
 
@@ -16,6 +16,7 @@ MonacoLabs.DragDrop is a WIP/prototype MVVM-friendly drag-and-drop library for A
 | `docs/BACKLOG.md` | Open work: bugs and gaps, docs and hygiene, manual checks, candidates |
 | `docs/PACKAGE.md` | The NuGet package's README (packed as `README.md`); use absolute image URLs |
 | `GUIDE.md` | The complete user manual in one file, for people and AI assistants |
+| `CHANGELOG.md` | What changed in each release (Keep a Changelog); user-visible changes go under `[Unreleased]`, and the release notes come from a version's section |
 | `llms.txt` | An index of the docs for AI assistants, with the essentials for writing code against the library |
 
 **Specs:** before changing a feature's behavior, read its spec (and the specs in its `depends`), and update its requirements and `Tests:` lines in the same change. A change that diverges from its spec without updating it is incomplete. A change to public behavior or API also updates `GUIDE.md` where it covers it. Design decisions and their reasons live in the spec's Decisions section, or ARCHITECTURE §4 when project-wide. New work that needs design starts as a proposal in `docs/changes/`; small fixes come straight from the backlog.

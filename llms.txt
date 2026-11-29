@@ -19,6 +19,7 @@ Essentials when writing code against it:
 - [README](https://github.com/stevemonaco/MonacoLabs.DragDrop/blob/main/README.md): what the library is, install, a quick start, styling hooks and the sample pages.
 - [GUIDE](https://github.com/stevemonaco/MonacoLabs.DragDrop/blob/main/GUIDE.md): the complete manual, every feature with its API and examples.
 - [Feature specs](https://github.com/stevemonaco/MonacoLabs.DragDrop/blob/main/docs/specs/dragdrop/index.md): each feature's requirements, tests and design decisions, one file per feature.
+- [CHANGELOG](https://github.com/stevemonaco/MonacoLabs.DragDrop/blob/main/CHANGELOG.md): what changed in each release.
 - [Public API](https://github.com/stevemonaco/MonacoLabs.DragDrop/blob/main/MonacoLabs.DragDrop/PublicAPI.Unshipped.txt): every public type and member, with exact signatures.
 
 ## Optional

@@ -1,0 +1,52 @@
+name: Samples
+
+on:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      release-tag:
+        description: The GitHub release to attach the Windows build to
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - uses: actions/cache@v6
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('Directory.Packages.props') }}
+      # Not NativeAOT: the sample's ViewLocator finds views by type name through reflection.
+      - name: Publish self-contained
+        run: dotnet publish DragDropSample -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o artifacts/DragDropSample
+      - name: Zip
+        run: Get-ChildItem artifacts/DragDropSample -Exclude *.pdb | Compress-Archive -DestinationPath artifacts/DragDropSample-win-x64.zip
+      - uses: actions/upload-artifact@v7
+        with:
+          name: DragDropSample-win-x64
+          path: artifacts/DragDropSample-win-x64.zip
+
+  attach:
+    needs: windows
+    if: inputs.release-tag
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: DragDropSample-win-x64
+          path: dist
+      - name: Attach to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.release-tag }}
+        run: gh release upload "$TAG" dist/*.zip --clobber --repo "$GITHUB_REPOSITORY"
