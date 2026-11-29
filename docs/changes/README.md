@@ -6,11 +6,7 @@ Small fixes that need no design skip the proposal: take the item from [`docs/BAC
 
 ## Current proposals
 
-| Proposal | Depends on |
-|---|---|
-| [styled-operations.md](styled-operations.md): operations declared in styles and control themes, starting with a probe of Avalonia's `<Template>` setters | — |
-
-Suggested order: styled-operations.
+None at the moment.
 
 ## Format
 

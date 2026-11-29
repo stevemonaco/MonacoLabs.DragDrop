@@ -77,7 +77,7 @@ depends: []
 ## Edge cases
 
 - `Detach(control)` does not check that `control` is the attached control: it unsubscribes from the control passed and clears `AttachedControl` anyway.
-- Defining an operation inside a `Style` setter shares one instance between every styled control, so the second control's `Attach` throws (DD-WIRING-006). Operations must be declared per control, for example inside an item template.
+- Defining an operation inside a `Style` setter shares one instance between every styled control, so the second control's `Attach` throws (DD-WIRING-006). Operations must be declared per control, for example inside an item template. Wrapping the operation in `<Template>` doesn't help: Avalonia builds only controls from it, so applying the style throws an `InvalidCastException`.
 
 ## Threading and lifetime
 
@@ -95,7 +95,7 @@ depends: []
 - **One operation instance per control.** `Attach` throws when reused. Reason: an operation keeps per-control drag state (tracked press, hovered container, adorners), which two controls would corrupt.
 - **A double `Attach` is an `InvalidOperationException`.** Reason: the argument is fine; the operation's state is wrong. Naming the control helps find the shared instance, typically one set through a style. Both operation bases use `ThrowIf.InvalidOperation`, like the routing options, so the messages share one format. Rejected: `ArgumentException` (the previous behavior).
 - **`DragDrop` keeps its name.** Reason: the name is in every consumer's XAML, and the XML namespace prefix already separates it from `Avalonia.Input.DragDrop`. C# code that imports both namespaces needs an alias, as the library itself does. Rejected: renaming to `DragDropOps` or similar (breaks all XAML for a C#-only annoyance).
-- **Operations are not shareable through styles.** One instance per control stays the rule ("One operation instance per control"). Rejected: a template or factory property that creates an operation per styled control (useful, but a new feature; backlog candidate).
+- **Operations are not shareable through styles.** One instance per control stays the rule ("One operation instance per control"). Revisited 2026-11-29 (styled-operations, declined): a probe on Avalonia 12.2 found that `<Template>` setter values build only controls, and that a custom template whose content may be any `AvaloniaObject` does give each styled control its own operation, attached and detached as the style applies, but its bindings anchor to the control holding the style (to nothing in an `App`-level style or control theme). Fixing that needs the operations to be `StyledElement`s whose inheritance parent is the attached control (`IDataContextProvider` isn't implementable by user code), which permanently adds `StyledElement`'s members to every operation's API. Reason for declining: the gain is mostly fewer lines in apps with many identical lists; an operation subclass with preset properties removes most of that, item templates already give each item its own operation, and a custom control can attach its operations in code. Rejected: `StyledElement` operations with a public `OperationTemplate` (worth revisiting for a control library that must ship drag and drop in a theme alone; adding it later breaks nothing).
 
 ## Non-goals
 
