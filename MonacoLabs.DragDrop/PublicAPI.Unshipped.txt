@@ -38,6 +38,10 @@ MonacoLabs.DragDrop.Abstractions.DragOperationBase.DragFailed -> System.EventHan
 MonacoLabs.DragDrop.Abstractions.DragOperationBase.DragStarted -> System.EventHandler<MonacoLabs.DragDrop.DragStartedEventArgs!>?
 MonacoLabs.DragDrop.Abstractions.DragOperationBase.DragEnded -> System.EventHandler<MonacoLabs.DragDrop.DragEndedEventArgs!>?
 MonacoLabs.DragDrop.Abstractions.DragOperationBase.IsDragging.get -> bool
+MonacoLabs.DragDrop.Abstractions.DragOperationBase.DragEndedCommand.get -> System.Windows.Input.ICommand?
+MonacoLabs.DragDrop.Abstractions.DragOperationBase.DragEndedCommand.set -> void
+MonacoLabs.DragDrop.Abstractions.DragOperationBase.DragStartedCommand.get -> System.Windows.Input.ICommand?
+MonacoLabs.DragDrop.Abstractions.DragOperationBase.DragStartedCommand.set -> void
 MonacoLabs.DragDrop.Abstractions.DragOperationBase.DragOperationBase() -> void
 MonacoLabs.DragDrop.Abstractions.DragOperationBase.DragThreshold.get -> double
 MonacoLabs.DragDrop.Abstractions.DragOperationBase.DragThreshold.set -> void
@@ -179,10 +183,11 @@ MonacoLabs.DragDrop.DragStartedEventArgs
 MonacoLabs.DragDrop.DragStartedEventArgs.DragStartedEventArgs(MonacoLabs.DragDrop.DragInfo! dragInfo) -> void
 MonacoLabs.DragDrop.DragStartedEventArgs.DragInfo.get -> MonacoLabs.DragDrop.DragInfo!
 MonacoLabs.DragDrop.DragEndedEventArgs
-MonacoLabs.DragDrop.DragEndedEventArgs.DragEndedEventArgs(MonacoLabs.DragDrop.DragInfo! dragInfo, Avalonia.Input.DragDropEffects effect, bool droppedOutsideTarget) -> void
+MonacoLabs.DragDrop.DragEndedEventArgs.DragEndedEventArgs(MonacoLabs.DragDrop.DragInfo! dragInfo, Avalonia.Input.DragDropEffects effect, bool droppedOutsideTarget, System.Exception? exception = null) -> void
 MonacoLabs.DragDrop.DragEndedEventArgs.DragInfo.get -> MonacoLabs.DragDrop.DragInfo!
 MonacoLabs.DragDrop.DragEndedEventArgs.Effect.get -> Avalonia.Input.DragDropEffects
 MonacoLabs.DragDrop.DragEndedEventArgs.DroppedOutsideTarget.get -> bool
+MonacoLabs.DragDrop.DragEndedEventArgs.Exception.get -> System.Exception?
 MonacoLabs.DragDrop.DraggedItems
 MonacoLabs.DragDrop.DraggedItems.PressedItem = 1 -> MonacoLabs.DragDrop.DraggedItems
 MonacoLabs.DragDrop.DraggedItems.SelectedItems = 0 -> MonacoLabs.DragDrop.DraggedItems
@@ -383,6 +388,8 @@ static MonacoLabs.DragDrop.DropEventArgs.operator ==(MonacoLabs.DragDrop.DropEve
 static readonly MonacoLabs.DragDrop.Abstractions.DragOperationBase.AllowedEffectsProperty -> Avalonia.StyledProperty<Avalonia.Input.DragDropEffects>!
 static readonly MonacoLabs.DragDrop.Abstractions.DragOperationBase.AttachedControlProperty -> Avalonia.DirectProperty<MonacoLabs.DragDrop.Abstractions.DragOperationBase!, Avalonia.Controls.Control?>!
 static readonly MonacoLabs.DragDrop.Abstractions.DragOperationBase.IsDraggingProperty -> Avalonia.DirectProperty<MonacoLabs.DragDrop.Abstractions.DragOperationBase!, bool>!
+static readonly MonacoLabs.DragDrop.Abstractions.DragOperationBase.DragEndedCommandProperty -> Avalonia.DirectProperty<MonacoLabs.DragDrop.Abstractions.DragOperationBase!, System.Windows.Input.ICommand?>!
+static readonly MonacoLabs.DragDrop.Abstractions.DragOperationBase.DragStartedCommandProperty -> Avalonia.DirectProperty<MonacoLabs.DragDrop.Abstractions.DragOperationBase!, System.Windows.Input.ICommand?>!
 static readonly MonacoLabs.DragDrop.Abstractions.DragOperationBase.CanDragProperty -> Avalonia.StyledProperty<bool>!
 static readonly MonacoLabs.DragDrop.Abstractions.DragOperationBase.DragThresholdProperty -> Avalonia.StyledProperty<double>!
 static readonly MonacoLabs.DragDrop.Abstractions.DragOperationBase.PayloadProperty -> Avalonia.StyledProperty<object?>!

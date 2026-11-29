@@ -36,7 +36,7 @@ Move items between two lists, or reorder them within one:
 </UserControl>
 ```
 
-Give a second `ListBox` the same operations, bound to another collection, and items move between the two. Hold Ctrl (Option on macOS) to copy instead, when the drag operation's `AllowedEffects` includes `Copy`. To handle drops in your view model instead, leave `TargetCollection` unset and bind `PayloadCommand`: it receives the payloads and the insertion index.
+Give a second `ListBox` the same operations, bound to another collection, and items move between the two. Hold Ctrl (Option on macOS) to copy instead, when the drag operation's `AllowedEffects` includes `Copy`. To handle drops in your view model instead, leave `TargetCollection` unset and bind `PayloadCommand`: it receives the payloads and the insertion index. On the drag side, `DragStartedCommand` and `DragEndedCommand` tell your view model what is dragged and how the drag ended.
 
 ## Status
 

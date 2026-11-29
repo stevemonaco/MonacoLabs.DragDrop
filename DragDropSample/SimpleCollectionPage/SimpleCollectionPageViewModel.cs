@@ -23,14 +23,20 @@ public partial class SimpleCollectionPageViewModel : PageViewModel
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Status))]
-    public partial int DeletedCount { get; set; }
+    public partial int DraggedCount { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Status))]
+    public partial string? LastOutcome { get; set; }
+
+    private int _deletedCount;
+    private bool _deletedByThisDrag;
 
     public string Status => (IsDraggingFromInbox, IsDraggingFromArchive) switch
     {
-        (true, _) => "Dragging from Inbox: drop on a list to move, or on the trash to delete",
-        (_, true) => "Dragging from Archive: drop on a list to move, or on the trash to delete",
-        _ when DeletedCount > 0 => $"{DeletedCount} deleted",
-        _ => "Pick items up to show the trash"
+        (true, _) => $"Dragging {Items(DraggedCount)} from Inbox: drop on a list to move, or on the trash to delete",
+        (_, true) => $"Dragging {Items(DraggedCount)} from Archive: drop on a list to move, or on the trash to delete",
+        _ => LastOutcome ?? "Pick items up to show the trash"
     };
 
     public SimpleCollectionPageViewModel()
@@ -40,9 +46,36 @@ public partial class SimpleCollectionPageViewModel : PageViewModel
         LeftGuids = new(Enumerable.Range(0, 20).Select(x => Guid.NewGuid()));
     }
 
+    [RelayCommand]
+    private void DragStarted(DragStartedEventArgs args)
+    {
+        _deletedByThisDrag = false;
+        DraggedCount = args.DragInfo.Payloads.Count;
+    }
+
+    [RelayCommand]
+    private void DragEnded(DragEndedEventArgs args)
+    {
+        var items = Items(args.DragInfo.Payloads.Count);
+        LastOutcome = args switch
+        {
+            { Exception: { } failure } => $"The drag failed: {failure.Message}",
+            _ when _deletedByThisDrag => $"Deleted {items} ({_deletedCount} in all)",
+            { Effect: DragDropEffects.Move } => $"Moved {items}",
+            { Effect: DragDropEffects.Copy } => $"Copied {items}",
+            _ => "Canceled, or dropped where nothing accepts it: nothing changed"
+        };
+    }
+
     // The trash only records the count: the drag side removes the items after a Move
     [RelayCommand(CanExecute = nameof(CanDelete))]
-    private void Delete(DropEventArgs args) => DeletedCount += args.Items.Count;
+    private void Delete(DropEventArgs args)
+    {
+        _deletedCount += args.Items.Count;
+        _deletedByThisDrag = true;
+    }
 
     private static bool CanDelete(DropEventArgs? args) => args?.Effect == DragDropEffects.Move;
+
+    private static string Items(int count) => count == 1 ? "1 item" : $"{count} items";
 }

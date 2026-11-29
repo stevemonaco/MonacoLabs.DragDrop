@@ -62,6 +62,8 @@
                         <dd:DragDrop.DragOperation>
                             <dd:CollectionDragOperation
                                 AllowedEffects="Move,Copy"
+                                DragEndedCommand="{Binding DragEndedCommand}"
+                                DragStartedCommand="{Binding DragStartedCommand}"
                                 InteractionIds="app:guid"
                                 IsDragging="{Binding IsDraggingFromInbox, Mode=OneWayToSource}"
                                 SourceCollection="{Binding LeftGuids}" />
@@ -89,6 +91,8 @@
                         <dd:DragDrop.DragOperation>
                             <dd:CollectionDragOperation
                                 AllowedEffects="Move,Copy"
+                                DragEndedCommand="{Binding DragEndedCommand}"
+                                DragStartedCommand="{Binding DragStartedCommand}"
                                 InteractionIds="app:guid"
                                 IsDragging="{Binding IsDraggingFromArchive, Mode=OneWayToSource}"
                                 SourceCollection="{Binding RightGuids}" />

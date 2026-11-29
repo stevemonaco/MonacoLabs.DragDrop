@@ -86,12 +86,16 @@ depends:
   - Tests: `DragGestureTests.IsDraggingIsTrueOnlyWhileTheDragRuns`
 - **DD-DRAG-033** — When a drag starts, the drag source shall raise `DragStarted` with the drag's `DragInfo` after its payloads resolve and `IsDragging` turns true, and before the platform drag begins. When that drag ends, whatever the outcome, it shall raise `DragEnded` with the same `DragInfo` after `IsDragging` turns false. Both have the drag source as the sender.
   - Tests: `DragGestureTests.DragStartedAndDragEndedBracketTheDrag`
-- **DD-DRAG-034** — `DragEndedEventArgs` shall carry the effect the platform drag returned and whether the drag was dropped outside any target (DD-DRAG-021).
-  - Tests: `DragGestureTests.DragEndedReportsTheEffectAndDropsOutside`
-- **DD-DRAG-035** — When the drag fails (DD-DRAG-030), the drag source shall raise `DragFailed` and then `DragEnded`, with effect None and not dropped outside.
-  - Tests: `DragGestureTests.AFailedDragRaisesDragFailedThenDragEnded`
-- **DD-DRAG-036** — A view model bound to `IsDragging` with `OneWayToSource` shall see a drag start and end: the Simple list page's status line names the list being dragged from, and returns to idle after a drop, a cancel and a drop outside a target.
-  - Tests: manual — Win32, `DragDropSample/SimpleCollectionPage` (`IsDraggingFromInbox`, `IsDraggingFromArchive`). Checked 2026-11-28.
+- **DD-DRAG-034** — `DragEndedEventArgs` shall carry the effect the platform drag returned, whether the drag was dropped outside any target (DD-DRAG-021), and the exception that failed the drag, or null when it didn't fail.
+  - Tests: `DragGestureTests.DragEndedReportsTheEffectAndDropsOutside`, `DragGestureTests.AFailedDragRaisesDragFailedThenDragEnded`
+- **DD-DRAG-035** — When the drag fails (DD-DRAG-030), the drag source shall raise `DragFailed` and then `DragEnded`, with effect None, not dropped outside, and the exception `DragFailed` carried.
+  - Tests: `DragGestureTests.AFailedDragRaisesDragFailedThenDragEnded`, `DragGestureTests.AFailedDragRunsDragEndedCommandWithTheException`
+- **DD-DRAG-037** — When a drag starts, after raising `DragStarted`, the drag source shall execute `DragStartedCommand` with the same `DragStartedEventArgs` when the command is set and `CanExecute` returns true for them; otherwise it shall not execute it, and the drag shall start either way.
+  - Tests: `DragGestureTests.DragStartedCommandRunsWithTheStartedArgsAfterTheEvent`, `DragGestureTests.ACommandThatCannotExecuteDoesNotRunAndTheDragStillStarts`
+- **DD-DRAG-038** — When that drag ends, after raising `DragEnded`, the drag source shall execute `DragEndedCommand` with the same `DragEndedEventArgs` when the command is set and `CanExecute` returns true for them, on every outcome, failures included (DD-DRAG-035).
+  - Tests: `DragGestureTests.DragEndedCommandRunsWithTheEndedArgsAfterTheEvent`, `DragGestureTests.ACommandThatCannotExecuteDoesNotRunAndTheDragStillStarts`, `DragGestureTests.AFailedDragRunsDragEndedCommandWithTheException`, `DragGestureTests.AThrowingDragStartedCommandFailsTheDrag`
+- **DD-DRAG-036** — A view model bound to `IsDragging` with `OneWayToSource`, or to `DragStartedCommand` and `DragEndedCommand`, shall see a drag start and end: on the Simple list page, while a drag runs (`IsDragging`) the status line names the list dragged from and how many items (`DragStartedCommand`), and when it ends it reports the outcome (`DragEndedCommand`): moved, copied, deleted on the trash, or nothing changed after a cancel or a drop where nothing accepts it.
+  - Tests: manual — Win32, `DragDropSample/SimpleCollectionPage`: a move, a reorder, a Ctrl-copy, a drop on the trash, a cancel (Esc) and a drop on the page background. `IsDragging` checked 2026-11-28; the commands not yet checked.
 
 ### Payload
 
@@ -121,6 +125,8 @@ depends:
   - Tests: `DragGestureTests.TheSwitchesDefaultToDraggableWithAPreview`
 - **DD-DRAG-027** (inherited) — When `DragDrop.IgnoresPress` is not set, it shall be null.
   - Tests: `DragGestureTests.IgnoresPressDefaultsToNull`
+- **DD-DRAG-039** (inherited) — When `DragStartedCommand` and `DragEndedCommand` are not set, they shall be null.
+  - Tests: `DragGestureTests.TheDragCommandsDefaultToNull`
 
 ## Invariants
 
@@ -134,14 +140,14 @@ depends:
 - An explicit `DragDrop.IgnoresPress` of false does not reach past a nearer element that decides: a `Button` inside an element set to false still keeps its presses.
 - The ignore check runs before the drag-handle check, so a drag handle inside an ignored control (a handle placed in a `Button`) never starts a drag.
 - Ignored presses (DD-DRAG-005 to 008) are left unhandled, so the pressed element and its ancestors handle them as usual.
-- An override of `DoDragDrop` that doesn't call the base reports effect None and no drop outside in `DragEnded`, since the base is what records them. `DragStarted`, `DragEnded` and `IsDragging` still bracket it; an override of `StartDrag` that doesn't call the base raises neither event.
+- An override of `DoDragDrop` that doesn't call the base reports effect None and no drop outside in `DragEnded`, since the base is what records them. `DragStarted`, `DragEnded`, their commands and `IsDragging` still bracket it; an override of `StartDrag` that doesn't call the base raises neither event and executes neither command.
 - Releasing the button also releases the press's implicit pointer capture, so a release stops tracking through DD-DRAG-029 as well as DD-DRAG-010. An `OnPointerCaptureLost` override that skips the base still stops on release.
 
 ## Threading and lifetime
 
 - UI thread only. The private moved handler awaits `OnPointerMoved` on the UI thread, and returns to the input system while the platform drag is in progress.
 - An exception thrown while the drag runs (including the `COMException` Win32 raises when a drop handler throws) is caught by the private method that runs the drag, so `DragEnded` can follow `DragFailed`. One thrown by an `OnPointerMoved` override, before any drag starts, is caught in the private `async void` moved handler. Both are logged (DD-DRAG-030). The `using` around the drag session still removes the preview and `:dragging`.
-- An exception thrown by a `DragStarted` handler fails the drag like a platform failure (DD-DRAG-035). One thrown by a `DragEnded` handler is caught by the moved handler, logged and raised as `DragFailed`, after `DragEnded`.
+- An exception thrown by a `DragStarted` handler or by `DragStartedCommand` fails the drag like a platform failure (DD-DRAG-035). One thrown by a `DragEnded` handler or by `DragEndedCommand` is caught by the moved handler, logged and raised as `DragFailed`, after `DragEnded`; a throwing handler skips `DragEndedCommand`.
 
 ## Platform behavior
 
@@ -162,7 +168,12 @@ depends:
 - **Capture loss is watched on the attached control.** `PointerCaptureLost` is a direct event, but Avalonia raises it on every element the capture leaves, up to the common ancestor with the new capture. The attached control therefore hears it exactly when capture leaves its subtree, and capture moving to a descendant (a `Button` capturing its own press) does not end the press. Reason: a press whose release went elsewhere must not start a drag later. Rejected: subscribing to the captured element at press time, which changes as later handlers capture.
 - **Drag failures are logged, not rethrown.** The drag source catches exceptions from the drag (and the moved handler those from an `OnPointerMoved` override), logs them at Error under the log area `DragDrop`, and stops tracking the press. Reason: an exception escaping an `async void` handler terminates the app, and on Win32 the original exception has already been reduced to `E_FAIL`. Rejected: rethrowing (crashes the app).
 - **Drag failures are also raised as `DragFailed`.** Agreed 2026-11-26. A plain CLR event on `DragOperationBase`, raised after the log entry, with the exception in `DragFailedEventArgs`. Reason: an app can show or report a failure itself instead of reading logs. It's a CLR event because operations are `AvaloniaObject`s, not `Interactive`, so they can't raise routed events. An exception thrown by a handler propagates like any other exception from the app's code. Rejected: a `DragFailedCommand` (an event covers code-behind and attached behaviors, and a command can be added later); passing the `DragInfo` (a failure in an `OnPointerMoved` override can happen before there is one).
-- **A bindable property and events, not commands.** Agreed 2026-11-28. `IsDragging` is a read-only direct property, and `DragStarted` / `DragEnded` are CLR events. Reason: `IsDragging` covers the common view-model need (show or hide something) with an ordinary `OneWayToSource` binding, and events cover code that needs the details; neither forces an `ICommand` on view models. Rejected: `DragStartedCommand` / `DragEndedCommand` for now (a backlog candidate).
+- **A bindable property, events and commands.** `IsDragging` is a read-only direct property (agreed 2026-11-28), `DragStarted` / `DragEnded` are CLR events, and `DragStartedCommand` / `DragEndedCommand` (drag-lifecycle-commands, 2026-11-29) hand the same details to view models. Reason: `IsDragging` covers showing or hiding something with a `OneWayToSource` binding; the commands give view models the payloads and the outcome without code-behind (ARCHITECTURE §1), for status and undo messages, one save per gesture, or pausing live updates; the events serve code-behind and behaviors.
+- **The commands receive the events' args.** The same `DragStartedEventArgs` / `DragEndedEventArgs` instance the handlers saw. Reason: one documented type per moment, as `PayloadCommand` receives `DropEventArgs`. Rejected: a `CommandParameter` property (loses the payloads and outcome); a separate view-model type with the same content.
+- **Event first, then command.** Reason: the event is the lower-level hook, so a throwing command can't keep handlers from running, and it matches the drop side, where the library's work comes before `PayloadCommand`.
+- **`CanExecute` doesn't veto the drag.** Reason: the commands are notifications, a drag that silently didn't start because a status command was disabled would be hard to debug, and `CanDrag` is the bindable veto. Rejected: cancelling the drag when `DragStartedCommand` can't execute.
+- **A failure is part of how the drag ended.** `DragEndedEventArgs.Exception` carries the exception `DragFailed` reported. Settled 2026-11-29. Reason: a failure and a cancel both report effect None, and a view model reporting outcomes must tell them apart. Rejected: a `DragFailedCommand` (a third command for a rare case).
+- **Direct properties, like `PayloadCommand`.** Reason: the same declaration and binding as the drop side's command; nothing would style a per-instance command.
 - **`DragEnded` follows `DragFailed`.** The drag source catches a failure where it runs the drag, not only in the moved handler. Reason: a handler that hides a trash zone or resumes live updates in `DragEnded` must run on every outcome, failures included, and see the failure first. Rejected: skipping `DragEnded` after a failure (every handler would need `DragFailed` too).
 - **Routing options are settable only while detached.** `Routing` and `HandledEventsToo` are read when `Attach` subscribes, so a later change would silently do nothing. Throwing makes the mistake visible, and XAML sets both before the attached property attaches the operation. Rejected: a protected constructor parameter (XAML users could not change the routing of a built-in operation); re-subscribing on change (state for a case nobody needs).
 

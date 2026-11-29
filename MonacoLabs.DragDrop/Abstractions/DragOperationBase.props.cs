@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
 using Avalonia.Input;
+using System.Windows.Input;
 
 namespace MonacoLabs.DragDrop.Abstractions;
 
@@ -9,6 +10,8 @@ public abstract partial class DragOperationBase
 {
     private Control? _attachedControl;
     private bool _isDragging;
+    private ICommand? _dragStartedCommand;
+    private ICommand? _dragEndedCommand;
 
     public static readonly DirectProperty<DragOperationBase, Control?> AttachedControlProperty =
         AvaloniaProperty.RegisterDirect<DragOperationBase, Control?>(nameof(AttachedControl), o => o.AttachedControl);
@@ -33,6 +36,32 @@ public abstract partial class DragOperationBase
         get => _isDragging;
         private set => SetAndRaise(IsDraggingProperty, ref _isDragging, value);
     }
+
+    public static readonly DirectProperty<DragOperationBase, ICommand?> DragStartedCommandProperty =
+        AvaloniaProperty.RegisterDirect<DragOperationBase, ICommand?>(nameof(DragStartedCommand), o => o.DragStartedCommand, (o, v) => o.DragStartedCommand = v);
+
+    /// <summary>
+    /// Executed with the <see cref="DragStartedEventArgs"/> after <see cref="DragStarted"/>, when <c>CanExecute</c> allows it.
+    /// It doesn't decide whether the drag starts; <see cref="CanDrag"/> does.
+    /// </summary>
+    public ICommand? DragStartedCommand
+    {
+        get => _dragStartedCommand;
+        set => SetAndRaise(DragStartedCommandProperty, ref _dragStartedCommand, value);
+    }
+
+    public static readonly DirectProperty<DragOperationBase, ICommand?> DragEndedCommandProperty =
+        AvaloniaProperty.RegisterDirect<DragOperationBase, ICommand?>(nameof(DragEndedCommand), o => o.DragEndedCommand, (o, v) => o.DragEndedCommand = v);
+
+    /// <summary>
+    /// Executed with the <see cref="DragEndedEventArgs"/> after <see cref="DragEnded"/>, on every outcome, when <c>CanExecute</c> allows it.
+    /// </summary>
+    public ICommand? DragEndedCommand
+    {
+        get => _dragEndedCommand;
+        set => SetAndRaise(DragEndedCommandProperty, ref _dragEndedCommand, value);
+    }
+
     public static readonly StyledProperty<object?> PayloadProperty =
         AvaloniaProperty.Register<DragOperationBase, object?>(nameof(Payload));
 

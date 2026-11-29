@@ -266,6 +266,7 @@ public class DragGestureTests
 
         var e = Assert.Single(ended);
         Assert.Equal((effect, droppedOutside), (e.Effect, e.DroppedOutsideTarget));
+        Assert.Null(e.Exception);
     }
 
     [AvaloniaFact]
@@ -274,15 +275,117 @@ public class DragGestureTests
         var (window, source, target, operation, _) = Show(new ThrowingDragOperation { Payload = "A" });
         using var log = RecordingLogSink.Install();
         var events = new List<string>();
+        Exception? failed = null, ended = null;
         operation.DragStarted += (_, _) => events.Add("started");
-        operation.DragFailed += (_, _) => events.Add("failed");
-        operation.DragEnded += (_, e) => events.Add($"ended {e.Effect} {e.DroppedOutsideTarget}");
+        operation.DragFailed += (_, e) => { events.Add("failed"); failed = e.Exception; };
+        operation.DragEnded += (_, e) => { events.Add($"ended {e.Effect} {e.DroppedOutsideTarget}"); ended = e.Exception; };
 
         window.MouseDrag(window.PointIn(source), window.PointIn(target));
 
         Assert.Equal(["started", "failed", "ended None False"], events);
+        Assert.NotNull(failed);
+        Assert.Same(failed, ended);
         Assert.False(operation.IsDragging);
         Assert.Single(log.Entries, x => x.Area == "DragDrop");
+    }
+
+    [AvaloniaFact]
+    public void DragStartedCommandRunsWithTheStartedArgsAfterTheEvent()
+    {
+        var (window, source, target, operation, _) = Show(new ItemDragOperation { Payload = "A" });
+        var events = new List<string>();
+        DragStartedEventArgs? raised = null;
+        object? executed = null;
+        operation.DragStarted += (_, e) => { events.Add("event"); raised = e; };
+        operation.DragStartedCommand = new RelayCommand(p => { events.Add($"command {operation.IsDragging}"); executed = p; });
+
+        using (var drag = HeldMouseDrag.Start(window, window.PointIn(source), window.PointIn(target)))
+        {
+            Assert.Equal(["event", "command True"], events);
+            drag.Cancel();
+        }
+
+        Assert.NotNull(raised);
+        Assert.Same(raised, executed);
+        Assert.Equal(["A"], raised.DragInfo.Payloads);
+    }
+
+    [AvaloniaFact]
+    public void DragEndedCommandRunsWithTheEndedArgsAfterTheEvent()
+    {
+        var (window, source, target, operation, drop) = Show(new ItemDragOperation { Payload = "A" });
+        var events = new List<string>();
+        DragEndedEventArgs? raised = null;
+        object? executed = null;
+        operation.DragEnded += (_, e) => { events.Add("event"); raised = e; };
+        operation.DragEndedCommand = new RelayCommand(p => { events.Add($"command {operation.IsDragging} {drop.PayloadTarget}"); executed = p; });
+
+        window.MouseDrag(window.PointIn(source), window.PointIn(target));
+
+        Assert.Equal(["event", "command False A"], events);
+        Assert.NotNull(raised);
+        Assert.Same(raised, executed);
+        Assert.Equal(DragDropEffects.Move, raised.Effect);
+    }
+
+    [AvaloniaFact]
+    public void ACommandThatCannotExecuteDoesNotRunAndTheDragStillStarts()
+    {
+        var (window, source, target, operation, drop) = Show(new ItemDragOperation { Payload = "A" });
+        var asked = new List<object?>();
+        var ran = false;
+        operation.DragStartedCommand = new RelayCommand(_ => ran = true, p => { asked.Add(p); return false; });
+        operation.DragEndedCommand = new RelayCommand(_ => ran = true, p => { asked.Add(p); return false; });
+
+        window.MouseDrag(window.PointIn(source), window.PointIn(target));
+
+        Assert.False(ran);
+        Assert.Collection(asked, x => Assert.IsType<DragStartedEventArgs>(x), x => Assert.IsType<DragEndedEventArgs>(x));
+        Assert.Equal("A", drop.PayloadTarget);
+    }
+
+    [AvaloniaFact]
+    public void AFailedDragRunsDragEndedCommandWithTheException()
+    {
+        var (window, source, target, operation, _) = Show(new ThrowingDragOperation { Payload = "A" });
+        using var log = RecordingLogSink.Install();
+        var events = new List<string>();
+        DragEndedEventArgs? ended = null;
+        operation.DragFailed += (_, _) => events.Add("failed");
+        operation.DragEndedCommand = new RelayCommand(p => { events.Add("command"); ended = (DragEndedEventArgs?)p; });
+
+        window.MouseDrag(window.PointIn(source), window.PointIn(target));
+
+        Assert.Equal(["failed", "command"], events);
+        Assert.NotNull(ended);
+        Assert.Equal(DragDropEffects.None, ended.Effect);
+        Assert.Equal("platform drag failed", Assert.IsType<InvalidOperationException>(ended.Exception).Message);
+    }
+
+    [AvaloniaFact]
+    public void AThrowingDragStartedCommandFailsTheDrag()
+    {
+        var (window, source, target, operation, drop) = Show(new ItemDragOperation { Payload = "A" });
+        using var log = RecordingLogSink.Install();
+        var events = new List<string>();
+        operation.DragStartedCommand = new RelayCommand(_ => throw new InvalidOperationException("command failed"));
+        operation.DragFailed += (_, e) => events.Add($"failed {e.Exception.Message}");
+        operation.DragEndedCommand = new RelayCommand(p => events.Add($"ended {((DragEndedEventArgs)p!).Exception?.Message}"));
+
+        window.MouseDrag(window.PointIn(source), window.PointIn(target));
+
+        Assert.Equal(["failed command failed", "ended command failed"], events);
+        Assert.Null(drop.PayloadTarget);
+        Assert.False(operation.IsDragging);
+    }
+
+    [AvaloniaFact]
+    public void TheDragCommandsDefaultToNull()
+    {
+        var operation = new ItemDragOperation();
+
+        Assert.Null(operation.DragStartedCommand);
+        Assert.Null(operation.DragEndedCommand);
     }
 
     [AvaloniaFact]
