@@ -8,6 +8,7 @@ In progress elsewhere: see the proposals listed in [changes/README.md](changes/R
 ## Bugs and gaps
 
 - [DD-ADORNERS] Add pixel tests for the `OnTarget` outline (DD-ADORNERS-014) and device-pixel alignment at render scaling above 1 (016). They need exact pixel comparisons and a way to render headless windows at other scalings.
+- [DD-COLLECTION] On a `DataGrid` or an `ItemsRepeater`, which aren't `ItemsControl`s, `CollectionDragOperation` falls back to `Payload` or the control's `DataContext`, so dragging a grid row drags the grid's view model: silently wrong rather than unsupported. Supporting them is the candidate below; until then, the collection spec could say so.
 
 ## Docs and hygiene
 
@@ -33,5 +34,6 @@ In progress elsewhere: see the proposals listed in [changes/README.md](changes/R
 - [DD-COLLECTION] Replace into fixed-size lists: an array of slots supports `collection[index] = payload`, but transfers require a changeable collection (DD-COLLECTION-048), so a fixed-size list is command-only even in `Replace` mode. Allowing replaces (and swaps within it) there would suit hotbars and equipment slots backed by arrays.
 - [DD-COLLECTION, DD-ITEM] `SwapOnDrop` from a list onto a single-value target: `IsReplace` lives on `CollectionDropInfo`, so a list's drag side can't tell a single-value target replaced a value (its `ReplacedPayload` is null for an empty slot). Moving the flag to `DropInfo` would let the slot's old value take the list item's place.
 - [DD-COLLECTION] Onto drops into a `Sorted` list: a sorted target hovers no container (DD-COLLECTION-051), so an alphabetical folder list can't take drops onto its folders.
+- [DD-COLLECTION] `DataGrid` and `ItemsRepeater` support, set aside 2026-11-28 (the items-hosts proposal; git history keeps it). The plan was an internal items host that gathers what the collection operations ask of their control (containers, indexes, selection, lifecycle, flow, auto-scroll), with built-in hosts for today's controls, plus satellite packages `MonacoLabs.DragDrop.DataGrid` and `MonacoLabs.DragDrop.ItemsRepeater` with their own spec folders. `Avalonia.Controls.DataGrid` 12.1.2 and `Avalonia.Controls.ItemsRepeater` 12.0.0 are MIT and need only Avalonia 12.1.0 and 12.0.0. Questions it left open: sorted `DataGridCollectionView`s (detect them as `ItemOrder="Sorted"`, or have the app bind it), grouped grids (reject drops), repeater selection (the pressed item only), and where the satellites' tests live.
 - [DD-TREE] Outline only the node a drop goes into, as DD-COLLECTION-086 does for flat lists; trees still show the target-wide highlight over drops into a node.
 - [DD-WIRING] A template or factory property so a drag or drop operation can be declared once in a style and created per styled control (see DD-WIRING, "Operations are not shareable through styles").
