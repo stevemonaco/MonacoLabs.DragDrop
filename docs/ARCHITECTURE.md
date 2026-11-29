@@ -130,4 +130,6 @@ Decisions:
 - **Namespaces are not folder-based.** Views use `DragDropSample.Views` and view models `DragDropSample.ViewModels`, because `ViewLocator` maps a view model to its view by replacing "ViewModel" with "View" in the full type name. Custom operations use `DragDropSample.CustomDragDrop`.
 - **Compiled bindings by default.** XAML needs `x:DataType`; `ReflectionBinding` only where compiled bindings cannot resolve the path.
 - **CommunityToolkit.Mvvm** with partial-property `[ObservableProperty]` and `[RelayCommand]`; demo data from Bogus.
+- **Clipboard handling stays in the sample.** The Image editor reads and writes bitmaps with Avalonia's clipboard API in its view's code-behind (agreed 2026-11-29, custom-surfaces). Reason: clipboard handling isn't drag and drop; the library's part is placing what arrives, whether pasted, dropped from another app or dragged within the canvas.
+- **Both custom-surface pages ship.** Tilemap exercises discrete slots (DD-SURFACE) and Image editor continuous placement (DD-DROP-048, DD-SESSION-029). Reason: either alone would leave one half unproven.
 - **Debug builds include Avalonia DevTools** (`WithDeveloperTools()`), so the DevTools MCP can inspect adorners and pseudo-classes in the running sample.

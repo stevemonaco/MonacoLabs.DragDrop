@@ -6,11 +6,7 @@ Small fixes that need no design skip the proposal: take the item from [`docs/BAC
 
 ## Current proposals
 
-| Proposal | Depends on |
-|---|---|
-| [custom-surfaces.md](custom-surfaces.md): protected hover steps, slot operations, grab offset and placement preview, Tilemap and Image editor sample pages | — |
-
-Suggested order: custom-surfaces.
+None. New work starts from the backlog's candidates.
 
 ## Format
 
