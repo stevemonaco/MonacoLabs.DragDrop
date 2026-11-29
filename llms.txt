@@ -1,0 +1,28 @@
+# MonacoLabs.DragDrop
+
+> MVVM-friendly drag and drop for Avalonia 12.2: drag and drop operations attached to controls in XAML and bound to view models, for single values, lists (`ListBox` and other `ItemsControl`s), trees and controls that draw their own content, with previews, insertion lines, auto-scroll, validation messages and file and text exchange with other applications. One package, `MonacoLabs.DragDrop`, targeting net10.0; a preview, so the API may change before 1.0.
+
+Start with GUIDE.md: it is the complete user manual in one file. The specs are the source of truth for exact behavior.
+
+Essentials when writing code against it:
+
+- XAML namespace `xmlns:dd="https://github.com/stevemonaco/MonacoLabs.DragDrop"`. Set operations as property elements: `<dd:DragDrop.DragOperation>` / `<dd:DragDrop.DropOperation>`. An operation instance attaches to one control only.
+- Pair operations by kind: `ItemDragOperation`/`ItemDropOperation` (one value, `Payload` / `PayloadTarget`), `CollectionDragOperation`/`CollectionDropOperation` (`SourceCollection` / `TargetCollection`, `IList`s), `TreeDragOperation`/`TreeDropOperation`, and subclasses of `SlotDragOperation`/`SlotDropOperation` for surfaces without a control per cell.
+- A drop target only takes drags whose `Formats` include one of its `AcceptedFormats`; these are arbitrary strings such as `message`, plus `platform:files` and `platform:text` for other applications.
+- The drop side inserts or assigns; the drag side removes the original on a Move. Ctrl (Option on macOS) copies, Shift moves, and `AllowedEffects` limits what the source allows.
+- To handle a drop in the view model instead, leave `TargetCollection` / `PayloadTarget` unset and bind `PayloadCommand`, which receives a `DropEventArgs`; each command's `…CommandParameterConverter` can turn the arguments into the view model's own types.
+- Validate by subclassing a drop operation and overriding `CanDrop(DragEventArgs e)`: read payloads with `TryGetPayloads<T>`, the landing place with `DropLocation`, and refuse with `return Reject("message")`.
+- Operations are `AvaloniaObject`s that bind against the nearest parent control's `DataContext`; use a plain `{Binding Items}`. Compiled bindings need `x:DataType` on the view.
+
+## Docs
+
+- [README](https://github.com/stevemonaco/MonacoLabs.DragDrop/blob/main/README.md): what the library is, install, a quick start, styling hooks and the sample pages.
+- [GUIDE](https://github.com/stevemonaco/MonacoLabs.DragDrop/blob/main/GUIDE.md): the complete manual, every feature with its API and examples.
+- [Feature specs](https://github.com/stevemonaco/MonacoLabs.DragDrop/blob/main/docs/specs/dragdrop/index.md): each feature's requirements, tests and design decisions, one file per feature.
+- [Public API](https://github.com/stevemonaco/MonacoLabs.DragDrop/blob/main/MonacoLabs.DragDrop/PublicAPI.Unshipped.txt): every public type and member, with exact signatures.
+
+## Optional
+
+- [Architecture](https://github.com/stevemonaco/MonacoLabs.DragDrop/blob/main/docs/ARCHITECTURE.md): how the library is built and tested, and the project-wide decisions.
+- [Sample app](https://github.com/stevemonaco/MonacoLabs.DragDrop/tree/main/DragDropSample): a page per scenario, with custom operations in each page's folder.
+- [Backlog](https://github.com/stevemonaco/MonacoLabs.DragDrop/blob/main/docs/BACKLOG.md): known gaps and work not done yet.

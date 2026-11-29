@@ -9,7 +9,7 @@ MVVM-friendly drag and drop for Avalonia 12. You attach drag and drop operations
 - Custom validation by overriding `CanDrop`, with an error message shown on the target
 - Surfaces that draw their own content, such as a tilemap or a canvas (`SlotDragOperation` / `SlotDropOperation`, placement previews)
 
-![Dragging between lists](https://raw.githubusercontent.com/stevemonaco/MonacoLabs.DragDrop/main/Assets/listbox.gif)
+![A tour of the sample app: lists, drops onto items, layouts, trees, a tilemap and an image editor](https://raw.githubusercontent.com/stevemonaco/MonacoLabs.DragDrop/main/Assets/samples.gif)
 
 ## Install
 
@@ -17,7 +17,7 @@ MVVM-friendly drag and drop for Avalonia 12. You attach drag and drop operations
 dotnet add package MonacoLabs.DragDrop
 ```
 
-Requires .NET 10 and Avalonia 12.
+Requires .NET 10 and Avalonia 12.2 or later.
 
 ## Use
 
@@ -47,4 +47,4 @@ This is a preview: the API may change before 1.0.
 
 ## Learn more
 
-The [repository](https://github.com/stevemonaco/MonacoLabs.DragDrop) has a sample app that covers every operation, and the behavior specs.
+The [guide](https://github.com/stevemonaco/MonacoLabs.DragDrop/blob/main/GUIDE.md) is the complete manual: every feature with its API and examples. The [repository](https://github.com/stevemonaco/MonacoLabs.DragDrop) has a sample app that covers every operation, and the behavior specs.
