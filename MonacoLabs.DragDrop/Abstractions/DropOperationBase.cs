@@ -160,6 +160,7 @@ public abstract partial class DropOperationBase : AvaloniaObject, IDropOperation
 
         Evaluate(e);
         OnUpdateFeedback(e);
+        OfferPlacement(e);
 
         e.DragEffects = IsDropValid ? GetDropEffect(e) : DragDropEffects.None;
         if (IsDropValid)
@@ -170,6 +171,23 @@ public abstract partial class DropOperationBase : AvaloniaObject, IDropOperation
         else
             OnDragOver(e);
     }
+
+    private void OfferPlacement(DragEventArgs e)
+    {
+        if (IsDropValid && TryGetDragInfo<DragInfo>(e, out var dragInfo)
+            && ResolvePlacement(e.GetPosition(AttachedControl!), dragInfo.GrabOffset) is { } topLeft)
+            DragPlacements.Offer(e, AttachedControl!, topLeft);
+    }
+
+    /// <summary>
+    /// Returns where the dragged object's top-left would land, relative to the attached control, after snapping or clamping, so the drag
+    /// source's preview shows there instead of at the pointer while a valid in-process drag is over this target. Null, the default, leaves it at
+    /// the pointer.
+    /// </summary>
+    /// <param name="position">The pointer, relative to the attached control.</param>
+    /// <param name="grabOffset">The point the object was grabbed by (<see cref="DragInfo.GrabOffset"/>), so the unsnapped top-left is
+    /// <paramref name="position"/> minus it.</param>
+    protected virtual Point? ResolvePlacement(Point position, Point grabOffset) => null;
 
     // A null leaveArgs ends the hover without raising OnDragLeave
     private void EndHover(DragEventArgs? leaveArgs)

@@ -6,6 +6,7 @@ namespaces:
   - MonacoLabs.DragDrop
 sources:
   - MonacoLabs.DragDrop/Internals/DragSession.cs
+  - MonacoLabs.DragDrop/Internals/DragPlacements.cs
   - MonacoLabs.DragDrop/Adorners/DragPreviewAdorner.cs
   - MonacoLabs.DragDrop/Internals/VisualSnapshot.cs
 types:
@@ -52,7 +53,7 @@ One internal `DragSession` exists per drag, created by the drag source (DD-DRAG)
   - Tests: `DragSessionTests.TheSnapshotShowsTheWholeVisualAtItsSizeAtAnyScaling`
 - **DD-SESSION-005** — The preview shall paint the nearest ancestor's opaque background behind the snapshot (a solid brush with full alpha and opacity, or any non-solid brush), so transparent drag visuals stay legible.
   - Tests: `DragSessionTests.ATransparentVisualShowsTheNearestOpaqueBackgroundBehindIt`, `DragSessionTests.ANonSolidBackgroundCountsAsOpaque`
-- **DD-SESSION-006** — The preview shall be hidden until the drag first enters or moves over the source's window, then follow the pointer with the press point under it.
+- **DD-SESSION-006** — The preview shall be hidden until the drag first enters or moves over the source's window, then follow the pointer with the press point under it, except where a target places it (DD-SESSION-029).
   - Tests: `DragSessionTests.ThePreviewIsHiddenUntilTheDragReachesTheWindowThenFollowsThePointer`
 - **DD-SESSION-007** — When the drag leaves the window or is dropped, the preview shall be hidden; when the drag ends, it shall be removed from the adorner layer.
   - Tests: `DragSessionTests.ThePreviewHidesWhenTheDragLeavesTheWindow`, `DragSessionTests.ThePreviewHidesOnDropAndLeavesTheLayer`, `DragSessionTests.EndingTheDragDisposesThePreview`
@@ -69,6 +70,8 @@ One internal `DragSession` exists per drag, created by the drag source (DD-DRAG)
   - Tests: `DragSessionTests.DisposingAContentPreviewReleasesItsContentForReuse`
 - **DD-SESSION-028** — `DragPreviewAdorner.ForRegion` shall create a snapshot preview of only the part of the source inside the given rectangle, at the window's render scaling and at that part's size in DIPs, placed so the press keeps the point of the region it had in the source; it shall return null when that part is smaller than 1×1 DIP. Otherwise it behaves as a snapshot preview (DD-SESSION-005, 006, 008, 016), with no copied corner radius.
   - Tests: `DragSessionTests.APreviewCanShowARegionOfTheDragVisual`
+- **DD-SESSION-029** — On a DragEnter or DragOver for which the drop target under the pointer offers a placement (DD-DROP-048), the preview shall show with its top-left at that placement instead of at the pointer; on the next event no target places, it shall follow the pointer again.
+  - Tests: `DragSessionTests.ATargetsPlacementPreviewReplacesTheFloatingPreview`, `DragSessionTests.LeavingTheTargetRestoresTheFloatingPreview`
 - **DD-SESSION-026** — Dragging one or several inbox messages shall show their template card, and dragging one or several workers their code-built summary, each following the pointer at its grab point with the count badge, dimmed over targets that reject the drag, and leaving the drop adorners under it visible.
   - Tests: manual — Win32, `DragDropSample/DropOntoPage` (inbox and folder messages, `DragPreviewTemplate`) and `DragDropSample/ListBoxPage` (`WorkerDragOperation`). Checked 2026-11-28.
 
@@ -125,6 +128,7 @@ One internal `DragSession` exists per drag, created by the drag source (DD-DRAG)
 
 - **The preview is an adorner, not the OS drag image.** Reason: Avalonia exposes no cross-platform drag image API. An adorner can be styled with pseudo-classes and matches the app's look. Rejected: native drag images per platform.
 - **The preview hook returns a `DragPreviewAdorner`, not any control.** `CreateDragPreview` on the drag source builds it (DD-SESSION-002). Reason: the adorner owns placement, the effect pseudo-classes and the badge, so a custom preview keeps them without reimplementing them; code builds content and wraps it with `ForContent`. Rejected: returning a bare `Control` (the session would wrap it anyway, and an app couldn't subclass the adorner).
+- **A placement preview replaces the floating preview over its target.** Agreed 2026-11-29 (custom-surfaces). Reason: two previews, one at the pointer and one at the snapped spot, is confusing; the snapped one is where the object will actually land. The target offers the placement per event, held weakly by the event args, and the session's window handler, which runs after the target's on the same event, consumes it, so leaving the target needs no cleanup and the innermost target that offers one wins. Rejected: a second preview at the placement; storing the placement on the `DragInfo` (stale once the pointer leaves the target, whose handler then no longer runs).
 - **A region preview is a factory, `ForRegion`.** Agreed 2026-11-29 (custom-surfaces). Its grab offset is relative to the source, like `Create`'s, so a `CreateDragPreview` override passes its own `grabOffset` through and the region starts out where it is drawn. Reason: a surface that renders its own cells has no control per cell to snapshot, and the slot drag side's `CreateDragPreview` needs one call to build a cell's preview. It renders the whole source and crops the region, which costs a render of the source once per drag. Rejected: a `Create` overload taking the region (two public overloads with optional parameters, which the public API analyzer flags and callers misread); a grab offset relative to the region (every caller would subtract the region's corner).
 - **Content previews paint no backdrop.** `ForContent` shows the control as it is. Reason: the backdrop (DD-SESSION-005) stands in for what a snapshot misses behind a transparent visual; content built for the preview paints its own background and corners.
 - **Disposing a content preview releases its content.** Reason: an app may build its preview control once and reuse it, and a control still parented to the last preview can't be added to the next. The preview doesn't dispose the content, because the app owns it. Rejected: leaving the content attached (reuse throws), and disposing an `IDisposable` content (it isn't the preview's).

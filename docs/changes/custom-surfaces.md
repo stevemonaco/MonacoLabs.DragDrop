@@ -88,7 +88,7 @@ Each task first writes the listed tests and confirms they fail, then changes the
    - `SurfaceTests.AMoveRemovesFromTheSourceSlot`
    - `SurfaceTests.SwapOnDropTradesTheTwoSlots`
    - `SurfaceTests.ACommandOnlySurfaceReceivesTheSlot`
-5. **Placement preview.**
+5. ~~**Placement preview.**~~ Done: DD-DROP-048 and DD-SESSION-029 (DD-SESSION-006 now defers to it), the decisions "A placement is a point, offered only while valid" and "A placement preview replaces the floating preview over its target", and an edge case (nested targets: the innermost wins). `ResolvePlacement(position, grabOffset)` returns a `Point?`, the top-left, rather than a rectangle, since the preview keeps its size. Each valid DragEnter or DragOver offers the placement in `Internals/DragPlacements`, keyed weakly by the event args, and the session's window handler consumes it. Added `ARejectedDragKeepsTheFloatingPreview`.
    - `DragSessionTests.ATargetsPlacementPreviewReplacesTheFloatingPreview`
    - `DragSessionTests.LeavingTheTargetRestoresTheFloatingPreview`
 6. **`TilemapPage`** as described.

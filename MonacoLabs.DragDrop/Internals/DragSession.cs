@@ -71,7 +71,11 @@ internal sealed class DragSession : IDisposable
         if (_preview is null)
             return;
 
-        _preview.MoveTo(e.GetPosition(_layer!));
+        if (DragPlacements.TryGet(e, out var placement) && placement.Target.TranslatePoint(placement.TopLeft, _layer!) is { } placed)
+            _preview.PlaceAt(placed);
+        else
+            _preview.MoveTo(e.GetPosition(_layer!));
+
         _preview.SetEffect(e.DragEffects, isOutsideTarget && _trackDrops);
         _preview.IsVisible = true;
     }

@@ -167,6 +167,14 @@ public class DragPreviewAdorner : Border, IDisposable
         Canvas.SetTop(this, pointer.Y - grabOffset.Y);
     }
 
+    // Where a drop target would place the object; a later MoveTo returns the preview to the pointer
+    internal void PlaceAt(Point topLeft)
+    {
+        _pointer = null;
+        Canvas.SetLeft(this, topLeft.X);
+        Canvas.SetTop(this, topLeft.Y);
+    }
+
     /// <inheritdoc />
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {

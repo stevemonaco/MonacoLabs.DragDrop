@@ -644,6 +644,54 @@ public class DragSessionTests
     }
 
     [AvaloniaFact]
+    public void ATargetsPlacementPreviewReplacesTheFloatingPreview()
+    {
+        var drop = new PlacingDropOperation();
+        var scene = Scene.Show(new ItemDragOperation { Payload = "A" }, drop: drop);
+        var layer = AdornerLayer.GetAdornerLayer(scene.Source)!;
+
+        using var drag = HeldMouseDrag.Start(scene.Window, scene.Window.PointIn(scene.Source, new Point(30, 40)), scene.InTarget);
+        drag.MoveTo(scene.Window.PointIn(scene.Target, new Point(60, 70)));
+
+        Assert.Equal(new Point(30, 40), drop.LastGrabOffset);
+        var placed = scene.Target.TranslatePoint(new Point(25, 25), layer)!.Value;
+        Assert.Equal((placed.X, placed.Y), (Canvas.GetLeft(scene.Preview!), Canvas.GetTop(scene.Preview!)));
+        Assert.True(scene.Preview!.IsVisible);
+        drag.Cancel();
+    }
+
+    [AvaloniaFact]
+    public void LeavingTheTargetRestoresTheFloatingPreview()
+    {
+        var scene = Scene.Show(new ItemDragOperation { Payload = "A" }, drop: new PlacingDropOperation());
+        var layer = AdornerLayer.GetAdornerLayer(scene.Source)!;
+
+        using var drag = HeldMouseDrag.Start(scene.Window, scene.Window.PointIn(scene.Source, new Point(30, 40)), scene.InTarget);
+        drag.MoveTo(scene.Window.PointIn(scene.Target, new Point(60, 70)));
+        drag.MoveTo(scene.OnBackground);
+
+        var pointer = scene.Window.TranslatePoint(scene.OnBackground, layer)!.Value;
+        Assert.Equal((pointer.X - 30, pointer.Y - 40), (Canvas.GetLeft(scene.Preview!), Canvas.GetTop(scene.Preview!)));
+        drag.Cancel();
+    }
+
+    [AvaloniaFact]
+    public void ARejectedDragKeepsTheFloatingPreview()
+    {
+        var scene = Scene.Show(new ItemDragOperation { Payload = "A" }, drop: new PlacingDropOperation { Message = "No" });
+        var layer = AdornerLayer.GetAdornerLayer(scene.Source)!;
+        var over = scene.Window.PointIn(scene.Target, new Point(60, 70));
+
+        using var drag = HeldMouseDrag.Start(scene.Window, scene.Window.PointIn(scene.Source, new Point(30, 40)), scene.InTarget);
+        drag.MoveTo(over);
+
+        var pointer = scene.Window.TranslatePoint(over, layer)!.Value;
+        Assert.Equal((pointer.X - 30, pointer.Y - 40), (Canvas.GetLeft(scene.Preview!), Canvas.GetTop(scene.Preview!)));
+        Assert.Contains(":nodrop", scene.Preview!.Classes);
+        drag.Cancel();
+    }
+
+    [AvaloniaFact]
     public void ATemplateWinsOverTheSnapshot()
     {
         var scene = Scene.Show(new ItemDragOperation { Payload = "A", DragPreviewTemplate = CardTemplate() });
@@ -673,12 +721,12 @@ public class DragSessionTests
         public Point OnBackground => new(350, 250);
         public DragPreviewAdorner? Preview => AdornerLayer.GetAdornerLayer(Source)!.Children.OfType<DragPreviewAdorner>().SingleOrDefault();
 
-        public static Scene Show(ItemDragOperation operation, Control? source = null, Control? sourceHost = null)
+        public static Scene Show(ItemDragOperation operation, Control? source = null, Control? sourceHost = null, RecordingDropOperation? drop = null)
         {
             source ??= new Border { Background = Brushes.Red, Width = 100, Height = 100 };
             DragDrop.SetDragOperation(source, operation);
             var target = new Border { Background = Brushes.Blue, Width = 100, Height = 100 };
-            var drop = new RecordingDropOperation();
+            drop ??= new RecordingDropOperation();
             DragDrop.SetDropOperation(target, drop);
             var panel = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 50, VerticalAlignment = VerticalAlignment.Top, Children = { sourceHost ?? source, target } };
             return new Scene(TestWindow.Show(panel), source, target, drop);
@@ -700,6 +748,22 @@ public class DragSessionTests
         {
             Calls.Add((dragInfo, dragVisual, grabOffset, dragVisual?.Classes.Contains(":dragging") ?? false));
             return Build is null ? base.CreateDragPreview(dragInfo, dragVisual, grabOffset) : Build(dragInfo, dragVisual, grabOffset);
+        }
+    }
+
+    // Snaps the dragged object's top-left to a 25 DIP grid
+    private sealed class PlacingDropOperation : RecordingDropOperation
+    {
+        public Point? LastGrabOffset { get; private set; }
+
+        public string? Message { get; init; }
+
+        protected override bool CanDrop(DragEventArgs e) => base.CanDrop(e) && (Message is null || Reject(Message));
+
+        protected override Point? ResolvePlacement(Point position, Point grabOffset)
+        {
+            LastGrabOffset = grabOffset;
+            return new Point(Math.Floor((position.X - grabOffset.X) / 25) * 25, Math.Floor((position.Y - grabOffset.Y) / 25) * 25);
         }
     }
 

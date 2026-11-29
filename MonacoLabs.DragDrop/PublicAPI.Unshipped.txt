@@ -459,6 +459,7 @@ virtual MonacoLabs.DragDrop.Abstractions.DropOperationBase.OnDrop(Avalonia.Input
 virtual MonacoLabs.DragDrop.Abstractions.DropOperationBase.OnResolveHover(Avalonia.Input.DragEventArgs! e) -> void
 virtual MonacoLabs.DragDrop.Abstractions.DropOperationBase.OnUpdateFeedback(Avalonia.Input.DragEventArgs! e) -> void
 virtual MonacoLabs.DragDrop.Abstractions.DropOperationBase.OnValidateHover(Avalonia.Input.DragEventArgs! e) -> bool
+virtual MonacoLabs.DragDrop.Abstractions.DropOperationBase.ResolvePlacement(Avalonia.Point position, Avalonia.Point grabOffset) -> Avalonia.Point?
 virtual MonacoLabs.DragDrop.Abstractions.DropOperationBase.Transfer(Avalonia.Input.DragEventArgs! e, MonacoLabs.DragDrop.DragInfo! dragInfo, System.Collections.Generic.IReadOnlyList<object!>! values) -> MonacoLabs.DragDrop.DropInfo?
 virtual MonacoLabs.DragDrop.Abstractions.DropOperationBase.TryGetPayloads<TPayload>(Avalonia.Input.DragEventArgs! e, out System.Collections.Generic.IReadOnlyList<TPayload!>! payloads) -> bool
 virtual MonacoLabs.DragDrop.CollectionDragOperation.LocatePayloadContainer(Avalonia.Interactivity.RoutedEventArgs! triggerEvent) -> Avalonia.Controls.Control?
