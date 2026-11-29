@@ -74,7 +74,7 @@ All derive from `DragOperationBase` / `DropOperationBase` in `MonacoLabs.DragDro
 
 - Test methods read as behaviors (`DroppingInTheTopHalfInsertsBeforeTheItem`) and are cited from the specs in the same change.
 - Item templates use fixed sizes, so hover zones and indexes do not depend on the machine's fonts. This is what lets CI run on Linux.
-- Headless `DispatcherTimer`s run on the real clock and fire only while the test awaits, so timer tests (hover expand, auto-scroll, the adorner fade) are async and use short intervals.
+- Headless `DispatcherTimer`s run on the real clock, so timer tests (hover expand, auto-scroll, the adorner fade) are async and use short intervals. A tick that is already due also fires from `RunJobs`, so a synchronous test that starts a timer by accident sees a number of ticks that depends on machine speed; such tests turn the timer's feature off (`AutoScrollMargin = 0`).
 - Adorners are tested through pseudo-classes, `IsAttached` and visibility. Pixels are read only where nothing else shows the behavior: whether the insertion line draws at all, its thickness and marker, and that it is not clipped.
 - The helpers live in `Infrastructure/`; CLAUDE.md lists them.
 

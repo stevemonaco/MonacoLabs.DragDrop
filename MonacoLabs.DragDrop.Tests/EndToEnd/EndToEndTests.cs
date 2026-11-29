@@ -430,7 +430,8 @@ public class EndToEndTests
         var items = new ObservableCollection<Card> { new("a"), new("b"), new("c"), new("d") };
         var list = CardList(items);
         DragDrop.SetDragOperation(list, new CollectionDragOperation { SourceCollection = items });
-        DragDrop.SetDropOperation(list, new CollectionDropOperation { TargetCollection = items });
+        // The insert makes the list scroll with the pointer near its top edge, where auto-scroll ticks would move the rows by machine speed
+        DragDrop.SetDropOperation(list, new CollectionDropOperation { TargetCollection = items, AutoScrollMargin = 0 });
         var window = TestWindow.Show(list);
         var pressed = list.ContainerFromIndex(3)!;
         using var drag = HeldMouseDrag.Start(window, window.PointIn(pressed), window.PointIn(pressed, new Point(60, 15)));
