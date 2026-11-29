@@ -64,6 +64,11 @@ Slot operations make a control that draws its own content, with no control per i
 - **DD-SURFACE-012** — When `TransfersPayload` is false, the default, the slot drop operation shall transfer nothing, so a drag is valid only where `PayloadCommand` can execute (DD-DROP-038); the command's `DropEventArgs.Slot` shall be the hovered slot, and the drag side shall receive a `SlotDropInfo` with that slot and no `ReplacedPayload`.
   - Tests: `SurfaceTests.ACommandOnlySurfaceReceivesTheSlot`
 
+### Sample
+
+- **DD-SURFACE-013** — On the Tilemap sample, painting from the palette, moving a tile, swapping two tiles, Ctrl-copying, erasing a tile by dropping it off the map, and a building rejected on water with its message shall work, with the hovered cell outlined and the dragged cell faded.
+  - Tests: manual — Win32, `DragDropSample/TilemapPage`. Checked 2026-11-29.
+
 ## Invariants
 
 - `RemoveFrom` runs at most once per drag: on a Move's `DropCompleted` or on a drop outside, never both.
