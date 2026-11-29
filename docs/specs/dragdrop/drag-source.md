@@ -25,7 +25,7 @@ depends:
 
 ## Purpose
 
-`DragOperationBase` turns pointer input on its attached control into an Avalonia drag-and-drop operation: it decides which presses may start a drag, waits for the pointer to pass a threshold, resolves the payloads and builds the data transfer (DD-TRANSFER), runs the drag inside a drag session (DD-SESSION) and, when the drop side reports back, removes the payloads from their source through `DropCompleted`. The base drags one payload; the collection and tree drag operations drag a selection. The single-value, collection and tree drag operations (DD-ITEM, DD-COLLECTION, DD-TREE) specialize it. Also specifies how `DragDrop.IsDragHandle` and `DragDrop.IgnoresPress` (DD-WIRING) restrict presses.
+`DragOperationBase` turns pointer input on its attached control into an Avalonia drag-and-drop operation: it decides which presses may start a drag, waits for the pointer to pass a threshold, resolves the payloads and builds the data transfer (DD-TRANSFER), runs the drag inside a drag session (DD-SESSION, which also sets a `:drag-` pseudo-class per interaction id on its window) and, when the drop side reports back, removes the payloads from their source through `DropCompleted`. The base drags one payload; the collection and tree drag operations drag a selection. The single-value, collection and tree drag operations (DD-ITEM, DD-COLLECTION, DD-TREE) specialize it. Also specifies how `DragDrop.IsDragHandle` and `DragDrop.IgnoresPress` (DD-WIRING) restrict presses.
 
 ## Requirements
 

@@ -15,6 +15,10 @@ internal static class DragDropIds
     public static DataFormat<object> PayloadFormat(string interactionId) =>
         PayloadFormats.GetOrAdd(interactionId, DataFormat.CreateInProcessFormat<object>);
 
+    // Pseudo-class names are identifiers, so a colon or space in an id would make a selector that can't match
+    public static string WindowPseudoClass(string interactionId) =>
+        ":drag-" + string.Concat(interactionId.Select(c => char.IsLetterOrDigit(c) || c is '-' or '_' ? c : '-'));
+
     public static bool IsPlatform(string interactionId) =>
         interactionId is PlatformInteractionIds.Files or PlatformInteractionIds.Text;
 

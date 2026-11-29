@@ -22,6 +22,13 @@
         <Style Selector="Border.swatch > TextBlock">
             <Setter Property="Foreground" Value="White" />
         </Style>
+        <!--  The window has :drag-app-message while an app:message drag runs, so the hint shows only for messages, not ranks  -->
+        <Style Selector="Border.mail-hint">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="Window:drag-app-message Border.mail-hint">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
     </UserControl.Styles>
 
     <UserControl.Resources>
@@ -58,12 +65,17 @@
         <!--  Mail triage: the folders take drops onto them (Onto + Command)  -->
         <Border Classes="card">
             <Grid RowDefinitions="Auto,*,Auto" RowSpacing="12">
-                <StackPanel Orientation="Horizontal" Spacing="8">
-                    <TextBlock Classes="card-title" Text="Inbox" />
-                    <Border Classes="pill">
-                        <TextBlock Text="{Binding Inbox.Count}" />
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock Classes="card-title" Text="Inbox" />
+                        <Border Classes="pill">
+                            <TextBlock Text="{Binding Inbox.Count}" />
+                        </Border>
+                    </StackPanel>
+                    <Border Grid.Column="1" Classes="pill mail-hint">
+                        <TextBlock Text="Drop onto a folder to file" />
                     </Border>
-                </StackPanel>
+                </Grid>
 
                 <Grid
                     Grid.Row="1"

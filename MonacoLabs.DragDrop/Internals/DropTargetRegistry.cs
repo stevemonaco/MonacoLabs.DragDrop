@@ -27,8 +27,19 @@ internal static class DropTargetRegistry
     public static IDisposable BeginDrag(IDataTransfer data, DragDropEffects allowedEffects)
     {
         _drag = (data, allowedEffects);
-        UpdateAll();
-        return new DragScope();
+        var scope = new DragScope();
+        try
+        {
+            UpdateAll();
+        }
+        catch
+        {
+            // A throwing IsDropTargetFor fails the drag; clearing never calls it, so this can't throw again
+            scope.Dispose();
+            throw;
+        }
+
+        return scope;
     }
 
     private static void UpdateAll()

@@ -9,7 +9,7 @@ using AvaDragDrop = Avalonia.Input.DragDrop;
 namespace MonacoLabs.DragDrop;
 
 /// <summary>
-/// Owns the source-side state of one drag: <c>:dragging</c> on the drag visual, <c>:dragactive</c> on its window, the pointer-following
+/// Owns the source-side state of one drag: <c>:dragging</c> on the drag visual, <c>:dragactive</c> and a pseudo-class per interaction id on its window, the pointer-following
 /// preview, and whether the drag was dropped on a part of the source's window that isn't a drop target.
 /// </summary>
 internal sealed class DragSession : IDisposable
@@ -20,15 +20,18 @@ internal sealed class DragSession : IDisposable
     private readonly DragPreviewAdorner? _preview;
     private readonly bool _injectedAllowDrop;
     private readonly bool _trackDrops;
+    private readonly IReadOnlyList<string> _windowPseudoClasses;
 
     public bool DroppedOutsideTarget { get; private set; }
 
     // The drag source creates the preview before this applies :dragging, so a snapshot shows the source's normal look
-    public DragSession(TopLevel? topLevel, Control? source, Control? previewHost, DragPreviewAdorner? preview, bool trackDrops)
+    public DragSession(TopLevel? topLevel, Control? source, Control? previewHost, DragPreviewAdorner? preview, bool trackDrops,
+        IReadOnlyList<string> windowPseudoClasses)
     {
         _source = source;
         _topLevel = topLevel;
         _trackDrops = trackDrops;
+        _windowPseudoClasses = windowPseudoClasses;
 
         _layer = preview is not null && topLevel is not null && previewHost is not null ? AdornerLayer.GetAdornerLayer(previewHost) : null;
         if (_layer is not null)
@@ -61,7 +64,11 @@ internal sealed class DragSession : IDisposable
             ((IPseudoClasses)source.Classes).Set(":dragging", true);
 
         if (topLevel is not null)
+        {
             ((IPseudoClasses)topLevel.Classes).Set(":dragactive", true);
+            foreach (var pseudoClass in windowPseudoClasses)
+                ((IPseudoClasses)topLevel.Classes).Set(pseudoClass, true);
+        }
     }
 
     private void TopLevel_DragOver(object? sender, DragEventArgs e)
@@ -145,6 +152,8 @@ internal sealed class DragSession : IDisposable
             return;
 
         ((IPseudoClasses)_topLevel.Classes).Set(":dragactive", false);
+        foreach (var pseudoClass in _windowPseudoClasses)
+            ((IPseudoClasses)_topLevel.Classes).Set(pseudoClass, false);
         _topLevel.RemoveHandler(AvaDragDrop.DragEnterEvent, TopLevel_DragOver);
         _topLevel.RemoveHandler(AvaDragDrop.DragOverEvent, TopLevel_DragOver);
         _topLevel.RemoveHandler(AvaDragDrop.DragLeaveEvent, TopLevel_DragLeave);

@@ -8,7 +8,7 @@ Small fixes that need no design skip the proposal: take the item from [`docs/BAC
 
 | Proposal | Depends on |
 |---|---|
-| [drag-pseudo-class.md](drag-pseudo-class.md): `WindowPseudoClass`, a window pseudo-class per kind of drag, a hint bar on the Drop onto page | — |
+| [drag-pseudo-class.md](drag-pseudo-class.md): a `:drag-<id>` window pseudo-class per interaction id, a hint on the Drop onto page | — |
 | [fixed-slot-swaps.md](fixed-slot-swaps.md): replaces into fixed-size lists, emptying fixed slots on a Move, list swaps with single values and slots, a loadout sample | — |
 | [styled-operations.md](styled-operations.md): operations declared in styles and control themes, starting with a probe of Avalonia's `<Template>` setters | — |
 

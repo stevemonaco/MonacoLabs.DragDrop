@@ -26,7 +26,11 @@ public abstract partial class DragOperationBase : AvaloniaObject, IDragOperation
     private PointerPressedEventArgs? _pressedEventArgs; // DoDragDropAsync requires the press event, not the move event that crossed the threshold
     private (DragDropEffects Effect, bool DroppedOutside) _dragResult;
 
-    /// <inheritdoc/>
+    /// <summary>
+    /// Channels the drag advertises. A drop target accepts the drag only when it shares one of them. While the drag runs, the source's window
+    /// has <c>:drag-</c> plus each id, with every character other than a letter, digit, <c>-</c> or <c>_</c> as <c>-</c>
+    /// (<c>app:message</c> gives <c>:drag-app-message</c>).
+    /// </summary>
     public IList<string> InteractionIds { get; set; } = [DragDropIds.DefaultOperation];
 
     /// <summary>
@@ -368,7 +372,8 @@ public abstract partial class DragOperationBase : AvaloniaObject, IDragOperation
         var dragVisual = ResolveDragVisual(triggerEvent);
         dragInfo.GrabOffset = ResolveGrabOffset(triggerEvent, dragInfo, dragVisual);
         var preview = ShowDragPreview ? CreateDragPreview(dragInfo, dragVisual, dragInfo.GrabOffset) : null;
-        using var session = new DragSession(TopLevel.GetTopLevel(AttachedControl), dragVisual, dragVisual ?? AttachedControl, preview, RemoveOnDropOutside);
+        using var session = new DragSession(TopLevel.GetTopLevel(AttachedControl), dragVisual, dragVisual ?? AttachedControl, preview, RemoveOnDropOutside,
+            [.. InteractionIds.Select(DragDropIds.WindowPseudoClass).Distinct()]);
         using var availability = DropTargetRegistry.BeginDrag(data, AllowedEffects);
         DragDropEffects effect;
         using (BeginDragging(dragInfo))

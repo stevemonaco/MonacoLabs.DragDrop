@@ -863,6 +863,21 @@ public class DropTargetTests
     }
 
     [AvaloniaFact]
+    public void AvailabilityEndsWhenAnAvailabilityCheckFailsTheDrag()
+    {
+        var scene = AvailabilityScene.Show();
+        var throwing = scene.AddTarget(new ThrowingAvailabilityDropOperation());
+        using var log = RecordingLogSink.Install();
+
+        scene.Window.MouseDrag(scene.Window.PointIn(scene.Source), scene.Window.PointIn(scene.Matching));
+        DragDrop.SetDropOperation(throwing, null);
+        var late = scene.AddTarget(new ItemDropOperation { InteractionIds = ["a"] });
+
+        Assert.DoesNotContain(":dropavailable", scene.Matching.Classes);
+        Assert.DoesNotContain(":dropavailable", late.Classes);
+    }
+
+    [AvaloniaFact]
     public void ATargetAttachedDuringTheDragIsAvailable()
     {
         var scene = AvailabilityScene.Show();
@@ -1062,6 +1077,11 @@ public class DropTargetTests
         public int Leaves { get; private set; }
 
         protected override void OnDragLeave(DragEventArgs e) => Leaves++;
+    }
+
+    private sealed class ThrowingAvailabilityDropOperation : ItemDropOperation
+    {
+        protected override bool IsDropTargetFor(DragEventArgs e) => throw new InvalidOperationException("target failed");
     }
 
     private sealed class RejectingDropOperation : ItemDropOperation

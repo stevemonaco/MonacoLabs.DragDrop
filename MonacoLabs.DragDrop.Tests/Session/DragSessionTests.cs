@@ -78,6 +78,53 @@ public class DragSessionTests
     }
 
     [AvaloniaTheory]
+    [InlineData(Outcome.DropOnTarget)]
+    [InlineData(Outcome.DropOnBackground)]
+    [InlineData(Outcome.Cancel)]
+    public void TheWindowHasAPseudoClassPerInteractionIdWhileTheDragRuns(Outcome outcome)
+    {
+        var operation = new ItemDragOperation
+        {
+            Payload = "A",
+            InteractionIds = ["app:default", "platform:text"],
+            RemoveOnDropOutside = outcome == Outcome.DropOnBackground
+        };
+        var scene = Scene.Show(operation);
+        Assert.Empty(DragClasses(scene.Window));
+
+        using (var drag = HeldMouseDrag.Start(scene.Window, scene.InSource, scene.InTarget))
+        {
+            drag.MoveTo(outcome == Outcome.DropOnBackground ? scene.OnBackground : scene.InTarget);
+            Assert.Equal([":drag-app-default", ":drag-platform-text"], DragClasses(scene.Window));
+            Assert.Contains(":dragactive", scene.Window.Classes);
+
+            if (outcome == Outcome.Cancel)
+                drag.Cancel();
+        }
+
+        Assert.Empty(DragClasses(scene.Window));
+    }
+
+    [AvaloniaFact]
+    public void TheInteractionIdPseudoClassesAreRemovedAfterAFailedDrag()
+    {
+        var drop = new ThrowingDropOperation();
+        var operation = new ItemDragOperation { Payload = "A" };
+        Exception? failure = null;
+        operation.DragFailed += (_, e) => failure = e.Exception;
+        var scene = Scene.Show(operation, drop: drop);
+        using var log = RecordingLogSink.Install();
+
+        scene.Window.MouseDrag(scene.InSource, scene.InTarget);
+        // The registry would offer later tests' drags to it until it is collected
+        DragDrop.SetDropOperation(scene.Target, null);
+
+        Assert.True(drop.WindowHadPseudoClass);
+        Assert.IsType<InvalidOperationException>(failure);
+        Assert.Empty(DragClasses(scene.Window));
+    }
+
+    [AvaloniaTheory]
     [InlineData(true)]
     [InlineData(false)]
     public void ThePreviewIsAddedToTheSourcesAdornerLayerWhenShown(bool showPreview)
@@ -777,6 +824,8 @@ public class DragSessionTests
 
     private static IBrush? BackdropOf(DragPreviewAdorner preview) => ((Border)preview.Child!).Background;
 
+    private static string[] DragClasses(Window window) => [.. window.Classes.Where(c => c.StartsWith(":drag-", StringComparison.Ordinal)).Order()];
+
     private static string[] EffectClasses(DragPreviewAdorner preview) => [.. preview.Classes.Where(c => c is ":nodrop" or ":copy" or ":remove").Order()];
 
     private sealed record Scene(Window Window, Control Source, Border Target, RecordingDropOperation Drop)
@@ -813,6 +862,18 @@ public class DragSessionTests
         {
             Calls.Add((dragInfo, dragVisual, grabOffset, dragVisual?.Classes.Contains(":dragging") ?? false));
             return Build is null ? base.CreateDragPreview(dragInfo, dragVisual, grabOffset) : Build(dragInfo, dragVisual, grabOffset);
+        }
+    }
+
+    // Fails the drag inside its session: the availability check runs IsDropTargetFor when the drag starts
+    private sealed class ThrowingDropOperation : RecordingDropOperation
+    {
+        public bool WindowHadPseudoClass { get; private set; }
+
+        protected override bool IsDropTargetFor(DragEventArgs e)
+        {
+            WindowHadPseudoClass = TopLevel.GetTopLevel(AttachedControl)!.Classes.Contains(":drag-app-default");
+            throw new InvalidOperationException("target failed");
         }
     }
 
