@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Data;
+using Avalonia.Data.Converters;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Interactivity;
@@ -678,6 +679,48 @@ public class DropTargetTests
         Assert.Equal(DragDropEffects.Copy, args.Effect);
         Assert.False(args.IsPlatformDrop);
     }
+
+    [AvaloniaFact]
+    public void AParameterConverterShapesWhatThePayloadCommandSees()
+    {
+        var checkedParameters = new List<object?>();
+        object? executed = null;
+        var operation = new CommandOnlyDropOperation
+        {
+            PayloadCommandParameterConverter = new FuncValueConverter<DropEventArgs, string>(a => $"{a!.Effect} {string.Join(",", a.Items)}"),
+            PayloadCommand = new RelayCommand(p => executed = p, p => { checkedParameters.Add(p); return true; })
+        };
+        var (window, target) = Show(operation);
+        using var drag = window.SimulateDrag(DragData.For(new RecordingDragOperation(), "A"), DragDropEffects.Copy);
+
+        drag.Enter(window.PointIn(target));
+        Assert.Equal(DragDropEffects.Copy, drag.Drop(window.PointIn(target)));
+
+        Assert.NotEmpty(checkedParameters);
+        Assert.All(checkedParameters, x => Assert.Equal("Copy A", x));
+        Assert.Equal("Copy A", executed);
+    }
+
+    [AvaloniaFact]
+    public void AConverterReturningDoNothingCountsAsACommandThatCannotExecute()
+    {
+        var executed = false;
+        var operation = new CommandOnlyDropOperation
+        {
+            PayloadCommandParameterConverter = new FuncValueConverter<object?, object?>(_ => BindingOperations.DoNothing),
+            PayloadCommand = new RelayCommand(_ => executed = true)
+        };
+        var (window, target) = Show(operation);
+        using var drag = window.SimulateDrag(DragData.For(new RecordingDragOperation(), "A"));
+
+        Assert.Equal(DragDropEffects.None, drag.Enter(window.PointIn(target)));
+        Assert.Equal(DragDropEffects.None, drag.Drop(window.PointIn(target)));
+        Assert.False(executed);
+    }
+
+    [AvaloniaFact]
+    public void ThePayloadCommandParameterConverterDefaultsToNull() =>
+        Assert.Null(new CommandOnlyDropOperation().PayloadCommandParameterConverter);
 
     [AvaloniaFact]
     public void ATransferringTargetAcceptsDragsItsCommandCannotExecute()

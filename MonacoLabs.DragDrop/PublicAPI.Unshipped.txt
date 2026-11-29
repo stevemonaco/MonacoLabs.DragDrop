@@ -40,8 +40,12 @@ MonacoLabs.DragDrop.Abstractions.DragOperationBase.DragEnded -> System.EventHand
 MonacoLabs.DragDrop.Abstractions.DragOperationBase.IsDragging.get -> bool
 MonacoLabs.DragDrop.Abstractions.DragOperationBase.DragEndedCommand.get -> System.Windows.Input.ICommand?
 MonacoLabs.DragDrop.Abstractions.DragOperationBase.DragEndedCommand.set -> void
+MonacoLabs.DragDrop.Abstractions.DragOperationBase.DragEndedCommandParameterConverter.get -> Avalonia.Data.Converters.IValueConverter?
+MonacoLabs.DragDrop.Abstractions.DragOperationBase.DragEndedCommandParameterConverter.set -> void
 MonacoLabs.DragDrop.Abstractions.DragOperationBase.DragStartedCommand.get -> System.Windows.Input.ICommand?
 MonacoLabs.DragDrop.Abstractions.DragOperationBase.DragStartedCommand.set -> void
+MonacoLabs.DragDrop.Abstractions.DragOperationBase.DragStartedCommandParameterConverter.get -> Avalonia.Data.Converters.IValueConverter?
+MonacoLabs.DragDrop.Abstractions.DragOperationBase.DragStartedCommandParameterConverter.set -> void
 MonacoLabs.DragDrop.Abstractions.DragOperationBase.DragOperationBase() -> void
 MonacoLabs.DragDrop.Abstractions.DragOperationBase.DragThreshold.get -> double
 MonacoLabs.DragDrop.Abstractions.DragOperationBase.DragThreshold.set -> void
@@ -79,6 +83,8 @@ MonacoLabs.DragDrop.Abstractions.DropOperationBase.InteractionIds.set -> void
 MonacoLabs.DragDrop.Abstractions.DropOperationBase.IsDropValid.get -> bool
 MonacoLabs.DragDrop.Abstractions.DropOperationBase.PayloadCommand.get -> System.Windows.Input.ICommand?
 MonacoLabs.DragDrop.Abstractions.DropOperationBase.PayloadCommand.set -> void
+MonacoLabs.DragDrop.Abstractions.DropOperationBase.PayloadCommandParameterConverter.get -> Avalonia.Data.Converters.IValueConverter?
+MonacoLabs.DragDrop.Abstractions.DropOperationBase.PayloadCommandParameterConverter.set -> void
 MonacoLabs.DragDrop.Abstractions.DropOperationBase.Reject(string? message) -> bool
 MonacoLabs.DragDrop.Abstractions.DropOperationBase.TryGetDragInfo<TDragMetadata>(Avalonia.Input.DragEventArgs! e, out TDragMetadata! dragMetadata) -> bool
 MonacoLabs.DragDrop.Abstractions.DropOperationBase.TryGetFiles(Avalonia.Input.DragEventArgs! e, out System.Collections.Generic.IReadOnlyList<Avalonia.Platform.Storage.IStorageItem!>! files) -> bool
@@ -389,7 +395,9 @@ static readonly MonacoLabs.DragDrop.Abstractions.DragOperationBase.AllowedEffect
 static readonly MonacoLabs.DragDrop.Abstractions.DragOperationBase.AttachedControlProperty -> Avalonia.DirectProperty<MonacoLabs.DragDrop.Abstractions.DragOperationBase!, Avalonia.Controls.Control?>!
 static readonly MonacoLabs.DragDrop.Abstractions.DragOperationBase.IsDraggingProperty -> Avalonia.DirectProperty<MonacoLabs.DragDrop.Abstractions.DragOperationBase!, bool>!
 static readonly MonacoLabs.DragDrop.Abstractions.DragOperationBase.DragEndedCommandProperty -> Avalonia.DirectProperty<MonacoLabs.DragDrop.Abstractions.DragOperationBase!, System.Windows.Input.ICommand?>!
+static readonly MonacoLabs.DragDrop.Abstractions.DragOperationBase.DragEndedCommandParameterConverterProperty -> Avalonia.DirectProperty<MonacoLabs.DragDrop.Abstractions.DragOperationBase!, Avalonia.Data.Converters.IValueConverter?>!
 static readonly MonacoLabs.DragDrop.Abstractions.DragOperationBase.DragStartedCommandProperty -> Avalonia.DirectProperty<MonacoLabs.DragDrop.Abstractions.DragOperationBase!, System.Windows.Input.ICommand?>!
+static readonly MonacoLabs.DragDrop.Abstractions.DragOperationBase.DragStartedCommandParameterConverterProperty -> Avalonia.DirectProperty<MonacoLabs.DragDrop.Abstractions.DragOperationBase!, Avalonia.Data.Converters.IValueConverter?>!
 static readonly MonacoLabs.DragDrop.Abstractions.DragOperationBase.CanDragProperty -> Avalonia.StyledProperty<bool>!
 static readonly MonacoLabs.DragDrop.Abstractions.DragOperationBase.DragThresholdProperty -> Avalonia.StyledProperty<double>!
 static readonly MonacoLabs.DragDrop.Abstractions.DragOperationBase.PayloadProperty -> Avalonia.StyledProperty<object?>!
@@ -402,6 +410,7 @@ static readonly MonacoLabs.DragDrop.Abstractions.DropOperationBase.AttachedContr
 static readonly MonacoLabs.DragDrop.Abstractions.DropOperationBase.DropAdornerProperty -> Avalonia.StyledProperty<MonacoLabs.DragDrop.DropAdornerBase?>!
 static readonly MonacoLabs.DragDrop.Abstractions.DropOperationBase.ErrorMessageProperty -> Avalonia.DirectProperty<MonacoLabs.DragDrop.Abstractions.DropOperationBase!, string?>!
 static readonly MonacoLabs.DragDrop.Abstractions.DropOperationBase.PayloadCommandProperty -> Avalonia.DirectProperty<MonacoLabs.DragDrop.Abstractions.DropOperationBase!, System.Windows.Input.ICommand?>!
+static readonly MonacoLabs.DragDrop.Abstractions.DropOperationBase.PayloadCommandParameterConverterProperty -> Avalonia.DirectProperty<MonacoLabs.DragDrop.Abstractions.DropOperationBase!, Avalonia.Data.Converters.IValueConverter?>!
 static readonly MonacoLabs.DragDrop.CollectionDragOperation.DraggedItemsProperty -> Avalonia.StyledProperty<MonacoLabs.DragDrop.DraggedItems>!
 static readonly MonacoLabs.DragDrop.CollectionDragOperation.SwapOnDropProperty -> Avalonia.StyledProperty<bool>!
 static readonly MonacoLabs.DragDrop.CollectionDragOperation.SourceCollectionProperty -> Avalonia.StyledProperty<System.Collections.IList?>!

@@ -3,6 +3,7 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:cdd="using:DragDropSample.CustomDragDrop"
+    xmlns:con="using:DragDropSample.Converters"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:dd="using:MonacoLabs.DragDrop"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -63,7 +64,9 @@
                             <dd:CollectionDragOperation
                                 AllowedEffects="Move,Copy"
                                 DragEndedCommand="{Binding DragEndedCommand}"
+                                DragEndedCommandParameterConverter="{x:Static con:DragStatusConverters.Outcome}"
                                 DragStartedCommand="{Binding DragStartedCommand}"
+                                DragStartedCommandParameterConverter="{x:Static con:DragStatusConverters.DraggedCount}"
                                 InteractionIds="app:guid"
                                 IsDragging="{Binding IsDraggingFromInbox, Mode=OneWayToSource}"
                                 SourceCollection="{Binding LeftGuids}" />
@@ -92,7 +95,9 @@
                             <dd:CollectionDragOperation
                                 AllowedEffects="Move,Copy"
                                 DragEndedCommand="{Binding DragEndedCommand}"
+                                DragEndedCommandParameterConverter="{x:Static con:DragStatusConverters.Outcome}"
                                 DragStartedCommand="{Binding DragStartedCommand}"
+                                DragStartedCommandParameterConverter="{x:Static con:DragStatusConverters.DraggedCount}"
                                 InteractionIds="app:guid"
                                 IsDragging="{Binding IsDraggingFromArchive, Mode=OneWayToSource}"
                                 SourceCollection="{Binding RightGuids}" />
@@ -117,7 +122,10 @@
             <Border Grid.Column="1" Classes="trash">
                 <TextBlock Text="Drop here to delete" />
                 <dd:DragDrop.DropOperation>
-                    <cdd:TrashDropOperation InteractionIds="app:guid" PayloadCommand="{Binding DeleteCommand}" />
+                    <cdd:TrashDropOperation
+                        InteractionIds="app:guid"
+                        PayloadCommand="{Binding DeleteCommand}"
+                        PayloadCommandParameterConverter="{x:Static con:DragStatusConverters.DeletedCount}" />
                 </dd:DragDrop.DropOperation>
             </Border>
         </Grid>

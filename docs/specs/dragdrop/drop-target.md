@@ -89,6 +89,8 @@ depends:
   - Tests: `DropTargetTests.WithoutACanDropOverrideEveryDragMeantForTheTargetIsAccepted`
 - **DD-DROP-038** — A drag meant for the target shall be valid only when `CanDrop` accepts it and the drop would do something: for an in-process drag, `CanTransfer` is true or `PayloadCommand` can execute; for a platform drag, `PayloadCommand` can execute. `CanExecute` shall receive the `DropEventArgs` the command would receive on a drop at that point, except that `Items` holds the payloads rather than their `CreateCopy` values.
   - Tests: `DropTargetTests.ACommandOnlyTargetShowsNoneWhileItsCommandCannotExecute`, `DropTargetTests.WhileHoveringCanExecuteSeesThePayloadsAndTheEffect`, `DropTargetTests.ATransferringTargetAcceptsDragsItsCommandCannotExecute`, `DropTargetTests.ABaseSubclassWithoutACommandShowsAndReportsNone`, `CollectionDropTests.ACommandOnlyListShowsNoneWhereItsCommandCannotExecuteTheLocation`, `CollectionDropTests.ADropThatNeitherTransfersNorRunsACommandShowsAndReportsNone`, `PlatformDropTests.APlatformDropWithoutACommandThatCanExecuteShowsNone`
+- **DD-DROP-049** — When `PayloadCommandParameterConverter` is set, the drop target shall pass the `DropEventArgs` through it before every `CanExecute` (DD-DROP-038) and before `Execute`, and give the command what the converter returns. A result of `BindingOperations.DoNothing` or `AvaloniaProperty.UnsetValue` shall count as a command that can't execute.
+  - Tests: `DropTargetTests.AParameterConverterShapesWhatThePayloadCommandSees`, `DropTargetTests.AConverterReturningDoNothingCountsAsACommandThatCannotExecute`
 - **DD-DROP-039** (inherited) — When `CanTransfer` is not overridden, it shall be false; a single-value target shall return true, except as DD-DROP-040 says.
   - Tests: `DropTargetTests.ABaseSubclassWithoutACommandShowsAndReportsNone`, `DropTargetTests.ATransferringTargetAcceptsDragsItsCommandCannotExecute`
 - **DD-DROP-040** — For a Move whose drag carries an original in a read-only or fixed-size collection, the single-value and collection targets' `CanTransfer` shall be false and their transfer step shall transfer nothing, so the drop is valid only where `PayloadCommand` can execute it, and a Copy (DD-EFFECTS modifiers) still transfers.
@@ -147,6 +149,8 @@ depends:
 
 - **DD-DROP-037** (inherited) — When `AcceptsMultiplePayloads` is not set, it shall be true, except on `ItemDropOperation` (DD-ITEM-010).
   - Tests: `DropTargetTests.AcceptsMultiplePayloadsDefaultsToTrueExceptOnItemTargets`
+- **DD-DROP-050** (inherited) — When `PayloadCommandParameterConverter` is not set, it shall be null, so the command receives the `DropEventArgs`.
+  - Tests: `DropTargetTests.ThePayloadCommandParameterConverterDefaultsToNull`
 
 ### Helpers for overrides
 
@@ -194,6 +198,7 @@ depends:
 
 ## Decisions
 
+- **`PayloadCommand`'s parameter can be converted.** See ARCHITECTURE §4, "View models can keep library types out".
 - **The base owns the flow; subclasses override steps.** The subscribed handlers are private. Subclasses override `IsDropTargetFor`, `CanDrop`, `GetDropEffect`, `CreateCopy`, `Transfer` and `CanTransfer`, and the hover steps for what is under the pointer and its feedback. Reason: one flow means every target raises the same notifications and gets the same fixes. Rejected: overridable handlers next to hooks, where collection targets replaced the handlers and silently skipped `OnDragEnter` and `OnDragOver`; separate flows per base class with documentation (nothing enforces it).
 - **The hover steps are protected.** Agreed 2026-11-29 (custom-surfaces). `OnResolveHover`, `OnValidateHover`, `OnUpdateFeedback` and `OnClearFeedback` were internal steps only the collection and tree targets could override; they now override them like any subclass. Reason: a surface that draws its own content (a tilemap's cells) needs to resolve what is under the pointer once per event before validation and to draw feedback before the effect is set, and the collection and tree targets already prove these are the right seams. Rejected: keeping them internal and offering only slot operations (DD-SURFACE); a second set of public hooks beside the internal ones (they would drift).
 - **The hover steps take the `On` prefix.** Agreed 2026-11-29. Unlike the notifications, they do the library's work, so an override combines with the base (call it, or `&&` its result) rather than replacing it. Rejected: the internal names (`ResolveHover`, `CanDropStructurally`, `UpdateFeedback`, `ClearFeedback`); renaming only `CanDropStructurally`.

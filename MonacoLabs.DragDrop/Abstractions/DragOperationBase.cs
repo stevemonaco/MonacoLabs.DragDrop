@@ -7,7 +7,6 @@ using Avalonia.Logging;
 using Avalonia.Platform.Storage;
 using Avalonia.VisualTree;
 using System.Runtime.CompilerServices;
-using System.Windows.Input;
 using AvaDragDrop = Avalonia.Input.DragDrop;
 
 namespace MonacoLabs.DragDrop.Abstractions;
@@ -278,7 +277,7 @@ public abstract partial class DragOperationBase : AvaloniaObject, IDragOperation
         {
             var started = new DragStartedEventArgs(dragInfo);
             DragStarted?.Invoke(this, started);
-            ExecuteIfAllowed(DragStartedCommand, started);
+            ConvertedCommand.TryExecute(DragStartedCommand, DragStartedCommandParameterConverter, started);
             await DoDragDrop(pressedEventArgs, dragInfo);
         }
         catch (Exception ex)
@@ -294,13 +293,7 @@ public abstract partial class DragOperationBase : AvaloniaObject, IDragOperation
 
         var ended = new DragEndedEventArgs(dragInfo, _dragResult.Effect, _dragResult.DroppedOutside, failure);
         DragEnded?.Invoke(this, ended);
-        ExecuteIfAllowed(DragEndedCommand, ended);
-    }
-
-    private static void ExecuteIfAllowed(ICommand? command, object parameter)
-    {
-        if (command?.CanExecute(parameter) == true)
-            command.Execute(parameter);
+        ConvertedCommand.TryExecute(DragEndedCommand, DragEndedCommandParameterConverter, ended);
     }
 
     /// <summary>

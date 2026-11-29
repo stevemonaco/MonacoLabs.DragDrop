@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
+using Avalonia.Data.Converters;
 using Avalonia.Input;
 using System.Windows.Input;
 
@@ -12,6 +13,8 @@ public abstract partial class DragOperationBase
     private bool _isDragging;
     private ICommand? _dragStartedCommand;
     private ICommand? _dragEndedCommand;
+    private IValueConverter? _dragStartedCommandParameterConverter;
+    private IValueConverter? _dragEndedCommandParameterConverter;
 
     public static readonly DirectProperty<DragOperationBase, Control?> AttachedControlProperty =
         AvaloniaProperty.RegisterDirect<DragOperationBase, Control?>(nameof(AttachedControl), o => o.AttachedControl);
@@ -50,6 +53,20 @@ public abstract partial class DragOperationBase
         set => SetAndRaise(DragStartedCommandProperty, ref _dragStartedCommand, value);
     }
 
+    public static readonly DirectProperty<DragOperationBase, IValueConverter?> DragStartedCommandParameterConverterProperty =
+        AvaloniaProperty.RegisterDirect<DragOperationBase, IValueConverter?>(nameof(DragStartedCommandParameterConverter),
+            o => o.DragStartedCommandParameterConverter, (o, v) => o.DragStartedCommandParameterConverter = v);
+
+    /// <summary>
+    /// Converts the <see cref="DragStartedEventArgs"/> into the parameter <see cref="DragStartedCommand"/> receives, so a view model can take
+    /// its own type. Returning <see cref="Avalonia.Data.BindingOperations.DoNothing"/> skips the command.
+    /// </summary>
+    public IValueConverter? DragStartedCommandParameterConverter
+    {
+        get => _dragStartedCommandParameterConverter;
+        set => SetAndRaise(DragStartedCommandParameterConverterProperty, ref _dragStartedCommandParameterConverter, value);
+    }
+
     public static readonly DirectProperty<DragOperationBase, ICommand?> DragEndedCommandProperty =
         AvaloniaProperty.RegisterDirect<DragOperationBase, ICommand?>(nameof(DragEndedCommand), o => o.DragEndedCommand, (o, v) => o.DragEndedCommand = v);
 
@@ -60,6 +77,20 @@ public abstract partial class DragOperationBase
     {
         get => _dragEndedCommand;
         set => SetAndRaise(DragEndedCommandProperty, ref _dragEndedCommand, value);
+    }
+
+    public static readonly DirectProperty<DragOperationBase, IValueConverter?> DragEndedCommandParameterConverterProperty =
+        AvaloniaProperty.RegisterDirect<DragOperationBase, IValueConverter?>(nameof(DragEndedCommandParameterConverter),
+            o => o.DragEndedCommandParameterConverter, (o, v) => o.DragEndedCommandParameterConverter = v);
+
+    /// <summary>
+    /// Converts the <see cref="DragEndedEventArgs"/> into the parameter <see cref="DragEndedCommand"/> receives, so a view model can take
+    /// its own type. Returning <see cref="Avalonia.Data.BindingOperations.DoNothing"/> skips the command.
+    /// </summary>
+    public IValueConverter? DragEndedCommandParameterConverter
+    {
+        get => _dragEndedCommandParameterConverter;
+        set => SetAndRaise(DragEndedCommandParameterConverterProperty, ref _dragEndedCommandParameterConverter, value);
     }
 
     public static readonly StyledProperty<object?> PayloadProperty =

@@ -1,6 +1,7 @@
 ﻿using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Data;
+using Avalonia.Data.Converters;
 using System.Windows.Input;
 
 namespace MonacoLabs.DragDrop.Abstractions;
@@ -48,6 +49,23 @@ public abstract partial class DropOperationBase
     {
         get => _payloadCommand;
         set => SetAndRaise(PayloadCommandProperty, ref _payloadCommand, value);
+    }
+
+    private IValueConverter? _payloadCommandParameterConverter;
+
+    public static readonly DirectProperty<DropOperationBase, IValueConverter?> PayloadCommandParameterConverterProperty =
+        AvaloniaProperty.RegisterDirect<DropOperationBase, IValueConverter?>(nameof(PayloadCommandParameterConverter),
+            o => o.PayloadCommandParameterConverter, (o, v) => o.PayloadCommandParameterConverter = v);
+
+    /// <summary>
+    /// Converts the <see cref="DropEventArgs"/> into the parameter <see cref="PayloadCommand"/> receives, for <c>CanExecute</c> while
+    /// hovering and on drop, so a view model can take its own type. Returning <see cref="BindingOperations.DoNothing"/> counts as a
+    /// command that can't execute.
+    /// </summary>
+    public IValueConverter? PayloadCommandParameterConverter
+    {
+        get => _payloadCommandParameterConverter;
+        set => SetAndRaise(PayloadCommandParameterConverterProperty, ref _payloadCommandParameterConverter, value);
     }
 
     public static readonly StyledProperty<bool> AcceptsMultiplePayloadsProperty =

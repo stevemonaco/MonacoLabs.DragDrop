@@ -341,19 +341,13 @@ public abstract partial class DropOperationBase : AvaloniaObject, IDropOperation
     // Returns false when there is no command or it cannot execute
     private bool InvokePayloadCommand(DragEventArgs e, IReadOnlyList<object> items, bool isPlatformDrop)
     {
-        if (PayloadCommand is null)
-            return false;
-
-        var args = CreateCommandArgs(e, items, isPlatformDrop, e.DragEffects);
-        if (!PayloadCommand.CanExecute(args))
-            return false;
-
-        PayloadCommand.Execute(args);
-        return true;
+        return PayloadCommand is not null
+            && ConvertedCommand.TryExecute(PayloadCommand, PayloadCommandParameterConverter, CreateCommandArgs(e, items, isPlatformDrop, e.DragEffects));
     }
 
     private bool CanExecutePayloadCommand(DragEventArgs e, IReadOnlyList<object> items, bool isPlatformDrop, DragDropEffects effect) =>
-        PayloadCommand?.CanExecute(CreateCommandArgs(e, items, isPlatformDrop, effect)) ?? false;
+        PayloadCommand is not null
+        && ConvertedCommand.CanExecute(PayloadCommand, PayloadCommandParameterConverter, CreateCommandArgs(e, items, isPlatformDrop, effect), out _);
 
     private DropEventArgs CreateCommandArgs(DragEventArgs e, IReadOnlyList<object> items, bool isPlatformDrop, DragDropEffects effect) =>
         new(e.Source, (e.Source as StyledElement)?.DataContext, items, CommandOffset, e.GetPosition(AttachedControl!), isPlatformDrop, effect, CommandLocation)

@@ -2,6 +2,8 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
+using Avalonia.Data;
+using Avalonia.Data.Converters;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
@@ -386,6 +388,41 @@ public class DragGestureTests
 
         Assert.Null(operation.DragStartedCommand);
         Assert.Null(operation.DragEndedCommand);
+        Assert.Null(operation.DragStartedCommandParameterConverter);
+        Assert.Null(operation.DragEndedCommandParameterConverter);
+    }
+
+    [AvaloniaFact]
+    public void ParameterConvertersHandTheDragCommandsTheirResult()
+    {
+        var (window, source, target, operation, _) = Show(new ItemDragOperation { Payload = "A" });
+        var checkedParameters = new List<object?>();
+        var executed = new List<object?>();
+        operation.DragStartedCommandParameterConverter = new FuncValueConverter<DragStartedEventArgs, string>(e => $"started {e!.DragInfo.Payload}");
+        operation.DragEndedCommandParameterConverter = new FuncValueConverter<DragEndedEventArgs, string>(e => $"ended {e!.Effect}");
+        operation.DragStartedCommand = new RelayCommand(executed.Add, p => { checkedParameters.Add(p); return true; });
+        operation.DragEndedCommand = new RelayCommand(executed.Add, p => { checkedParameters.Add(p); return true; });
+
+        window.MouseDrag(window.PointIn(source), window.PointIn(target));
+
+        Assert.Equal(["started A", "ended Move"], checkedParameters);
+        Assert.Equal(["started A", "ended Move"], executed);
+    }
+
+    [AvaloniaFact]
+    public void AConverterReturningDoNothingSkipsTheDragCommand()
+    {
+        var (window, source, target, operation, drop) = Show(new ItemDragOperation { Payload = "A" });
+        var ran = false;
+        operation.DragStartedCommandParameterConverter = new FuncValueConverter<object?, object?>(_ => BindingOperations.DoNothing);
+        operation.DragEndedCommandParameterConverter = new FuncValueConverter<object?, object?>(_ => BindingOperations.DoNothing);
+        operation.DragStartedCommand = new RelayCommand(_ => ran = true, _ => ran = true);
+        operation.DragEndedCommand = new RelayCommand(_ => ran = true, _ => ran = true);
+
+        window.MouseDrag(window.PointIn(source), window.PointIn(target));
+
+        Assert.False(ran);
+        Assert.Equal("A", drop.PayloadTarget);
     }
 
     [AvaloniaFact]
