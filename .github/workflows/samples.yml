@@ -2,6 +2,11 @@ name: Samples
 
 on:
   workflow_dispatch:
+    inputs:
+      deploy-pages:
+        description: Deploy the browser build to GitHub Pages
+        type: boolean
+        default: false
   workflow_call:
     inputs:
       release-tag:
@@ -24,9 +29,10 @@ jobs:
         with:
           path: ~/.nuget/packages
           key: nuget-${{ runner.os }}-${{ hashFiles('Directory.Packages.props') }}
-      # Not NativeAOT: the sample's ViewLocator finds views by type name through reflection.
-      - name: Publish self-contained
-        run: dotnet publish DragDropSample -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o artifacts/DragDropSample
+      - name: Publish with NativeAOT
+        run: dotnet publish samples/DragDropSample.Desktop -c Release -r win-x64 -p:PublishAot=true -o artifacts/DragDropSample
+      - name: Open every sample page
+        run: samples/aot-smoke.ps1 artifacts/DragDropSample/DragDropSample.Desktop.exe
       - name: Zip
         run: Get-ChildItem artifacts/DragDropSample -Exclude *.pdb | Compress-Archive -DestinationPath artifacts/DragDropSample-win-x64.zip
       - uses: actions/upload-artifact@v7
@@ -50,3 +56,38 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ inputs.release-tag }}
         run: gh release upload "$TAG" dist/*.zip --clobber --repo "$GITHUB_REPOSITORY"
+
+  browser:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - uses: actions/cache@v6
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('Directory.Packages.props') }}
+      - run: dotnet workload install wasm-tools
+      - name: Publish with WASM AOT
+        run: dotnet publish samples/DragDropSample.Browser -c Release -p:RunAOTCompilation=true -o artifacts/browser
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: artifacts/browser/wwwroot
+
+  pages:
+    needs: browser
+    if: inputs.release-tag || inputs.deploy-pages
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5

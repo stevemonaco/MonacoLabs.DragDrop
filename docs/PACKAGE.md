@@ -43,6 +43,7 @@ Give a second `ListBox` the same operations, bound to another collection, and it
 This is a preview: the API may change before 1.0.
 
 - **Supported controls:** `ListBox` and other `ItemsControl`s, `TreeView`, and any control for single values and slots. `DataGrid` and `ItemsRepeater` aren't `ItemsControl`s and aren't supported yet: a collection drag operation attached to one drags the grid's `DataContext`, not the row.
+- **Trimming and NativeAOT:** compatible, with no trim or AOT warnings; CI runs real drags compiled with NativeAOT.
 - **Platforms:** tested on Windows. The headless test suite also runs on Linux in CI, but real drags haven't been checked on Linux, and nothing has been run on macOS.
 
 ## Learn more

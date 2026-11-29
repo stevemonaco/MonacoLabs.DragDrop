@@ -98,10 +98,11 @@ Replace an adorner by setting `DropAdorner` or `ItemDropAdorner` on the drop ope
 
 ## Samples
 
-`DragDropSample` has a page for each scenario. Each page's code is in its own folder under [`DragDropSample/`](DragDropSample), and custom operations show how far subclassing goes.
+The sample app has a page for each scenario. Each page's code is in its own folder under [`samples/DragDropSample/`](samples/DragDropSample), and custom operations show how far subclassing goes. It runs on the desktop and, compiled to WebAssembly, [in the browser](https://stevemonaco.github.io/MonacoLabs.DragDrop/) (published with each release); each release also attaches a NativeAOT Windows build.
 
 ```powershell
-dotnet run --project DragDropSample
+dotnet run --project samples/DragDropSample.Desktop
+dotnet run --project samples/DragDropSample.Browser   # needs the wasm-tools workload
 ```
 
 | Page | What it shows |
@@ -112,7 +113,7 @@ dotnet run --project DragDropSample
 | Filtered | A filtered, sortable view over a list: drops land beside the item you point at in the underlying list, and `ItemOrder="Sorted"` appends; `CreateCopy` for real copies |
 | Large list | Up to a million rows with the library's time per drag, a live feed inserting rows during drags, and bulk removal through `RemoveOriginals` |
 | Layouts | A horizontal filmstrip that auto-scrolls, a wrapping photo grid and a home-screen grid, flows inferred from the items panel, with a right-to-left toggle |
-| Drop onto | Mail filed onto folders (`DropMode="Onto"` with a command), a top 5 that replaces and swaps (`InsertOrOnto`, `Replace`), and gear swapping between a fixed-size hotbar, an inventory and an equipped slot; a `DragPreviewTemplate` card and a hint styled under `Window:drag-app-message` |
+| Drop onto | Mail filed onto folders (`DropMode="Onto"` with a command), a top 5 that replaces and swaps (`InsertOrOnto`, `Replace`), and gear swapping between a fixed-size hotbar, an inventory and an equipped slot; a `DragPreviewTemplate` card and a hint styled under `:is(TopLevel):drag-app-message` |
 | Tree ↔ list | Nodes between a `TreeView` and a flat list, with node rules in a `CanDrop` override |
 | Tree ↔ tree | Two trees, hover-to-expand, and no drops into a node's own subtree |
 | Tilemap | A level editor whose map draws its own cells, through slot operations: paint from a palette, move and swap tiles, erase by dropping off the map, and no buildings on water |
@@ -129,7 +130,7 @@ dotnet test --project MonacoLabs.DragDrop.Tests
 dotnet format MonacoLabs.DragDrop.slnx
 ```
 
-The tests run headless (xUnit v3 with `Avalonia.Headless`), and CI runs them on Windows and Linux. Behavior is specified in [`docs/specs/dragdrop/`](docs/specs/dragdrop/index.md), one spec per feature with each requirement citing its tests; read the relevant spec before changing behavior. [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) covers the overall design, [`docs/BACKLOG.md`](docs/BACKLOG.md) lists open work, and new designs start as proposals in [`docs/changes/`](docs/changes/README.md).
+The repo builds with the .NET 11 SDK; the library and tests target .NET 10 and the samples .NET 11. The tests run headless (xUnit v3 with `Avalonia.Headless`), and CI runs them on Windows and Linux, and runs real drags compiled with NativeAOT (`MonacoLabs.DragDrop.AotProbe`). Behavior is specified in [`docs/specs/dragdrop/`](docs/specs/dragdrop/index.md), one spec per feature with each requirement citing its tests; read the relevant spec before changing behavior. [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) covers the overall design, [`docs/BACKLOG.md`](docs/BACKLOG.md) lists open work, and new designs start as proposals in [`docs/changes/`](docs/changes/README.md).
 
 ## License
 

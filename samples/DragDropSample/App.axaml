@@ -1,0 +1,64 @@
+<Application
+    x:Class="DragDropSample.App"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:v="using:DragDropSample.Views"
+    xmlns:vm="using:DragDropSample.ViewModels"
+    RequestedThemeVariant="Default">
+    <Application.DataTemplates>
+        <!--  Explicit templates rather than a reflection-based view locator, so the sample runs under NativeAOT  -->
+        <DataTemplate DataType="vm:SingleItemPageViewModel">
+            <v:SingleItemPageView />
+        </DataTemplate>
+        <DataTemplate DataType="vm:SimpleCollectionPageViewModel">
+            <v:SimpleCollectionPageView />
+        </DataTemplate>
+        <DataTemplate DataType="vm:ListBoxPageViewModel">
+            <v:ListBoxPageView />
+        </DataTemplate>
+        <DataTemplate DataType="vm:FilteredCollectionPageViewModel">
+            <v:FilteredCollectionPageView />
+        </DataTemplate>
+        <DataTemplate DataType="vm:LargeCollectionPageViewModel">
+            <v:LargeCollectionPageView />
+        </DataTemplate>
+        <DataTemplate DataType="vm:LayoutsPageViewModel">
+            <v:LayoutsPageView />
+        </DataTemplate>
+        <DataTemplate DataType="vm:DropOntoPageViewModel">
+            <v:DropOntoPageView />
+        </DataTemplate>
+        <DataTemplate DataType="vm:TreeViewPageViewModel">
+            <v:TreeViewPageView />
+        </DataTemplate>
+        <DataTemplate DataType="vm:TreeToTreePageViewModel">
+            <v:TreeToTreePageView />
+        </DataTemplate>
+        <DataTemplate DataType="vm:TilemapPageViewModel">
+            <v:TilemapPageView />
+        </DataTemplate>
+        <DataTemplate DataType="vm:ImageEditorPageViewModel">
+            <v:ImageEditorPageView />
+        </DataTemplate>
+        <DataTemplate DataType="vm:DesktopPageViewModel">
+            <v:DesktopPageView />
+        </DataTemplate>
+    </Application.DataTemplates>
+
+    <Application.Styles>
+        <FluentTheme />
+        <StyleInclude Source="/Resources/SampleTheme.axaml" />
+
+        <Style Selector="PathIcon.vflip">
+            <Setter Property="RenderTransform" Value="scaley(-1)" />
+        </Style>
+
+        <Style Selector="PathIcon.hflip">
+            <Setter Property="RenderTransform" Value="scalex(-1)" />
+        </Style>
+
+        <Style Selector="PathIcon.turn">
+            <Setter Property="RenderTransform" Value="scale(-1)" />
+        </Style>
+    </Application.Styles>
+</Application>

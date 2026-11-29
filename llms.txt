@@ -25,5 +25,5 @@ Essentials when writing code against it:
 ## Optional
 
 - [Architecture](https://github.com/stevemonaco/MonacoLabs.DragDrop/blob/main/docs/ARCHITECTURE.md): how the library is built and tested, and the project-wide decisions.
-- [Sample app](https://github.com/stevemonaco/MonacoLabs.DragDrop/tree/main/DragDropSample): a page per scenario, with custom operations in each page's folder.
+- [Sample app](https://github.com/stevemonaco/MonacoLabs.DragDrop/tree/main/samples): a page per scenario, with custom operations in each page's folder; it also runs in the browser.
 - [Backlog](https://github.com/stevemonaco/MonacoLabs.DragDrop/blob/main/docs/BACKLOG.md): known gaps and work not done yet.

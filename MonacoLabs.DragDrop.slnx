@@ -1,8 +1,13 @@
 <Solution>
+  <Folder Name="/samples/">
+    <Project Path="samples/DragDropSample.Browser/DragDropSample.Browser.csproj" />
+    <Project Path="samples/DragDropSample.Desktop/DragDropSample.Desktop.csproj" />
+    <Project Path="samples/DragDropSample/DragDropSample.csproj" />
+  </Folder>
   <Folder Name="/tools/">
     <Project Path="tools/DemoRecorder/DemoRecorder.csproj" />
   </Folder>
-  <Project Path="DragDropSample/DragDropSample.csproj" />
+  <Project Path="MonacoLabs.DragDrop.AotProbe/MonacoLabs.DragDrop.AotProbe.csproj" />
   <Project Path="MonacoLabs.DragDrop.Tests/MonacoLabs.DragDrop.Tests.csproj" />
   <Project Path="MonacoLabs.DragDrop/MonacoLabs.DragDrop.csproj" />
 </Solution>

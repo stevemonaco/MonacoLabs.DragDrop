@@ -1,20 +1,14 @@
-<Window
-    x:Class="DragDropSample.Views.MainWindow"
+<UserControl
+    x:Class="DragDropSample.Views.MainView"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:vm="using:DragDropSample.ViewModels"
-    Title="MonacoLabs.DragDrop Samples"
-    Width="1120"
-    Height="780"
-    MinWidth="760"
-    MinHeight="520"
     d:DesignHeight="780"
     d:DesignWidth="1120"
     x:DataType="vm:MainWindowViewModel"
     Background="{DynamicResource PageBackgroundBrush}"
-    Icon="/Assets/avalonia-logo.ico"
     mc:Ignorable="d">
     <Design.DataContext>
         <vm:MainWindowViewModel />
@@ -65,4 +59,4 @@
             <ContentControl Grid.Row="1" Content="{Binding SelectedPage}" />
         </Grid>
     </DockPanel>
-</Window>
+</UserControl>

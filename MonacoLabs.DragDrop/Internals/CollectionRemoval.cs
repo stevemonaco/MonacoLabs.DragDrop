@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Concurrent;
+using System.Diagnostics.CodeAnalysis;
 
 namespace MonacoLabs.DragDrop;
 
@@ -41,11 +42,17 @@ internal static class CollectionRemoval
     }
 
     // A list of a non-nullable value type, such as an int[], has no empty slot
-    private static bool AcceptsNull(IList collection) =>
-        AcceptsNullByType.GetOrAdd(collection.GetType(), type =>
-            type.GetInterfaces().FirstOrDefault(x => x.IsGenericType && x.GetGenericTypeDefinition() == typeof(IList<>)) is not { } list
-            || list.GetGenericArguments()[0] is not { IsValueType: true } element
-            || Nullable.GetUnderlyingType(element) is not null);
+    private static bool AcceptsNull(IList collection) => AcceptsNullByType.GetOrAdd(collection.GetType(), AcceptsNullItems);
+
+    [UnconditionalSuppressMessage("Trimming", "IL2070",
+        Justification = "Arrays need no interface lookup. A list whose IList<T> was trimmed reads as non-generic, which accepts null like an ArrayList.")]
+    private static bool AcceptsNullItems(Type type) =>
+        (type.IsArray ? type.GetElementType() : ListItemType(type)) is not { IsValueType: true } element
+        || Nullable.GetUnderlyingType(element) is not null;
+
+    [UnconditionalSuppressMessage("Trimming", "IL2070", Justification = "See AcceptsNullItems.")]
+    private static Type? ListItemType(Type type) =>
+        type.GetInterfaces().FirstOrDefault(x => x.IsGenericType && x.GetGenericTypeDefinition() == typeof(IList<>))?.GetGenericArguments()[0];
 
     /// <summary>
     /// Removes moved originals from their collections. Each is removed at its recorded index, shifted past the insertion when the drop inserted

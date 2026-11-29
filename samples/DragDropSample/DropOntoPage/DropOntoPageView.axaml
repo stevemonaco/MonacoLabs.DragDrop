@@ -34,7 +34,7 @@
         <Style Selector="Border.mail-hint">
             <Setter Property="IsVisible" Value="False" />
         </Style>
-        <Style Selector="Window:drag-app-message Border.mail-hint">
+        <Style Selector=":is(TopLevel):drag-app-message Border.mail-hint">
             <Setter Property="IsVisible" Value="True" />
         </Style>
     </UserControl.Styles>

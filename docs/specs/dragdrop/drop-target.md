@@ -71,7 +71,7 @@ depends:
 - **DD-DROP-045** — Availability shall not depend on the target's visibility, so a hidden target can show itself through `:dropavailable` and take the drop.
   - Tests: `DropTargetTests.AHiddenTargetCanShowItselfThroughAvailabilityAndTakeTheDrop`
 - **DD-DROP-046** — Picking up GUIDs shall show the hidden trash, and picking up workers shall light up the three teams, before the pointer reaches them; both shall reset after a drop, a cancel and a drop outside a target.
-  - Tests: manual — Win32, `DragDropSample/SimpleCollectionPage` (the trash styles `:dropavailable`) and `DragDropSample/ListBoxPage` (the teams style `:dropavailable`). Checked 2026-11-28.
+  - Tests: manual — Win32, `samples/DragDropSample/SimpleCollectionPage` (the trash styles `:dropavailable`) and `samples/DragDropSample/ListBoxPage` (the teams style `:dropavailable`). Checked 2026-11-28.
 
 ### Validation
 

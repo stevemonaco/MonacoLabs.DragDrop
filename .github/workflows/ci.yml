@@ -31,14 +31,18 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
+      # The SDK from global.json builds everything; the library, tests and AOT probe run on the .NET 10 runtime.
       - uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
+          dotnet-version: 10.0.x
       - run: dotnet --info
       - uses: actions/cache@v6
         with:
           path: ~/.nuget/packages
           key: nuget-${{ runner.os }}-${{ hashFiles('Directory.Packages.props') }}
+      # The Browser sample head links SkiaSharp's native WebAssembly libraries.
+      - run: dotnet workload install wasm-tools
       - run: dotnet restore MonacoLabs.DragDrop.slnx
       - run: dotnet format MonacoLabs.DragDrop.slnx --verify-no-changes --no-restore
         if: runner.os == 'Windows'
@@ -56,3 +60,26 @@ jobs:
         with:
           name: coverage
           path: TestResults/coverage.cobertura.xml
+
+  aot:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+      - uses: actions/cache@v6
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('Directory.Packages.props') }}
+      # Both publishes fail on any trim or AOT warning, which NativeAOT otherwise only reports.
+      - name: Publish the AOT probe and the Desktop sample with NativeAOT
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $warnings = @()
+          $warnings += dotnet publish MonacoLabs.DragDrop.AotProbe -c Release -r win-x64 -p:TrimmerSingleWarn=false -o artifacts/aot-probe | Select-String 'warning (IL|AOT)\d+'
+          $warnings += dotnet publish samples/DragDropSample.Desktop -c Release -r win-x64 -p:PublishAot=true -p:TrimmerSingleWarn=false -o artifacts/DragDropSample | Select-String 'warning (IL|AOT)\d+'
+          if ($warnings) { $warnings | ForEach-Object { Write-Output "::error::$_" }; exit 1 }
+      - name: Run the AOT probe
+        run: artifacts/aot-probe/MonacoLabs.DragDrop.AotProbe.exe

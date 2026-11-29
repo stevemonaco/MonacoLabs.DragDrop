@@ -1,0 +1,54 @@
+body {
+    margin: 0;
+    overflow: hidden;
+    background: #F3F4F6;
+}
+
+.avalonia-splash {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 16px;
+    background: #F3F4F6;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    pointer-events: none;
+}
+
+.splash-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #111827;
+}
+
+.splash-track {
+    width: 240px;
+    height: 4px;
+    border-radius: 2px;
+    background: #E5E7EB;
+    overflow: hidden;
+}
+
+.splash-fill {
+    width: var(--wasm-load-percentage, 0%);
+    height: 100%;
+    background: #2563EB;
+    transition: width 150ms;
+}
+
+.splash-error {
+    max-width: min(480px, 90vw);
+    margin: 0;
+    color: #C42B1C;
+    font-size: 0.875rem;
+    text-align: center;
+    white-space: pre-wrap;
+}
+
+.avalonia-splash.splash-close {
+    opacity: 0;
+    display: none;
+    transition: opacity 250ms, display 250ms allow-discrete;
+}

@@ -10,7 +10,7 @@ One folder per shipped package, so a spec never crosses a package boundary:
 |---|---|---|
 | [`dragdrop/`](dragdrop/index.md) | `MonacoLabs.DragDrop` | `DD-` |
 
-The sample app (`DragDropSample`) has no specs. Its decisions are in [ARCHITECTURE.md](../ARCHITECTURE.md) §5.
+The sample app (`samples/DragDropSample*`) has no specs. Its decisions are in [ARCHITECTURE.md](../ARCHITECTURE.md) §5.
 
 ## Using the specs
 

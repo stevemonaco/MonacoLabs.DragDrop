@@ -61,18 +61,18 @@ public partial class ListBoxPageViewModel : PageViewModel
 
     private void InitializeNewWorkers(int workerCount)
     {
-        int workerId = 1;
-        var workerFaker = new Faker<WorkerViewModel>()
-            //.StrictMode(true)
-            .RuleFor(p => p.PersonId, f => workerId++)
-            .RuleFor(p => p.Name, f => f.Name.FullName())
-            .RuleFor(p => p.Age, f => f.Random.Number(20, 60))
-            .RuleFor(p => p.Salary, f => f.Random.Number(100, 5000))
-            .RuleFor(p => p.MiningProficiency, f => f.Random.Number(1, 10))
-            .RuleFor(p => p.CraftingProficiency, f => f.Random.Number(1, 10).OrNull(f, 0.5f))
-            .RuleFor(p => p.CombatProficiency, f => f.Random.Number(1, 10).OrNull(f, 0.5f));
-
-        var workers = workerFaker.Generate(workerCount);
+        // The plain Faker rather than Faker<T>, whose reflection-based rules NativeAOT can trim
+        var f = new Faker();
+        var workers = Enumerable.Range(1, workerCount).Select(id => new WorkerViewModel
+        {
+            PersonId = id,
+            Name = f.Name.FullName(),
+            Age = f.Random.Number(20, 60),
+            Salary = f.Random.Number(100, 5000),
+            MiningProficiency = f.Random.Number(1, 10),
+            CraftingProficiency = f.Random.Number(1, 10).OrNull(f, 0.5f),
+            CombatProficiency = f.Random.Number(1, 10).OrNull(f, 0.5f),
+        }).ToList();
         var workerIndices = Enumerable.Range(0, workerCount).ToArray();
 
         foreach (var worker in workers)

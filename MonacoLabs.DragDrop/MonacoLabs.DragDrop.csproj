@@ -4,6 +4,7 @@
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <IsAotCompatible>true</IsAotCompatible>
     <!-- Self-evident constructors and *Property fields stay undocumented; see docs/ARCHITECTURE.md, Packaging. -->
     <NoWarn>$(NoWarn);CS1591</NoWarn>
   </PropertyGroup>

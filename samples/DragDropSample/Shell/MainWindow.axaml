@@ -1,0 +1,14 @@
+<Window
+    x:Class="DragDropSample.Views.MainWindow"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:v="using:DragDropSample.Views"
+    Title="MonacoLabs.DragDrop Samples"
+    Width="1120"
+    Height="780"
+    MinWidth="760"
+    MinHeight="520"
+    Background="{DynamicResource PageBackgroundBrush}"
+    Icon="/Assets/avalonia-logo.ico">
+    <v:MainView />
+</Window>

@@ -67,7 +67,7 @@ Slot operations make a control that draws its own content, with no control per i
 ### Sample
 
 - **DD-SURFACE-013** — On the Tilemap sample, painting from the palette, moving a tile, swapping two tiles, Ctrl-copying, erasing a tile by dropping it off the map, and a building rejected on water with its message shall work, with the hovered cell outlined and the dragged cell faded.
-  - Tests: manual — Win32, `DragDropSample/TilemapPage`. Checked 2026-11-29.
+  - Tests: manual — Win32, `samples/DragDropSample/TilemapPage`. Checked 2026-11-29.
 
 ## Invariants
 

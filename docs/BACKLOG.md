@@ -20,6 +20,7 @@ In progress elsewhere: see the proposals listed in [changes/README.md](changes/R
 
 ## Manual and platform checks
 
+- [DD-SESSION] Check the Browser sample in real browsers (Chromium, Firefox, Safari): drags on every page, the preview, auto-scroll, and whether files or text dropped onto the page arrive as platform drops. The WASM AOT build publishes, but nothing has been run in a browser.
 - [DD-EFFECTS] Check the Option-copy modifier and the Explorer-style effects on macOS. Nothing has been run on macOS, and Linux only runs the headless tests in CI.
 
 ## Candidates

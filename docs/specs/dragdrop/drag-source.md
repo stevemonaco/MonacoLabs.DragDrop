@@ -97,7 +97,7 @@ depends:
 - **DD-DRAG-040** — When `DragStartedCommandParameterConverter` or `DragEndedCommandParameterConverter` is set, the drag source shall pass the event's args through it once, give the result to both `CanExecute` and `Execute` of the matching command, and not execute the command when the result is `BindingOperations.DoNothing` or `AvaloniaProperty.UnsetValue`.
   - Tests: `DragGestureTests.ParameterConvertersHandTheDragCommandsTheirResult`, `DragGestureTests.AConverterReturningDoNothingSkipsTheDragCommand`
 - **DD-DRAG-036** — A view model bound to `IsDragging` with `OneWayToSource`, or to `DragStartedCommand` and `DragEndedCommand`, shall see a drag start and end: on the Simple list page, while a drag runs (`IsDragging`) the status line names the list dragged from and how many items (`DragStartedCommand`), and when it ends it reports the outcome (`DragEndedCommand`): moved, copied, deleted on the trash, or nothing changed after a cancel or a drop where nothing accepts it. Its view model takes only its own types, through the parameter converters (DD-DRAG-040, DD-DROP-049).
-  - Tests: manual — Win32, `DragDropSample/SimpleCollectionPage`: a move, a reorder, a Ctrl-copy, a drop on the trash, a Ctrl-copy over the trash (refused), a cancel (Esc) and a drop on the page background. `IsDragging` checked 2026-11-28; the commands, through the parameter converters, checked 2026-11-29.
+  - Tests: manual — Win32, `samples/DragDropSample/SimpleCollectionPage`: a move, a reorder, a Ctrl-copy, a drop on the trash, a Ctrl-copy over the trash (refused), a cancel (Esc) and a drop on the page background. `IsDragging` checked 2026-11-28; the commands, through the parameter converters, checked 2026-11-29.
 
 ### Payload
 

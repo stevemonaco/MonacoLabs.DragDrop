@@ -35,7 +35,7 @@ One internal `DragSession` exists per drag, created by the drag source (DD-DRAG)
 - **DD-SESSION-035** — While a drag runs, the source's top level shall also have, for each of the drag operation's `Formats`, the pseudo-class `:drag-` followed by the format with every character other than a letter, digit, `-` or `_` replaced by `-` (`app:message` gives `:drag-app-message`), and they shall be removed when the drag ends, whatever its outcome, a failed drag included.
   - Tests: `DragSessionTests.TheWindowHasAPseudoClassPerFormatWhileTheDragRuns`, `DragSessionTests.TheFormatPseudoClassesAreRemovedAfterAFailedDrag`, `DragDropFormatsTests.AFormatsPseudoClassReplacesWhatAPseudoClassCantHoldWithHyphens`
 - **DD-SESSION-036** — On the Drop onto page, the hint beside the Inbox title shall show only while inbox or folder messages are dragged, not while ranks or candidates are, and shall disappear after a drop, a cancel and a drop outside the window.
-  - Tests: manual — Win32, `DragDropSample/DropOntoPage` (`Window:drag-app-message`). Checked 2026-11-29.
+  - Tests: manual — Win32, `samples/DragDropSample/DropOntoPage` (`:is(TopLevel):drag-app-message`). Checked 2026-11-29.
 
 ### Preview
 
@@ -81,11 +81,11 @@ One internal `DragSession` exists per drag, created by the drag source (DD-DRAG)
 - **DD-SESSION-029** — On a DragEnter or DragOver for which the drop target under the pointer offers a placement (DD-DROP-048), the preview shall show with its top-left at that placement instead of at the pointer; on the next event no target places, it shall follow the pointer again.
   - Tests: `DragSessionTests.ATargetsPlacementPreviewReplacesTheFloatingPreview`, `DragSessionTests.LeavingTheTargetRestoresTheFloatingPreview`
 - **DD-SESSION-030** — On the Image editor sample, dragging a sample image or the floating layer over the canvas shall show the preview snapped to the 8 px grid and kept inside the canvas, and the drop shall land the image where the preview showed it; pasted images and image files dropped from Explorer shall become the layer, and Apply shall draw it into the picture.
-  - Tests: manual — Win32, `DragDropSample/ImageEditorPage`. Checked 2026-11-29.
+  - Tests: manual — Win32, `samples/DragDropSample/ImageEditorPage`. Checked 2026-11-29.
 - **DD-SESSION-026** — Dragging one or several inbox messages shall show their template card, and dragging one or several workers their code-built summary, each following the pointer at its grab point with the count badge, dimmed over targets that reject the drag, and leaving the drop adorners under it visible.
-  - Tests: manual — Win32, `DragDropSample/DropOntoPage` (inbox and folder messages, `DragPreviewTemplate`) and `DragDropSample/ListBoxPage` (`WorkerDragOperation`). Checked 2026-11-28.
+  - Tests: manual — Win32, `samples/DragDropSample/DropOntoPage` (inbox and folder messages, `DragPreviewTemplate`) and `samples/DragDropSample/ListBoxPage` (`WorkerDragOperation`). Checked 2026-11-28.
 - **DD-SESSION-033** — Dragging an inbox or folder message, one or several workers, or an Image editor sample image shall hold its preview by its center whichever part of the source was pressed, and a placement preview on the Image editor canvas shall still land where the drop puts the image.
-  - Tests: manual — Win32, `DragDropSample/DropOntoPage` (`DragPreviewGrabPoint="50%,50%"`), `DragDropSample/ListBoxPage` (`WorkerDragOperation`) and `DragDropSample/ImageEditorPage` (`SampleDragOperation`). Checked 2026-11-29.
+  - Tests: manual — Win32, `samples/DragDropSample/DropOntoPage` (`DragPreviewGrabPoint="50%,50%"`), `samples/DragDropSample/ListBoxPage` (`WorkerDragOperation`) and `samples/DragDropSample/ImageEditorPage` (`SampleDragOperation`). Checked 2026-11-29.
 
 ### Watching the window
 
@@ -98,7 +98,7 @@ One internal `DragSession` exists per drag, created by the drag source (DD-DRAG)
 - **DD-SESSION-012** — Drops outside the window and canceled drags shall never count as outside any target.
   - Tests: `DragSessionTests.ACanceledDragOrADropOutsideTheWindowIsNeverOutsideAnyTarget`
 - **DD-SESSION-013** — Dropping an order slot's item on the window background shall clear the slot, and dropping it on the desktop or pressing Esc shall not.
-  - Tests: manual — Win32, `DragDropSample/SingleItemPage` (slots use `RemoveOnDropOutside`); repeat for the Desktop page's file list. Checked 2026-11-25.
+  - Tests: manual — Win32, `samples/DragDropSample/SingleItemPage` (slots use `RemoveOnDropOutside`); repeat for the Desktop page's file list. Checked 2026-11-25.
 
 ### Preview defaults
 

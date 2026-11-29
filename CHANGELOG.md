@@ -36,5 +36,10 @@ The first public preview, for .NET 10 and Avalonia 12.2. The API may change befo
 - Pseudo-classes for styling: `:dropover`, `:dropavailable`, `:dropbefore` / `:dropafter` / `:dropinside` and their screen sides, `:dragging`, `:dragactive` and `:drag-<format>` on the window, and the preview's `:nodrop` / `:copy` / `:remove` / `:multiple`.
 - Auto-scroll near a list's edges, drag handles, ignored press sources, and `RemoveOnDropOutside`.
 
+### Platforms
+
+- Trim- and NativeAOT-compatible (`IsAotCompatible`), checked by real drags compiled with NativeAOT in CI.
+- Tested on Windows. The sample also builds for the browser through Avalonia's in-process drag; Linux and macOS haven't been checked with real drags.
+
 [Unreleased]: https://github.com/stevemonaco/MonacoLabs.DragDrop/compare/v0.7.0-preview1...HEAD
 [0.7.0-preview1]: https://github.com/stevemonaco/MonacoLabs.DragDrop/releases/tag/v0.7.0-preview1

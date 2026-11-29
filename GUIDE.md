@@ -1353,12 +1353,14 @@ A hint that shows only while messages are dragged, not ranks (**Drop onto**):
 <Style Selector="Border.mail-hint">
     <Setter Property="IsVisible" Value="False" />
 </Style>
-<Style Selector="Window:drag-app-message Border.mail-hint">
+<Style Selector=":is(TopLevel):drag-app-message Border.mail-hint">
     <Setter Property="IsVisible" Value="True" />
 </Style>
 ```
 
-Several formats make a selector list: `Window:drag-app-message, Window:drag-app-draft`.
+The window pseudo-classes go on the source's `TopLevel`: a `Window` on the desktop, but not in the browser, so
+`:is(TopLevel)` works everywhere where `Window:drag-app-message` works only on the desktop. Several formats make a
+selector list: `:is(TopLevel):drag-app-message, :is(TopLevel):drag-app-draft`.
 
 Dimmed dragged rows, a custom insertion line and an outline-only highlight for every target:
 
@@ -1570,6 +1572,13 @@ specs cites its tests or the manual check that covers it.
 | **Windows** | The development target. Real drags are exercised by hand in the sample; the specs' manual checks cover drags to and from Explorer, text into Notepad and browsers, and 100% and 150% scaling. |
 | **Linux** | The headless test suite runs on Linux in CI, but real drags haven't been checked on Linux. |
 | **macOS** | Never run. The Option copy modifier follows the platform convention but is untested on a Mac. |
+| **Browser** (WebAssembly) | Avalonia's browser backend has no platform drag, so drags run on its in-process drag, the same path the headless tests drive. The sample builds and publishes for the browser; drags in a real browser and file or text exchange with the page haven't been checked yet. |
+
+**Trimming and NativeAOT.** The package is marked `IsAotCompatible` and raises no trim or AOT warnings. Two internal
+lookups use reflection with a fallback: a reorder calls a collection's public `Move(int, int)` when reflection can see it,
+and otherwise inserts and removes, with the same result; a fixed-size list's item type is read from its `IList<T>` to
+decide whether a moved item's slot can be set to null (arrays need no reflection). CI publishes a probe that runs real
+drags through these paths with NativeAOT, and the sample's Desktop build ships as a NativeAOT executable.
 
 Controls: `ListBox` and other `ItemsControl`s, `TreeView`, and any control for single values, slots and placement.
 `DataGrid` and `ItemsRepeater` aren't `ItemsControl`s and aren't supported: a collection drag operation attached to one
@@ -1587,7 +1596,8 @@ on a large `ListBox` source restores its selection slowly ([Large lists](#large-
 
 ## Running the sample and the tests
 
-The sample app, `DragDropSample`, has a page per scenario and doubles as the manual acceptance surface:
+The sample app (`samples/DragDropSample`, with `DragDropSample.Desktop` and `DragDropSample.Browser` heads) has a page
+per scenario and doubles as the manual acceptance surface:
 
 | Page | Shows |
 |---|---|
@@ -1596,7 +1606,7 @@ The sample app, `DragDropSample`, has a page per scenario and doubles as the man
 | ListBox | One pool feeding three teams by format, validation with messages, a code-built preview |
 | Filtered | A filtered, sortable view over a collection, `ItemOrder="Sorted"`, `CreateCopy` |
 | Layouts | Horizontal, wrapping and grid flows, gaps, right to left |
-| Drop onto | Filing onto folders, a ranking that replaces and swaps, a fixed-size hotbar, a template preview, `Window:drag-app-message` |
+| Drop onto | Filing onto folders, a ranking that replaces and swaps, a fixed-size hotbar, a template preview, `:is(TopLevel):drag-app-message` |
 | Large list | Up to 1M rows with timings, a live feed and bulk removal through `RemoveOriginals` |
 | Tree ↔ list | Tree validation, hover expand, moves between a tree and a list |
 | Tree ↔ tree | Moves between two trees |
@@ -1606,13 +1616,14 @@ The sample app, `DragDropSample`, has a page per scenario and doubles as the man
 
 ```powershell
 dotnet build MonacoLabs.DragDrop.slnx
-dotnet run --project DragDropSample
+dotnet run --project samples/DragDropSample.Desktop
+dotnet run --project samples/DragDropSample.Browser   # needs the wasm-tools workload
 dotnet test --project MonacoLabs.DragDrop.Tests     # note --project, not a bare path
 dotnet format MonacoLabs.DragDrop.slnx              # CI runs it with --verify-no-changes
 ```
 
-Tests use xUnit v3 with `Avalonia.Headless.XUnit` on the Microsoft Testing Platform runner, which `global.json` selects,
-and drive Avalonia's real in-process drag with synthetic mouse input. `dotnet pack -c Release` in the library folder
+The repo builds with the .NET 11 SDK. Tests use xUnit v3 with `Avalonia.Headless.XUnit` on the Microsoft Testing
+Platform runner, which `global.json` selects, and drive Avalonia's real in-process drag with synthetic mouse input. `dotnet pack -c Release` in the library folder
 produces the `.nupkg` and `.snupkg`.
 
 The architecture is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), each feature's behavior and design decisions in the
