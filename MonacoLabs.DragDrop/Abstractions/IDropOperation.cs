@@ -8,9 +8,9 @@ namespace MonacoLabs.DragDrop.Abstractions;
 public interface IDropOperation
 {
     /// <summary>
-    /// Channels the target accepts. A drag is meant for it only when the drag advertises one of them.
+    /// Formats the target accepts. A drag is meant for it only when the drag offers one of them.
     /// </summary>
-    IList<string> InteractionIds { get; set; }
+    IList<string> AcceptedFormats { get; set; }
 
     /// <summary>
     /// The control the operation is attached to, or null while detached.

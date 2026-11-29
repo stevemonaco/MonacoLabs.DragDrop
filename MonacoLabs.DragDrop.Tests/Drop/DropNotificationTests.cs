@@ -79,7 +79,7 @@ public class DropNotificationTests
         using var drag = scene.Window.SimulateDrag(scene.Data);
         drag.Enter(scene.Point);
 
-        using var other = scene.Window.SimulateDrag(DragData.For(new ItemDragOperation { InteractionIds = ["other"] }, "x"));
+        using var other = scene.Window.SimulateDrag(DragData.For(new ItemDragOperation { Formats = ["other"] }, "x"));
         other.Over(scene.Point);
 
         Assert.Equal(["Enter", "Leave"], scene.Log.Names);
@@ -102,7 +102,7 @@ public class DropNotificationTests
     public void ADragThatIsNeverMeantForTheTargetRaisesNothing()
     {
         var scene = Scene.Show("item");
-        using var drag = scene.Window.SimulateDrag(DragData.For(new ItemDragOperation { InteractionIds = ["other"] }, "x"));
+        using var drag = scene.Window.SimulateDrag(DragData.For(new ItemDragOperation { Formats = ["other"] }, "x"));
 
         drag.Enter(scene.Point);
         drag.Over(scene.Point);

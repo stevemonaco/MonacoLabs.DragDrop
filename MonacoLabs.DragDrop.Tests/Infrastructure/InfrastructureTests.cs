@@ -22,16 +22,16 @@ public class InfrastructureTests
     }
 
     [AvaloniaFact]
-    public void DragDataCarriesThePayloadUnderEachIdAndTheMetadata()
+    public void DragDataCarriesThePayloadUnderEachFormatAndTheMetadata()
     {
-        var operation = new ItemDragOperation { InteractionIds = ["a", "b", PlatformInteractionIds.Text] };
+        var operation = new ItemDragOperation { Formats = ["a", "b", PlatformFormats.Text] };
 
         var data = DragData.For(operation, "hello");
 
-        Assert.Equal("hello", data.TryGetValue(DragDropIds.PayloadFormat("a")));
-        Assert.Equal("hello", data.TryGetValue(DragDropIds.PayloadFormat("b")));
+        Assert.Equal("hello", data.TryGetValue(DragDropFormats.PayloadDataFormat("a")));
+        Assert.Equal("hello", data.TryGetValue(DragDropFormats.PayloadDataFormat("b")));
         Assert.Equal("hello", data.TryGetText());
-        var metadata = data.TryGetValue(DragDropIds.DragMetadataFormat);
+        var metadata = data.TryGetValue(DragDropFormats.DragMetadataFormat);
         Assert.Same(operation, metadata?.DragOperation);
         Assert.Equal("hello", metadata?.Payload);
     }

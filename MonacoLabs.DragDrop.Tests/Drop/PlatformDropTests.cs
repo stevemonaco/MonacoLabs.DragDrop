@@ -10,9 +10,9 @@ namespace MonacoLabs.DragDrop.Tests;
 public class PlatformDropTests
 {
     [AvaloniaFact]
-    public void ATargetListingThePlatformTextIdAcceptsTextFromAnotherApp()
+    public void ATargetAcceptingThePlatformTextFormatTakesTextFromAnotherApp()
     {
-        var operation = new ItemDropOperation { InteractionIds = [PlatformInteractionIds.Text], PayloadCommand = Record(_ => { }) };
+        var operation = new ItemDropOperation { AcceptedFormats = [PlatformFormats.Text], PayloadCommand = Record(_ => { }) };
         var (window, target) = Show(operation);
         using var drag = window.SimulateDrag(PlatformData(text: "hello"));
 
@@ -25,7 +25,7 @@ public class PlatformDropTests
     [InlineData(true)]
     public void APlatformDropWithoutACommandThatCanExecuteShowsNone(bool hasCommand)
     {
-        var operation = new ItemDropOperation { InteractionIds = [PlatformInteractionIds.Text] };
+        var operation = new ItemDropOperation { AcceptedFormats = [PlatformFormats.Text] };
         if (hasCommand)
             operation.PayloadCommand = new RelayCommand(_ => { }, _ => false);
         var (window, target) = Show(operation);
@@ -36,12 +36,12 @@ public class PlatformDropTests
     }
 
     [AvaloniaFact]
-    public void ADragFromThisAppAdvertisingOnlyAPlatformIdTheTargetListsIsAPlatformDrop()
+    public void ADragFromThisAppOfferingOnlyAPlatformFormatTheTargetAcceptsIsAPlatformDrop()
     {
         DropEventArgs? args = null;
-        var operation = new ItemDropOperation { InteractionIds = [PlatformInteractionIds.Text], PayloadCommand = Record(a => args = a) };
+        var operation = new ItemDropOperation { AcceptedFormats = [PlatformFormats.Text], PayloadCommand = Record(a => args = a) };
         var (window, target) = Show(operation);
-        using var drag = window.SimulateDrag(DragData.For(new ItemDragOperation { InteractionIds = ["notes", PlatformInteractionIds.Text] }, "hello"));
+        using var drag = window.SimulateDrag(DragData.For(new ItemDragOperation { Formats = ["notes", PlatformFormats.Text] }, "hello"));
 
         Assert.Equal(DragDropEffects.Copy, drag.Enter(window.PointIn(target)));
         Assert.Equal(DragDropEffects.Copy, drag.Drop(window.PointIn(target)));
@@ -51,12 +51,12 @@ public class PlatformDropTests
     }
 
     [AvaloniaFact]
-    public void AMatchingInProcessIdMakesTheDropInProcess()
+    public void AMatchingInProcessFormatMakesTheDropInProcess()
     {
         DropEventArgs? args = null;
-        var operation = new ItemDropOperation { InteractionIds = ["notes", PlatformInteractionIds.Text], PayloadCommand = Record(a => args = a) };
+        var operation = new ItemDropOperation { AcceptedFormats = ["notes", PlatformFormats.Text], PayloadCommand = Record(a => args = a) };
         var (window, target) = Show(operation);
-        using var drag = window.SimulateDrag(DragData.For(new ItemDragOperation { InteractionIds = ["notes", PlatformInteractionIds.Text] }, "hello"));
+        using var drag = window.SimulateDrag(DragData.For(new ItemDragOperation { Formats = ["notes", PlatformFormats.Text] }, "hello"));
 
         drag.Enter(window.PointIn(target));
         Assert.Equal(DragDropEffects.Move, drag.Drop(window.PointIn(target)));
@@ -69,7 +69,7 @@ public class PlatformDropTests
     public async Task APlatformDropOfFilesPassesTheStorageItems()
     {
         DropEventArgs? args = null;
-        var operation = new ItemDropOperation { InteractionIds = [PlatformInteractionIds.Files], PayloadCommand = Record(a => args = a) };
+        var operation = new ItemDropOperation { AcceptedFormats = [PlatformFormats.Files], PayloadCommand = Record(a => args = a) };
         var (window, target) = Show(operation);
         var first = await TestFiles.CreateAsync(window, "a.txt");
         var second = await TestFiles.CreateAsync(window, "b.txt");
@@ -85,11 +85,11 @@ public class PlatformDropTests
     public async Task ADragOfSeveralFilesFromThisAppPassesEveryFile()
     {
         DropEventArgs? args = null;
-        var operation = new ItemDropOperation { InteractionIds = [PlatformInteractionIds.Files], PayloadCommand = Record(a => args = a) };
+        var operation = new ItemDropOperation { AcceptedFormats = [PlatformFormats.Files], PayloadCommand = Record(a => args = a) };
         var (window, target) = Show(operation);
         var first = await TestFiles.CreateAsync(window, "a.txt");
         var second = await TestFiles.CreateAsync(window, "b.txt");
-        using var drag = window.SimulateDrag(DragData.For(new CollectionDragOperation { InteractionIds = ["files", PlatformInteractionIds.Files] }, [first, second]));
+        using var drag = window.SimulateDrag(DragData.For(new CollectionDragOperation { Formats = ["files", PlatformFormats.Files] }, [first, second]));
 
         Assert.Equal(DragDropEffects.Copy, drag.Enter(window.PointIn(target)));
         drag.Drop(window.PointIn(target));
@@ -102,7 +102,7 @@ public class PlatformDropTests
     public void APlatformDropOfTextPassesTheTextAsTheOnlyItem()
     {
         DropEventArgs? args = null;
-        var operation = new ItemDropOperation { InteractionIds = [PlatformInteractionIds.Files, PlatformInteractionIds.Text], PayloadCommand = Record(a => args = a) };
+        var operation = new ItemDropOperation { AcceptedFormats = [PlatformFormats.Files, PlatformFormats.Text], PayloadCommand = Record(a => args = a) };
         var (window, target) = Show(operation);
         using var drag = window.SimulateDrag(PlatformData(text: "hello"));
 
@@ -116,7 +116,7 @@ public class PlatformDropTests
     public async Task FilesWinOverTextWhenTheTargetListsBoth()
     {
         DropEventArgs? args = null;
-        var operation = new ItemDropOperation { InteractionIds = [PlatformInteractionIds.Text, PlatformInteractionIds.Files], PayloadCommand = Record(a => args = a) };
+        var operation = new ItemDropOperation { AcceptedFormats = [PlatformFormats.Text, PlatformFormats.Files], PayloadCommand = Record(a => args = a) };
         var (window, target) = Show(operation);
         var file = await TestFiles.CreateAsync(window, "a.txt");
         using var drag = window.SimulateDrag(PlatformData([file], "hello"));
@@ -131,8 +131,8 @@ public class PlatformDropTests
     public void APlatformDropLeavesPayloadTargetAndNeverCompletesTheDrag()
     {
         DropEventArgs? args = null;
-        var source = new RecordingDragOperation { InteractionIds = ["notes", PlatformInteractionIds.Text] };
-        var operation = new ItemDropOperation { InteractionIds = [PlatformInteractionIds.Text], PayloadTarget = "old", PayloadCommand = Record(a => args = a) };
+        var source = new RecordingDragOperation { Formats = ["notes", PlatformFormats.Text] };
+        var operation = new ItemDropOperation { AcceptedFormats = [PlatformFormats.Text], PayloadTarget = "old", PayloadCommand = Record(a => args = a) };
         var (window, target) = Show(operation);
         using var drag = window.SimulateDrag(DragData.For(source, "hello"));
 
@@ -146,12 +146,12 @@ public class PlatformDropTests
     }
 
     [AvaloniaFact]
-    public void APlatformIdWhoseResolverReturnsNullCarriesNoData()
+    public void APlatformFormatWhoseResolverReturnsNullCarriesNoData()
     {
-        var ids = new List<string> { PlatformInteractionIds.Text, PlatformInteractionIds.Files };
+        var ids = new List<string> { PlatformFormats.Text, PlatformFormats.Files };
 
-        IDataTransfer withText = DragData.For(new ItemDragOperation { InteractionIds = ids }, "hello");
-        IDataTransfer withoutText = DragData.For(new NoTextDragOperation { InteractionIds = ids }, "hello");
+        IDataTransfer withText = DragData.For(new ItemDragOperation { Formats = ids }, "hello");
+        IDataTransfer withoutText = DragData.For(new NoTextDragOperation { Formats = ids }, "hello");
 
         Assert.True(withText.Contains(DataFormat.Text));
         Assert.False(withText.Contains(DataFormat.File));

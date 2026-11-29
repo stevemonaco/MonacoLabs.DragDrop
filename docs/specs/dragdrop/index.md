@@ -7,11 +7,11 @@ One spec per feature; format and usage in [../README.md](../README.md). Find a t
 | Spec | Id | Owns |
 |---|---|---|
 | [Wiring and attached properties](wiring.md) | DD-WIRING | `DragDrop`, `IDragOperation`, `IDropOperation` |
-| [Interaction ids and the data transfer](transfer.md) | DD-TRANSFER | `DragInfo`, `DropInfo`, `DropEventArgs` |
+| [Formats and the data transfer](transfer.md) | DD-TRANSFER | `DragInfo`, `DropInfo`, `DropEventArgs` |
 | [Drag source](drag-source.md) | DD-DRAG | `DragOperationBase` |
 | [Drop target](drop-target.md) | DD-DROP | `DropOperationBase` |
 | [Drop effects and modifier keys](effects.md) | DD-EFFECTS | — |
-| [Platform files and text](platform-data.md) | DD-PLATFORM | `PlatformInteractionIds` |
+| [Platform files and text](platform-data.md) | DD-PLATFORM | `PlatformFormats` |
 
 ## Operations
 

@@ -128,7 +128,7 @@ public class CollectionDragOperation : DragOperationBase
         {
             DragOperation = this,
             DragOrigin = origin,
-            DragIds = InteractionIds.ToList(),
+            Formats = Formats.ToList(),
             PointerId = e.Pointer.Id,
             Items = new RebasingDragItems(entries.Select(x => x.Item)),
             PressedContainer = LocatePayloadContainer(e),

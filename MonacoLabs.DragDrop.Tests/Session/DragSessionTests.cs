@@ -81,12 +81,12 @@ public class DragSessionTests
     [InlineData(Outcome.DropOnTarget)]
     [InlineData(Outcome.DropOnBackground)]
     [InlineData(Outcome.Cancel)]
-    public void TheWindowHasAPseudoClassPerInteractionIdWhileTheDragRuns(Outcome outcome)
+    public void TheWindowHasAPseudoClassPerFormatWhileTheDragRuns(Outcome outcome)
     {
         var operation = new ItemDragOperation
         {
             Payload = "A",
-            InteractionIds = ["app:default", "platform:text"],
+            Formats = ["app:default", "platform:text"],
             RemoveOnDropOutside = outcome == Outcome.DropOnBackground
         };
         var scene = Scene.Show(operation);
@@ -106,7 +106,7 @@ public class DragSessionTests
     }
 
     [AvaloniaFact]
-    public void TheInteractionIdPseudoClassesAreRemovedAfterAFailedDrag()
+    public void TheFormatPseudoClassesAreRemovedAfterAFailedDrag()
     {
         var drop = new ThrowingDropOperation();
         var operation = new ItemDragOperation { Payload = "A" };

@@ -28,9 +28,9 @@ public static class DragData
         CollectionDragOperation collection => new CollectionDragInfo
         {
             DragOperation = operation,
-            DragIds = [.. operation.InteractionIds],
+            Formats = [.. operation.Formats],
             Items = [.. payloads.Select(x => new CollectionDragItem(x, collection.SourceCollection, null, null))]
         },
-        _ => new DragInfo { DragOperation = operation, DragIds = [.. operation.InteractionIds] }
+        _ => new DragInfo { DragOperation = operation, Formats = [.. operation.Formats] }
     };
 }

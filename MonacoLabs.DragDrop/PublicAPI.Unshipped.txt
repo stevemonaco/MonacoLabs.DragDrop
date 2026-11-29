@@ -24,8 +24,8 @@ MonacoLabs.DragDrop.SlotDropOperation.HoveredSlot.get -> object?
 MonacoLabs.DragDrop.SlotDropOperation.SlotDropAdorner.get -> MonacoLabs.DragDrop.DropRegionAdorner?
 MonacoLabs.DragDrop.SlotDropOperation.SlotDropAdorner.set -> void
 MonacoLabs.DragDrop.SlotDropOperation.SlotDropOperation() -> void
-const MonacoLabs.DragDrop.PlatformInteractionIds.Files = "platform:files" -> string!
-const MonacoLabs.DragDrop.PlatformInteractionIds.Text = "platform:text" -> string!
+const MonacoLabs.DragDrop.PlatformFormats.Files = "platform:files" -> string!
+const MonacoLabs.DragDrop.PlatformFormats.Text = "platform:text" -> string!
 MonacoLabs.DragDrop.Abstractions.DragOperationBase
 MonacoLabs.DragDrop.Abstractions.DragOperationBase.AllowedEffects.get -> Avalonia.Input.DragDropEffects
 MonacoLabs.DragDrop.Abstractions.DragOperationBase.AllowedEffects.set -> void
@@ -51,8 +51,8 @@ MonacoLabs.DragDrop.Abstractions.DragOperationBase.DragThreshold.get -> double
 MonacoLabs.DragDrop.Abstractions.DragOperationBase.DragThreshold.set -> void
 MonacoLabs.DragDrop.Abstractions.DragOperationBase.HandledEventsToo.get -> bool
 MonacoLabs.DragDrop.Abstractions.DragOperationBase.HandledEventsToo.set -> void
-MonacoLabs.DragDrop.Abstractions.DragOperationBase.InteractionIds.get -> System.Collections.Generic.IList<string!>!
-MonacoLabs.DragDrop.Abstractions.DragOperationBase.InteractionIds.set -> void
+MonacoLabs.DragDrop.Abstractions.DragOperationBase.Formats.get -> System.Collections.Generic.IList<string!>!
+MonacoLabs.DragDrop.Abstractions.DragOperationBase.Formats.set -> void
 MonacoLabs.DragDrop.Abstractions.DragOperationBase.Payload.get -> object?
 MonacoLabs.DragDrop.Abstractions.DragOperationBase.Payload.set -> void
 MonacoLabs.DragDrop.Abstractions.DragOperationBase.RemoveOnDropOutside.get -> bool
@@ -80,8 +80,8 @@ MonacoLabs.DragDrop.Abstractions.DropOperationBase.ErrorMessage.get -> string?
 MonacoLabs.DragDrop.Abstractions.DropOperationBase.HandledEventsToo.get -> bool
 MonacoLabs.DragDrop.Abstractions.DropOperationBase.HandledEventsToo.set -> void
 MonacoLabs.DragDrop.Abstractions.DropOperationBase.HasInProcessPayload(Avalonia.Input.DragEventArgs! e) -> bool
-MonacoLabs.DragDrop.Abstractions.DropOperationBase.InteractionIds.get -> System.Collections.Generic.IList<string!>!
-MonacoLabs.DragDrop.Abstractions.DropOperationBase.InteractionIds.set -> void
+MonacoLabs.DragDrop.Abstractions.DropOperationBase.AcceptedFormats.get -> System.Collections.Generic.IList<string!>!
+MonacoLabs.DragDrop.Abstractions.DropOperationBase.AcceptedFormats.set -> void
 MonacoLabs.DragDrop.Abstractions.DropOperationBase.IsDropValid.get -> bool
 MonacoLabs.DragDrop.Abstractions.DropOperationBase.PayloadCommand.get -> System.Windows.Input.ICommand?
 MonacoLabs.DragDrop.Abstractions.DropOperationBase.PayloadCommand.set -> void
@@ -98,16 +98,16 @@ MonacoLabs.DragDrop.Abstractions.IDragOperation.Attach(Avalonia.Controls.Control
 MonacoLabs.DragDrop.Abstractions.IDragOperation.AttachedControl.get -> Avalonia.Controls.Control?
 MonacoLabs.DragDrop.Abstractions.IDragOperation.Detach(Avalonia.Controls.Control! control) -> void
 MonacoLabs.DragDrop.Abstractions.IDragOperation.DropCompleted(Avalonia.Input.DragDropEffects effect, MonacoLabs.DragDrop.DragInfo! dragInfo, MonacoLabs.DragDrop.DropInfo! dropInfo) -> void
-MonacoLabs.DragDrop.Abstractions.IDragOperation.InteractionIds.get -> System.Collections.Generic.IList<string!>!
-MonacoLabs.DragDrop.Abstractions.IDragOperation.InteractionIds.set -> void
+MonacoLabs.DragDrop.Abstractions.IDragOperation.Formats.get -> System.Collections.Generic.IList<string!>!
+MonacoLabs.DragDrop.Abstractions.IDragOperation.Formats.set -> void
 MonacoLabs.DragDrop.Abstractions.IDragOperation.Payload.get -> object?
 MonacoLabs.DragDrop.Abstractions.IDragOperation.Payload.set -> void
 MonacoLabs.DragDrop.Abstractions.IDropOperation
 MonacoLabs.DragDrop.Abstractions.IDropOperation.Attach(Avalonia.Controls.Control! control) -> void
 MonacoLabs.DragDrop.Abstractions.IDropOperation.AttachedControl.get -> Avalonia.Controls.Control?
 MonacoLabs.DragDrop.Abstractions.IDropOperation.Detach(Avalonia.Controls.Control! control) -> void
-MonacoLabs.DragDrop.Abstractions.IDropOperation.InteractionIds.get -> System.Collections.Generic.IList<string!>!
-MonacoLabs.DragDrop.Abstractions.IDropOperation.InteractionIds.set -> void
+MonacoLabs.DragDrop.Abstractions.IDropOperation.AcceptedFormats.get -> System.Collections.Generic.IList<string!>!
+MonacoLabs.DragDrop.Abstractions.IDropOperation.AcceptedFormats.set -> void
 MonacoLabs.DragDrop.CollectionDragInfo
 MonacoLabs.DragDrop.CollectionDragInfo.CollectionDragInfo() -> void
 MonacoLabs.DragDrop.CollectionDragInfo.Items.get -> System.Collections.Generic.IReadOnlyList<MonacoLabs.DragDrop.CollectionDragItem!>!
@@ -200,8 +200,8 @@ MonacoLabs.DragDrop.DraggedItems
 MonacoLabs.DragDrop.DraggedItems.PressedItem = 1 -> MonacoLabs.DragDrop.DraggedItems
 MonacoLabs.DragDrop.DraggedItems.SelectedItems = 0 -> MonacoLabs.DragDrop.DraggedItems
 MonacoLabs.DragDrop.DragInfo
-MonacoLabs.DragDrop.DragInfo.DragIds.get -> System.Collections.Generic.IList<string!>!
-MonacoLabs.DragDrop.DragInfo.DragIds.init -> void
+MonacoLabs.DragDrop.DragInfo.Formats.get -> System.Collections.Generic.IList<string!>!
+MonacoLabs.DragDrop.DragInfo.Formats.init -> void
 MonacoLabs.DragDrop.DragInfo.DragInfo() -> void
 MonacoLabs.DragDrop.DragInfo.DragOperation.get -> MonacoLabs.DragDrop.Abstractions.IDragOperation!
 MonacoLabs.DragDrop.DragInfo.DragOperation.init -> void
@@ -311,7 +311,7 @@ MonacoLabs.DragDrop.DropMode.Onto = 2 -> MonacoLabs.DragDrop.DropMode
 MonacoLabs.DragDrop.OntoAction
 MonacoLabs.DragDrop.OntoAction.Command = 0 -> MonacoLabs.DragDrop.OntoAction
 MonacoLabs.DragDrop.OntoAction.Replace = 1 -> MonacoLabs.DragDrop.OntoAction
-MonacoLabs.DragDrop.PlatformInteractionIds
+MonacoLabs.DragDrop.PlatformFormats
 MonacoLabs.DragDrop.TreeDragOperation
 MonacoLabs.DragDrop.TreeDragOperation.TreeDragOperation() -> void
 MonacoLabs.DragDrop.TreeDropOperation

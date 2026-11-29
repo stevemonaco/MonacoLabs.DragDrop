@@ -7,7 +7,7 @@ MVVM-friendly drag and drop for [Avalonia](https://avaloniaui.net) 12. Attach a 
 - **Single values, lists and trees:** `ItemDragOperation` / `ItemDropOperation`, `CollectionDragOperation` / `CollectionDropOperation` and `TreeDragOperation` / `TreeDropOperation`.
 - **Multi-selection drags** from a `ListBox` or `TreeView`, kept in the control's order.
 - **Feedback:** a snapshot preview that follows the pointer, a highlight over the target, an insertion line between items, auto-scroll near the edges, and hover-to-expand in trees.
-- **Typed channels:** interaction ids decide which targets accept which drags, so one source can feed several targets and each target takes only what it understands.
+- **Formats:** a drag offers its payloads in formats and each target accepts some of them, so one source can feed several targets and each target takes only what it understands.
 - **Move, copy and link:** effects follow the modifier keys (Ctrl or Option copies, Shift moves), with a `CreateCopy` hook for real copies.
 - **Filtered and sorted lists:** drops land next to the item you point at in the underlying collection, and `ItemOrder="Sorted"` makes a target append to a list that sorts itself.
 - **Other applications:** drag files and text in from your file manager or browser, and out to other apps (`platform:files`, `platform:text`).
@@ -16,7 +16,7 @@ MVVM-friendly drag and drop for [Avalonia](https://avaloniaui.net) 12. Attach a 
 
 ## AI Disclaimer
 
-This library, API structure, and usability ideas were originally hand-written. After painful experiences with every drag-and-drop API I've ever tried, I wanted an easy-to-use system for Avalonia. The interaction IDs are especially important here.
+This library, API structure, and usability ideas were originally hand-written. After painful experiences with every drag-and-drop API I've ever tried, I wanted an easy-to-use system for Avalonia. The formats (previous called interaction IDs) are especially important in reducing complexity.
 
 Some tree <-> tree transfer work, multiple item transfers, drag visuals, bug cleanup, and refactorings were AI-assisted to help bring this project to the finish line.
 
@@ -30,16 +30,16 @@ Requires .NET 10 and Avalonia 12.
 
 ## Quick start
 
-Reorder a list, or move items between two lists that share an interaction id:
+Reorder a list, or move items between two lists that share a format:
 
 ```xml
 <UserControl xmlns:dd="https://github.com/stevemonaco/MonacoLabs.DragDrop" ...>
     <ListBox ItemsSource="{Binding Inbox}" SelectionMode="Multiple">
         <dd:DragDrop.DragOperation>
-            <dd:CollectionDragOperation AllowedEffects="Move,Copy" InteractionIds="message" SourceCollection="{Binding Inbox}" />
+            <dd:CollectionDragOperation AllowedEffects="Move,Copy" Formats="message" SourceCollection="{Binding Inbox}" />
         </dd:DragDrop.DragOperation>
         <dd:DragDrop.DropOperation>
-            <dd:CollectionDropOperation InteractionIds="message" TargetCollection="{Binding Inbox}" />
+            <dd:CollectionDropOperation AcceptedFormats="message" TargetCollection="{Binding Inbox}" />
         </dd:DragDrop.DropOperation>
     </ListBox>
 </UserControl>

@@ -18,8 +18,8 @@ public class WorkerDropOperation : CollectionDropOperation
         if (!TryGetPayloads<WorkerViewModel>(e, out var workers) || AttachedControl is not { DataContext: ListBoxPageViewModel vm })
             return false;
 
-        // InteractionIds adds some extra necessary information since we didn't create a specialized TeamViewModel type
-        return InteractionIds switch
+        // The accepted format says which team this is, since there's no specialized TeamViewModel type
+        return AcceptedFormats switch
         {
             ["app:mining"] => Validate(workers, x => x.MiningProficiency, vm.MiningTeam, vm.MiningBudgetRemaining),
             ["app:crafting"] => Validate(workers, x => x.CraftingProficiency, vm.CraftingTeam, vm.CraftingBudgetRemaining),

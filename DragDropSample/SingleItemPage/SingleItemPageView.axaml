@@ -72,7 +72,7 @@
                                 <DataTemplate x:DataType="vm:MenuItemViewModel">
                                     <Border Classes="chip">
                                         <dd:DragDrop.DragOperation>
-                                            <dd:ItemDragOperation AllowedEffects="Copy" InteractionIds="meal" />
+                                            <dd:ItemDragOperation AllowedEffects="Copy" Formats="meal" />
                                         </dd:DragDrop.DragOperation>
                                         <ContentControl Content="{Binding}" ContentTemplate="{StaticResource MenuItemTemplate}" />
                                     </Border>
@@ -88,7 +88,7 @@
                                 <DataTemplate x:DataType="vm:MenuItemViewModel">
                                     <Border Classes="chip">
                                         <dd:DragDrop.DragOperation>
-                                            <dd:ItemDragOperation AllowedEffects="Copy" InteractionIds="drink" />
+                                            <dd:ItemDragOperation AllowedEffects="Copy" Formats="drink" />
                                         </dd:DragDrop.DragOperation>
                                         <ContentControl Content="{Binding}" ContentTemplate="{StaticResource MenuItemTemplate}" />
                                     </Border>
@@ -141,14 +141,14 @@
                                             <dd:ItemDragOperation
                                                 AllowedEffects="Move,Copy"
                                                 CanDrag="{Binding !IsLocked}"
-                                                InteractionIds="meal"
+                                                Formats="meal"
                                                 Payload="{Binding Meal}"
                                                 RemoveOnDropOutside="True"
                                                 RequiresDragHandle="True"
                                                 SwapOnDrop="True" />
                                         </dd:DragDrop.DragOperation>
                                         <dd:DragDrop.DropOperation>
-                                            <cdd:MenuItemDropOperation InteractionIds="meal" PayloadTarget="{Binding Meal}" />
+                                            <cdd:MenuItemDropOperation AcceptedFormats="meal" PayloadTarget="{Binding Meal}" />
                                         </dd:DragDrop.DropOperation>
                                         <Panel>
                                             <Rectangle Classes="slot-outline" />
@@ -186,14 +186,14 @@
                                             <dd:ItemDragOperation
                                                 AllowedEffects="Move,Copy"
                                                 CanDrag="{Binding !IsLocked}"
-                                                InteractionIds="drink"
+                                                Formats="drink"
                                                 Payload="{Binding Drink}"
                                                 RemoveOnDropOutside="True"
                                                 RequiresDragHandle="True"
                                                 SwapOnDrop="True" />
                                         </dd:DragDrop.DragOperation>
                                         <dd:DragDrop.DropOperation>
-                                            <cdd:MenuItemDropOperation InteractionIds="drink" PayloadTarget="{Binding Drink}" />
+                                            <cdd:MenuItemDropOperation AcceptedFormats="drink" PayloadTarget="{Binding Drink}" />
                                         </dd:DragDrop.DropOperation>
                                         <Panel>
                                             <Rectangle Classes="slot-outline" />

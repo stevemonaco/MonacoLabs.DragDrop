@@ -48,10 +48,10 @@
                     ItemsSource="{Binding Workspace}"
                     SelectionMode="Multiple">
                     <dd:DragDrop.DragOperation>
-                        <dd:TreeDragOperation InteractionIds="app:node" />
+                        <dd:TreeDragOperation Formats="app:node" />
                     </dd:DragDrop.DragOperation>
                     <dd:DragDrop.DropOperation>
-                        <cdd:NodeDropOperation InteractionIds="app:node" />
+                        <cdd:NodeDropOperation AcceptedFormats="app:node" />
                     </dd:DragDrop.DropOperation>
                 </TreeView>
             </Grid>
@@ -65,10 +65,10 @@
                     ItemsSource="{Binding Archive}"
                     SelectionMode="Multiple">
                     <dd:DragDrop.DragOperation>
-                        <dd:TreeDragOperation InteractionIds="app:node" />
+                        <dd:TreeDragOperation Formats="app:node" />
                     </dd:DragDrop.DragOperation>
                     <dd:DragDrop.DropOperation>
-                        <cdd:NodeDropOperation InteractionIds="app:node" />
+                        <cdd:NodeDropOperation AcceptedFormats="app:node" />
                     </dd:DragDrop.DropOperation>
                 </TreeView>
             </Grid>

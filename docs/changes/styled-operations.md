@@ -7,10 +7,10 @@ Every control that drags or drops declares its own operation instances, inline:
 ```xml
 <ListBox ItemsSource="{Binding Backlog}">
     <dd:DragDrop.DragOperation>
-        <dd:CollectionDragOperation InteractionIds="task" SourceCollection="{Binding Backlog}" />
+        <dd:CollectionDragOperation Formats="task" SourceCollection="{Binding Backlog}" />
     </dd:DragDrop.DragOperation>
     <dd:DragDrop.DropOperation>
-        <dd:CollectionDropOperation InteractionIds="task" TargetCollection="{Binding Backlog}" />
+        <dd:CollectionDropOperation AcceptedFormats="task" TargetCollection="{Binding Backlog}" />
     </dd:DragDrop.DropOperation>
 </ListBox>
 ```
@@ -19,7 +19,7 @@ An app where every task list reorders and exchanges tasks repeats those eight li
 
 ### Value
 
-- **Behavior declared once.** `<Style Selector="ListBox.tasks">` gives every task list the same operations, so a change to the interaction ids or the drop mode is made in one place, and a list can't be left behind.
+- **Behavior declared once.** `<Style Selector="ListBox.tasks">` gives every task list the same operations, so a change to the formats or the drop mode is made in one place, and a list can't be left behind.
 - **Reusable controls with drag and drop built in.** A `ControlTheme` for a "reorderable list" or a "kanban column" can include its operations, so a control library ships the behavior with the control and consumers write no drag-and-drop XAML at all.
 - **Theme variants.** Styles can vary operations by class or pseudo-class (a read-only mode that only drags out, say) with ordinary selectors.
 - **Same XAML-first model.** It removes boilerplate without moving any of it into code or view models (ARCHITECTURE §1).
@@ -34,7 +34,7 @@ The change has two halves, and the first is a probe, because Avalonia may alread
 <Style Selector="ListBox.tasks">
     <Setter Property="dd:DragDrop.DragOperation">
         <Template>
-            <dd:CollectionDragOperation InteractionIds="task" SourceCollection="{Binding Items}" />
+            <dd:CollectionDragOperation Formats="task" SourceCollection="{Binding Items}" />
         </Template>
     </Setter>
 </Style>

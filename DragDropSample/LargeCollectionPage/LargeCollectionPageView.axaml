@@ -100,13 +100,13 @@
                         <cdd:TimedCollectionDragOperation
                             AllowedEffects="Move"
                             BulkRemoval="{Binding BulkRemoval}"
-                            InteractionIds="app:row"
+                            Formats="app:row"
                             SourceCollection="{Binding Rows}"
                             Timings="{Binding Timings}" />
                     </dd:DragDrop.DragOperation>
                     <dd:DragDrop.DropOperation>
                         <cdd:TimedCollectionDropOperation
-                            InteractionIds="app:row"
+                            AcceptedFormats="app:row"
                             ItemOrder="{Binding RowOrder}"
                             TargetCollection="{Binding Rows}"
                             Timings="{Binding Timings}" />
@@ -135,13 +135,13 @@
                         <dd:DragDrop.DragOperation>
                             <cdd:TimedCollectionDragOperation
                                 AllowedEffects="Move"
-                                InteractionIds="app:row"
+                                Formats="app:row"
                                 SourceCollection="{Binding Picked}"
                                 Timings="{Binding Timings}" />
                         </dd:DragDrop.DragOperation>
                         <dd:DragDrop.DropOperation>
                             <cdd:TimedCollectionDropOperation
-                                InteractionIds="app:row"
+                                AcceptedFormats="app:row"
                                 TargetCollection="{Binding Picked}"
                                 Timings="{Binding Timings}" />
                         </dd:DragDrop.DropOperation>

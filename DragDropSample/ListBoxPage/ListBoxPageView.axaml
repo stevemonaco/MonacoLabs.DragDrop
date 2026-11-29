@@ -97,7 +97,7 @@
                     ItemsSource="{Binding AvailableWorkers}"
                     SelectionMode="Multiple">
                     <dd:DragDrop.DragOperation>
-                        <cdd:WorkerDragOperation InteractionIds="app:mining, app:crafting, app:combat" SourceCollection="{Binding AvailableWorkers}" />
+                        <cdd:WorkerDragOperation Formats="app:mining, app:crafting, app:combat" SourceCollection="{Binding AvailableWorkers}" />
                     </dd:DragDrop.DragOperation>
                 </ListBox>
 
@@ -142,7 +142,7 @@
                         Classes="team"
                         ItemsSource="{Binding MiningTeam}">
                         <dd:DragDrop.DropOperation>
-                            <cdd:WorkerDropOperation InteractionIds="app:mining" TargetCollection="{Binding MiningTeam}" />
+                            <cdd:WorkerDropOperation AcceptedFormats="app:mining" TargetCollection="{Binding MiningTeam}" />
                         </dd:DragDrop.DropOperation>
                     </ListBox>
                 </Grid>
@@ -167,7 +167,7 @@
                         Classes="team"
                         ItemsSource="{Binding CraftingTeam}">
                         <dd:DragDrop.DropOperation>
-                            <cdd:WorkerDropOperation InteractionIds="app:crafting" TargetCollection="{Binding CraftingTeam}" />
+                            <cdd:WorkerDropOperation AcceptedFormats="app:crafting" TargetCollection="{Binding CraftingTeam}" />
                         </dd:DragDrop.DropOperation>
                     </ListBox>
                 </Grid>
@@ -192,7 +192,7 @@
                         Classes="team"
                         ItemsSource="{Binding CombatTeam}">
                         <dd:DragDrop.DropOperation>
-                            <cdd:WorkerDropOperation InteractionIds="app:combat" TargetCollection="{Binding CombatTeam}" />
+                            <cdd:WorkerDropOperation AcceptedFormats="app:combat" TargetCollection="{Binding CombatTeam}" />
                         </dd:DragDrop.DropOperation>
                     </ListBox>
                 </Grid>

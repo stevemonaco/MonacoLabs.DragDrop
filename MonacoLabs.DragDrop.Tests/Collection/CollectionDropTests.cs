@@ -105,7 +105,7 @@ public class CollectionDropTests
         var operation = new CollectionDragOperation { SourceCollection = source };
         var origins = new CountingDragItems(source.Select((x, i) => new CollectionDragItem(x, source, i, null)));
         using var drag = window.SimulateDrag(DragData.For(operation, [.. source],
-            new CollectionDragInfo { DragOperation = operation, DragIds = [.. operation.InteractionIds], Items = origins }));
+            new CollectionDragInfo { DragOperation = operation, Formats = [.. operation.Formats], Items = origins }));
         drag.Enter(Top(window, Container(list, 0)));
         var before = origins.Reads;
 
@@ -966,7 +966,7 @@ public class CollectionDropTests
     {
         var items = new List<string> { "a", "b" };
         DropEventArgs? args = null;
-        var operation = new CollectionDropOperation { InteractionIds = [PlatformInteractionIds.Text], PayloadCommand = Record(a => args = a) };
+        var operation = new CollectionDropOperation { AcceptedFormats = [PlatformFormats.Text], PayloadCommand = Record(a => args = a) };
         var (window, list) = ShowList(operation, items);
         var item = new DataTransferItem();
         item.SetText("hello");
@@ -1023,7 +1023,7 @@ public class CollectionDropTests
         using var drag = window.SimulateDrag(DragData.For(new CollectionDragOperation(), "x"));
         drag.Enter(Top(window, Container(list, 1)));
 
-        using var other = window.SimulateDrag(DragData.For(new CollectionDragOperation { InteractionIds = ["other"] }, "x"));
+        using var other = window.SimulateDrag(DragData.For(new CollectionDragOperation { Formats = ["other"] }, "x"));
         Assert.Equal(DragDropEffects.None, other.Over(Top(window, Container(list, 1))));
 
         AssertCleared(operation, list);
@@ -1414,7 +1414,7 @@ public class CollectionDropTests
         DragData.For(source, [.. origins.Select(x => (object)x.Item)], new CollectionDragInfo
         {
             DragOperation = source,
-            DragIds = [.. source.InteractionIds],
+            Formats = [.. source.Formats],
             Items = [.. origins.Select(x => new CollectionDragItem(x.Item, source.SourceCollection, x.Index, null))]
         });
 

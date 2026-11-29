@@ -8,7 +8,7 @@ public class TestAppTests
 {
     [Fact]
     public void TheTestAssemblySeesLibraryInternals() =>
-        Assert.True(DragDropIds.IsPlatform(PlatformInteractionIds.Text));
+        Assert.True(DragDropFormats.IsPlatform(PlatformFormats.Text));
 
     [AvaloniaFact]
     public void AListBoxInAShownWindowHasItemContainers()

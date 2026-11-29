@@ -49,13 +49,13 @@ depends:
 
 ### Targeting
 
-- **DD-DROP-004** — The drop target shall treat a drag as meant for it when the drag carries data for one of its `InteractionIds` (an in-process payload, or platform data for a platform id) and, unless the target allows self-drops, the drag did not start from the same control.
-  - Tests: `DropTargetTests.ADragCarryingOneOfTheTargetsIdsIsMeantForIt`, `DropTargetTests.ADragWithoutAnyOfTheTargetsIdsIsNotMeantForIt`, `DropTargetTests.ADragFromTheTargetsOwnControlIsNotMeantForIt`
+- **DD-DROP-004** — The drop target shall treat a drag as meant for it when the drag carries data for one of its `AcceptedFormats` (an in-process payload, or platform data for a platform format) and, unless the target allows self-drops, the drag did not start from the same control.
+  - Tests: `DropTargetTests.ADragCarryingOneOfTheTargetsAcceptedFormatsIsMeantForIt`, `DropTargetTests.ADragWithoutAnyOfTheTargetsAcceptedFormatsIsNotMeantForIt`, `DropTargetTests.ADragFromTheTargetsOwnControlIsNotMeantForIt`
 - **DD-DROP-005** — When a drag is not meant for the target, the drop target shall report effect None on DragEnter, DragOver and Drop and shall not show its adorner.
-  - Tests: `DropTargetTests.ADragWithoutAnyOfTheTargetsIdsIsNotMeantForIt`, `DropTargetTests.ADragFromTheTargetsOwnControlIsNotMeantForIt`
+  - Tests: `DropTargetTests.ADragWithoutAnyOfTheTargetsAcceptedFormatsIsNotMeantForIt`, `DropTargetTests.ADragFromTheTargetsOwnControlIsNotMeantForIt`
 - **DD-DROP-006** — A single-value drop target shall not allow self-drops.
   - Tests: `DropTargetTests.ADragFromTheTargetsOwnControlIsNotMeantForIt`
-- **DD-DROP-035** — When `AcceptsMultiplePayloads` is false, the drop target shall not treat a drag carrying more than one in-process payload for its ids as meant for it.
+- **DD-DROP-035** — When `AcceptsMultiplePayloads` is false, the drop target shall not treat a drag carrying more than one in-process payload for its accepted formats as meant for it.
   - Tests: `ItemDropTests.ASingleValueTargetRefusesSeveralPayloads`, `ItemDropTests.AnItemTargetThatAcceptsSeveralPayloadsTakesTheFirst`, `CollectionDropTests.SeveralPayloadsAreInsertedTogetherInOrder`, `CollectionDropTests.ATargetThatRefusesSeveralPayloadsIsNotMeantForTheirDrag`
 - **DD-DROP-031** — When a drag stops being meant for the target while it is over it, the drop target shall clear its hover feedback.
   - Tests: `DropTargetTests.ADragThatStopsBeingMeantForTheTargetClearsTheHover`, `CollectionDropTests.ADragThatStopsBeingMeantForTheTargetClearsTheHover`
@@ -63,7 +63,7 @@ depends:
 ### Availability
 
 - **DD-DROP-042** — While an in-process drag started by this library runs, an attached drop target in any window of the app for which the drag is meant (`IsDropTargetFor`: DD-DROP-004, 006 and 035) shall have the `:dropavailable` pseudo-class, wherever the pointer is. It shall not run `CanDrop`, so a target that would reject the drop there is still available.
-  - Tests: `DropTargetTests.TargetsTheDragIsMeantForAreAvailable`, `DropTargetTests.TargetsWithoutAMatchingIdAreNotAvailable`, `DropTargetTests.TheSourceIsNotAvailableForItsOwnSingleValueDrag`, `DropTargetTests.TargetsInAnotherWindowAreAvailable`
+  - Tests: `DropTargetTests.TargetsTheDragIsMeantForAreAvailable`, `DropTargetTests.TargetsWithoutAMatchingFormatAreNotAvailable`, `DropTargetTests.TheSourceIsNotAvailableForItsOwnSingleValueDrag`, `DropTargetTests.TargetsInAnotherWindowAreAvailable`
 - **DD-DROP-043** — `:dropavailable` shall be removed when the drag ends, whatever its outcome, and when the operation is detached.
   - Tests: `DropTargetTests.AvailabilityEndsWithTheDragAndOnDetach`, `DropTargetTests.TargetsInAnotherWindowAreAvailable`, `DropTargetTests.AvailabilityEndsWhenAnAvailabilityCheckFailsTheDrag`
 - **DD-DROP-044** — A drop target attached while such a drag runs shall get `:dropavailable` at once when the drag is meant for it.
@@ -158,12 +158,12 @@ depends:
   - Tests: `DropTargetTests.TryGetPayloadSucceedsForThePayloadsType`, `DropTargetTests.TryGetPayloadsSucceedsOnlyWhenEveryPayloadIsOfTheType`
 - **DD-DROP-036** — `TryGetPayloads<T>` shall succeed only when every in-process payload is a `T`, and return them in order.
   - Tests: `DropTargetTests.TryGetPayloadsSucceedsOnlyWhenEveryPayloadIsOfTheType`
-- **DD-DROP-041** — The base `TryGetPayloads` shall read a drag's payloads from its data transfer at most once per interaction id for as long as that data transfer lives, and run its type check on every call; overrides of `TryGetPayloads` shall still run on every evaluation.
+- **DD-DROP-041** — The base `TryGetPayloads` shall read a drag's payloads from its data transfer at most once per format for as long as that data transfer lives, and run its type check on every call; overrides of `TryGetPayloads` shall still run on every evaluation.
   - Tests: `DropTargetTests.PayloadsAreReadFromTheDragDataOncePerDrag`, `DropTargetTests.TryGetPayloadsOverridesStillRunOnEveryEvaluation`
 - **DD-DROP-021** — `TryGetDragInfo<T>` shall succeed when the drag's `DragInfo` is a `T`.
   - Tests: `DropTargetTests.TryGetDragInfoSucceedsForTheDragInfosType`
-- **DD-DROP-022** — `TryGetFiles` shall succeed only when `PlatformInteractionIds.Files` is among the target's ids and the drag holds at least one storage item; `TryGetText` only when `PlatformInteractionIds.Text` is among them and the drag holds text.
-  - Tests: `DropTargetTests.TryGetFilesAndTryGetTextNeedTheirIdAndTheirData`, `DropTargetTests.TryGetFilesAndTryGetTextSucceedWithTheirIdAndTheirData`
+- **DD-DROP-022** — `TryGetFiles` shall succeed only when `PlatformFormats.Files` is among the target's `AcceptedFormats` and the drag holds at least one storage item; `TryGetText` only when `PlatformFormats.Text` is among them and the drag holds text.
+  - Tests: `DropTargetTests.TryGetFilesAndTryGetTextNeedTheirFormatAndTheirData`, `DropTargetTests.TryGetFilesAndTryGetTextSucceedWithTheirIdAndTheirData`
 
 ## Invariants
 
@@ -181,7 +181,7 @@ depends:
 - Crossing into a child raises DragLeave then DragEnter; the DragEnter cancels the deferred leave and, because the drag is still hovering, raises `OnDragOver`, not a second `OnDragEnter`.
 - The deferred leave captures the leaving event's args and runs `OnDragLeave` with them after the event has finished. A detach mid-drag passes the drag's latest event.
 - For availability, `IsDropTargetFor` receives a stand-in DragEnter event built from the drag's data: its position is the target's origin, its `DragEffects` are the source's `AllowedEffects`, and no modifier keys are down. An override that decides by position or modifiers answers for that event. An exception it throws fails the drag (DD-DRAG-030).
-- Availability is decided when the drag starts, or when a target attaches during it. A target whose `InteractionIds` or `AcceptsMultiplePayloads` change mid-drag keeps the answer it had.
+- Availability is decided when the drag starts, or when a target attaches during it. A target whose `AcceptedFormats` or `AcceptsMultiplePayloads` change mid-drag keeps the answer it had.
 - A drag from another application never makes a target available; it becomes known only when it enters a window.
 - With nested targets, the innermost target that accepts the drag marks its events handled, so an outer target sees them only with `HandledEventsToo`. An inner target that rejects or is not meant for the drag leaves them unhandled, and the outer target decides.
 
@@ -214,14 +214,14 @@ depends:
 - **`Routing` is removed from the drop side.** Reason: Avalonia's drag events bubble only, so `Bubble` is the only routing that works, and `Tunnel` left the target deaf to every drag. Rejected: rejecting `Tunnel` in the setter (keeps an option with one valid value); keeping it for symmetry with the drag side, where tunneling does work.
 - **Accepting several payloads is a styled property.** `AcceptsMultiplePayloads` can be set in XAML or a style, and `ItemDropOperation` overrides its default. Reason: a target with logic that handles one item at a time should not need a subclass to say so. Rejected: a protected virtual, which only subclasses can change.
 - **`TryGetPayloads` is the one place to transform payloads.** It is virtual, and `TryGetPayload<T>` reads its first entry and is not. Reason: the drop flow reads every payload through `TryGetPayloads`, so a transform in an override of `TryGetPayload` would reach `CanDrop` but not the transfer. Rejected: keeping both virtual.
-- **Payloads are read once per drag, the raw values cached.** The base `TryGetPayloads` keeps the values it read for each interaction id, keyed weakly by the data transfer instance and shared by every target (DD-DROP-041); the type check and cast still run per call. Reason: the flow reads the payloads several times per event, one data transfer item each, which cost 5.8 ms per DragOver at 100,000 payloads; for in-process drags Avalonia hands every event of a drag the same data transfer (Win32 unwraps its OLE wrapper to the original), and the weak key frees the cache when the drag's data goes. Overrides that transform payloads keep running. Rejected: caching the typed result in the drop flow (would freeze an override's result for the whole drag); caching per target and clearing at hover end (re-reads on every re-entry, and holding the data transfer past the drag keeps its payloads alive).
+- **Payloads are read once per drag, the raw values cached.** The base `TryGetPayloads` keeps the values it read for each format, keyed weakly by the data transfer instance and shared by every target (DD-DROP-041); the type check and cast still run per call. Reason: the flow reads the payloads several times per event, one data transfer item each, which cost 5.8 ms per DragOver at 100,000 payloads; for in-process drags Avalonia hands every event of a drag the same data transfer (Win32 unwraps its OLE wrapper to the original), and the weak key frees the cache when the drag's data goes. Overrides that transform payloads keep running. Rejected: caching the typed result in the drop flow (would freeze an override's result for the whole drag); caching per target and clearing at hover end (re-reads on every re-entry, and holding the data transfer past the drag keeps its payloads alive).
 - **Copies come from a hook, not `ICloneable`.** `CreateCopy` returns the value a Copy drop transfers. Reason: what a copy of a view model means (deep or shallow, a new id or the same) is a domain decision, and `ICloneable` does not say. Rejected: calling `ICloneable.Clone` automatically; a bindable factory property (XAML cannot easily supply a delegate).
 - **The operation owns the validation message.** `ErrorMessage` lives on the operation and is mirrored to the adorner. Reason: validation belongs to the operation, overrides should not need `DropAdorner!`, and MVVM apps want to show the message outside the adorner, which is why it is also cleared when the drag ends. Rejected: a `Reject` helper that writes only to the adorner (no bindable message); a `CanDrop` that returns a result object (a larger break for every override).
 - **Targeting and validation are separate steps.** `IsDropTargetFor` decides whether the target is involved at all, and `CanDrop` decides whether this particular drop is valid. Reason: a drag meant for another target should leave this one visually untouched, while a meant-for-me drag that fails validation should explain itself with the error adorner.
 - **Availability is targeting only.** Agreed 2026-11-28. `:dropavailable` follows `IsDropTargetFor`, not `CanDrop`. Reason: targeting depends only on the drag, so it is right for every target at once; validation can depend on the pointer position (collection locations, slots) and would light targets that then reject. Rejected: running `CanDrop` with no hover.
 - **A registry of attached drop operations.** `Attach` registers the operation app-wide and `Detach` unregisters it, held weakly (DD-WIRING-013); the drag source offers its drag to every registered target when it starts. Reason: drag events only reach the element under the pointer, so a target elsewhere can't learn about the drag from Avalonia. Rejected: walking the visual tree of every window at drag start (slow, and misses targets attached mid-drag).
 - **A target's pseudo-class is `:dropavailable`.** Agreed 2026-11-28. Reason: it says the target would take the drag, next to `:dropover` for the one under the pointer. Rejected: `:dropcandidate`.
-- **UI for one kind of drag styles `:dropavailable`, not `Window:dragactive`.** Agreed 2026-11-28. The window's `:dragactive` (DD-SESSION-027) says only that some drag is running, so a window with several kinds of drag would show a trash zone or drop area for all of them; `:dropavailable` carries the drag's interaction ids, payload count and self-drop rule, and a hidden target gets it too (DD-DROP-045). Rejected: an attached property naming the active drag (property selectors only match equality, so they can't ask whether a drag carries an id). UI that isn't a drop target styles the window's `:drag-` pseudo-class for the drag's interaction id (DD-SESSION-035), added later; a drop target still styles `:dropavailable`, which also checks the payload count and self-drops.
+- **UI for one kind of drag styles `:dropavailable`, not `Window:dragactive`.** Agreed 2026-11-28. The window's `:dragactive` (DD-SESSION-027) says only that some drag is running, so a window with several kinds of drag would show a trash zone or drop area for all of them; `:dropavailable` carries the drag's formats, payload count and self-drop rule, and a hidden target gets it too (DD-DROP-045). Rejected: an attached property naming the active drag (property selectors only match equality, so they can't ask whether a drag offers a format). UI that isn't a drop target styles the window's `:drag-` pseudo-class for the drag's format (DD-SESSION-035), added later; a drop target still styles `:dropavailable`, which also checks the payload count and self-drops.
 - **Drags from other applications are left out.** Agreed 2026-11-28. Reason: they become known only when they enter a window and leave without a reliable signal per window, so availability couldn't be cleared reliably.
 - **Pseudo-classes for styling, properties for view models.** Availability is a pseudo-class; the drag side's `IsDragging` (DD-DRAG-032) is what view models bind. Reason: the library's styling hooks are pseudo-classes (ARCHITECTURE §4), and view models can't observe pseudo-classes.
 - **DragLeave is deferred.** Reason: Avalonia raises DragLeave then DragEnter when the pointer crosses into a child, and leaving immediately makes the adorner flicker. Rejected: hit testing on each leave to see whether the pointer is still inside.
@@ -229,7 +229,7 @@ depends:
 
 ## Non-goals
 
-- Accepting a drop without an interaction id match.
+- Accepting a drop without a format match.
 - Transforming payloads on the way in. `TryGetPayloads` is virtual for that, but no built-in target overrides it.
 
 ## Open items

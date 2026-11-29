@@ -30,7 +30,7 @@ One package, `MonacoLabs.DragDrop` (`net10.0`, depends only on `Avalonia`). The 
 ### 2.2 Drag → drop data flow
 
 1. The drag source (DD-DRAG) tracks a press, waits for the threshold, resolves the payloads (the selection, for collection and tree sources) and starts Avalonia's `DoDragDropAsync` inside a drag session (DD-SESSION).
-2. The `DataTransfer` holds one item per payload, each holding its payload once per interaction id, plus a `DragInfo` on the first (DD-TRANSFER). Platform ids add files or text (DD-PLATFORM).
+2. The `DataTransfer` holds one item per payload, each holding its payload once per format the drag offers, plus a `DragInfo` on the first (DD-TRANSFER). Platform formats add files or text (DD-PLATFORM).
 3. The drop target (DD-DROP) runs one flow on every DragEnter and DragOver, for every kind of target: it decides whether the drag is meant for it, resolves what is under the pointer, validates it with `CanDrop`, shows its adorners (DD-ADORNERS) and reports an effect (DD-EFFECTS).
 4. On drop, the same steps run, then the target's `Transfer` step assigns or inserts the payloads, the target calls the drag operation's `DropCompleted`, and runs `PayloadCommand`. The drag side removes its originals when the effect is Move.
 5. Every target raises the same notifications, `OnDragEnter`, `OnDragOver`, `OnDragLeave` and `OnDrop`, after the library has done its work for the event.
@@ -49,7 +49,7 @@ All derive from `DragOperationBase` / `DropOperationBase` in `MonacoLabs.DragDro
 
 | Folder | Content |
 |---|---|
-| `MonacoLabs.DragDrop/` | `DragDrop` attached properties, interaction ids, assembly attributes |
+| `MonacoLabs.DragDrop/` | `DragDrop` attached properties, platform formats, assembly attributes |
 | `Abstractions/` | Base operations and their interfaces |
 | `Operations/` | Item, collection and tree operations |
 | `Info/` | `DragInfo`, `DropInfo`, collection variants, `DropEventArgs`, `CollectionDropLocation`, `DropTargetOffset` |
@@ -64,7 +64,7 @@ All derive from `DragOperationBase` / `DropOperationBase` in `MonacoLabs.DragDro
 
 **Layers.**
 
-1. **Pure unit tests** (`[Fact]`/`[Theory]`) for the logic extracted into internal static helpers in `Internals/`: effect resolution, the collection removal index, the auto-scroll step, `ThrowIf` and the interaction-id format mapping. They need no window.
+1. **Pure unit tests** (`[Fact]`/`[Theory]`) for the logic extracted into internal static helpers in `Internals/`: effect resolution, the collection removal index, the auto-scroll step, `ThrowIf` and the mapping from formats to data formats and pseudo-classes. They need no window.
 2. **Headless component tests** (`[AvaloniaFact]`) for each operation, adorner and the drag session, inside a real `Window`. Drop targets get drag events raised on the window as if from another app (`SimulateDrag`); drag sources get synthetic mouse input.
 3. **End-to-end tests**, where synthetic mouse input drags from a real source into a real target. Headless `DoDragDropAsync` is Avalonia's in-process drag driven by that input, so the real `DataTransfer`, drag session and `DropCompleted` run with nothing in the library replaced. A drag can be held between moves to look at it in flight.
 
@@ -98,10 +98,10 @@ All derive from `DragOperationBase` / `DropOperationBase` in `MonacoLabs.DragDro
 - **MVVM first.** View models expose collections, properties and `ICommand`s, and never reference controls or drag events. Validation that needs domain knowledge lives in a `CanDrop` override in the view layer (the sample's `CustomDragDrop` operations), not in the view model.
 - **Bindings on operations use the host control's DataContext.** Operations are `AvaloniaObject`s with no `DataContext`. Avalonia anchors bindings on non-control targets to the nearest parent control in XAML, so a plain `{Binding Items}` works. Reason: making operations `StyledElement`s would put them in the logical tree for no benefit. Avoid `#root.DataContext…` paths: named-element bindings on non-`ILogical` targets log "Value is null" until the view's `DataContext` is set, which `ViewLocator` only does after construction.
 - **View models can keep library types out.** Every command the library runs (`PayloadCommand`, `DragStartedCommand`, `DragEndedCommand`) has a `…CommandParameterConverter`, an `IValueConverter` that turns the library's args into whatever the view model's command takes; returning `BindingOperations.DoNothing` means the command doesn't apply. Agreed 2026-11-29 (drag-lifecycle-commands). Reason: the args carry Avalonia types (`Point`, `DragDropEffects`, controls), and a view model project shouldn't need to reference Avalonia or this library; the converter lives in the view layer, which references both, and the view model defines its own types. It is the familiar XAML pattern (Xaml.Behaviors' `InvokeCommandAction.InputConverter`), and without a converter commands receive the args as before. Rejected: wrapping the view model's command in an adapter through a binding converter (works, but every app writes the same adapter); parameter types without Avalonia types (a breaking redesign of `DropEventArgs`, and view models would still reference the library, so they would need a UI-neutral assembly); a `ConverterParameter` beside each converter (no need yet; it can be added).
-- **Interaction ids, not types, select drop targets.** See DD-TRANSFER, "Interaction ids are typed channels".
+- **Formats, not types, select drop targets.** See DD-TRANSFER, "Formats select targets, not payload types".
 - **The drag side removes.** See DD-COLLECTION, "The drag side removes the payload".
 - **Never report Move for platform data.** See DD-EFFECTS, "Platform data is always copied or linked".
-- **Visual feedback is styleable.** The library sets pseudo-classes on the controls involved (`:dropover`, `:dropbefore`, `:dropafter`, `:dropinside` and the physical `:droptop`, `:dropbottom`, `:dropleft`, `:dropright`, `:dragging`, `:dragactive` and a `:drag-<id>` per interaction id on the source's window, `:dropavailable` on every target the drag is meant for, and `:error`, `:nodrop`, `:copy`, `:remove` on adorners) and takes its default adorner looks from control themes, so app styles override them.
+- **Visual feedback is styleable.** The library sets pseudo-classes on the controls involved (`:dropover`, `:dropbefore`, `:dropafter`, `:dropinside` and the physical `:droptop`, `:dropbottom`, `:dropleft`, `:dropright`, `:dragging`, `:dragactive` and a `:drag-<format>` per format on the source's window, `:dropavailable` on every target the drag is meant for, and `:error`, `:nodrop`, `:copy`, `:remove` on adorners) and takes its default adorner looks from control themes, so app styles override them.
 - **Avalonia property registrations live in `*.props.cs` partial files** next to the logic file.
 - **Most public types use the root `MonacoLabs.DragDrop` namespace regardless of folder.** The exception is `MonacoLabs.DragDrop.Abstractions`. The XML namespace maps only the root namespace.
 - **Guard clauses use `ThrowIf`** (`Internals/ThrowIf.cs`).
@@ -116,7 +116,7 @@ All derive from `DragOperationBase` / `DropOperationBase` in `MonacoLabs.DragDro
 |---|---|
 | `SingleItemPage` | DD-ITEM: menu (Copy only) → order slots, slot ↔ slot with `SwapOnDrop`, drag handles, `RemoveOnDropOutside`, validation messages |
 | `SimpleCollectionPage` | DD-COLLECTION: two lists with Move and Copy, selection drags; DD-DROP: a hidden trash that shows itself through `:dropavailable`, so only GUID drags reveal it, a command-only target (`TrashDropOperation`) whose command accepts only a Move; DD-DRAG: a status line bound to each list's `IsDragging` with `OneWayToSource`, with the dragged count from `DragStartedCommand` and the outcome from `DragEndedCommand`; `DragStatusConverters` turn every command's args into the view model's own types (`int`, `DragOutcome`), and the trash's converter returns `DoNothing` for a copy |
-| `ListBoxPage` | DD-COLLECTION: one source feeding three targets through interaction ids, domain validation of every dragged worker (`WorkerDropOperation`); DD-SESSION: a summary preview built in code (`WorkerDragOperation` overrides `CreateDragPreview`); DD-DROP: the teams style `:dropavailable`, so they light up when a worker is picked up |
+| `ListBoxPage` | DD-COLLECTION: one source feeding three targets through formats, domain validation of every dragged worker (`WorkerDropOperation`); DD-SESSION: a summary preview built in code (`WorkerDragOperation` overrides `CreateDragPreview`); DD-DROP: the teams style `:dropavailable`, so they light up when a worker is picked up |
 | `FilteredCollectionPage` | DD-COLLECTION: a filtered, optionally sorted view over a backing list (display-index mapping, `ItemOrder="Sorted"`), a plain list on the other side, `CreateCopy` (`TaskDropOperation`) |
 | `LargeCollectionPage` | DD-COLLECTION at scale: up to 1M rows through an incrementally updated filtered, sortable view, the library's time per part of a drag (`TimedCollectionDragOperation`, `TimedCollectionDropOperation`), a Live feed inserting rows during drags, and Bulk removal through `RemoveOriginals` |
 | `LayoutsPage` | DD-COLLECTION, DD-ADORNERS: item flows inferred from the items panel (a horizontal filmstrip that auto-scrolls sideways, a spaced `WrapPanel` photo grid, a 4-column `UniformGrid` home screen), drops in the gaps, a right-to-left toggle |

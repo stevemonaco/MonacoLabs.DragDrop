@@ -60,7 +60,7 @@
                             Classes="chip"
                             ToolTip.Tip="Drag onto the canvas">
                             <dd:DragDrop.DragOperation>
-                                <cdd:SampleDragOperation AllowedEffects="Copy" InteractionIds="app:image" />
+                                <cdd:SampleDragOperation AllowedEffects="Copy" Formats="app:image" />
                             </dd:DragDrop.DragOperation>
                             <StackPanel Orientation="Horizontal" Spacing="6">
                                 <Border
@@ -90,7 +90,7 @@
                 Background="Transparent"
                 ClipToBounds="True">
                 <dd:DragDrop.DropOperation>
-                    <cdd:CanvasDropOperation InteractionIds="app:layer,app:image,platform:files" PayloadCommand="{Binding DropCommand}" />
+                    <cdd:CanvasDropOperation AcceptedFormats="app:layer,app:image,platform:files" PayloadCommand="{Binding DropCommand}" />
                 </dd:DragDrop.DropOperation>
 
                 <v:PictureView Picture="{Binding Picture}" />
@@ -103,7 +103,7 @@
                     IsVisible="{Binding Layer.HasImage}"
                     Source="{Binding Layer.Bitmap}">
                     <dd:DragDrop.DragOperation>
-                        <cdd:LayerDragOperation InteractionIds="app:layer" Payload="{Binding Layer}" />
+                        <cdd:LayerDragOperation Formats="app:layer" Payload="{Binding Layer}" />
                     </dd:DragDrop.DragOperation>
                 </Image>
                 <Rectangle

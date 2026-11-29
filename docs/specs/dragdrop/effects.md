@@ -26,7 +26,7 @@ How a drop target turns the effects a drag source allows and the modifier keys h
 
 ### In-process payloads
 
-- **DD-EFFECTS-001** — When the drag carries an in-process payload for one of the target's ids and the copy modifier and Shift are both held, the target shall report Link if the source allows it.
+- **DD-EFFECTS-001** — When the drag carries an in-process payload for one of the target's accepted formats and the copy modifier and Shift are both held, the target shall report Link if the source allows it.
   - Tests: `DropEffectResolverTests.CopyModifierWithShiftLinks`
 - **DD-EFFECTS-002** — When only the copy modifier is held, the target shall report Copy if the source allows it.
   - Tests: `DropEffectResolverTests.CopyModifierCopies`
@@ -41,7 +41,7 @@ How a drop target turns the effects a drag source allows and the modifier keys h
 
 ### Platform data
 
-- **DD-EFFECTS-007** — When the drag carries no in-process payload for the target's ids, the target shall report Copy if the source allows it, else Link if allowed, else None, whatever modifiers are held.
+- **DD-EFFECTS-007** — When the drag carries no in-process payload for the target's accepted formats, the target shall report Copy if the source allows it, else Link if allowed, else None, whatever modifiers are held.
   - Tests: `DropEffectResolverTests.PlatformDataIsCopiedElseLinkedWhateverTheModifiers`, `DropEffectResolverTests.TheEffectIsAlwaysOneAllowedEffectOrNone`
 
 ### When the effect is computed

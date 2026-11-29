@@ -25,7 +25,7 @@ depends:
 
 ## Purpose
 
-`DragOperationBase` turns pointer input on its attached control into an Avalonia drag-and-drop operation: it decides which presses may start a drag, waits for the pointer to pass a threshold, resolves the payloads and builds the data transfer (DD-TRANSFER), runs the drag inside a drag session (DD-SESSION, which also sets a `:drag-` pseudo-class per interaction id on its window) and, when the drop side reports back, removes the payloads from their source through `DropCompleted`. The base drags one payload; the collection and tree drag operations drag a selection. The single-value, collection and tree drag operations (DD-ITEM, DD-COLLECTION, DD-TREE) specialize it. Also specifies how `DragDrop.IsDragHandle` and `DragDrop.IgnoresPress` (DD-WIRING) restrict presses.
+`DragOperationBase` turns pointer input on its attached control into an Avalonia drag-and-drop operation: it decides which presses may start a drag, waits for the pointer to pass a threshold, resolves the payloads and builds the data transfer (DD-TRANSFER), runs the drag inside a drag session (DD-SESSION, which also sets a `:drag-` pseudo-class per format on its window) and, when the drop side reports back, removes the payloads from their source through `DropCompleted`. The base drags one payload; the collection and tree drag operations drag a selection. The single-value, collection and tree drag operations (DD-ITEM, DD-COLLECTION, DD-TREE) specialize it. Also specifies how `DragDrop.IsDragHandle` and `DragDrop.IgnoresPress` (DD-WIRING) restrict presses.
 
 ## Requirements
 
@@ -105,9 +105,9 @@ depends:
   - Tests: `DragGestureTests.WithoutAPayloadTheDataContextIsDragged`, `DragGestureTests.ASetPayloadIsDraggedInsteadOfTheDataContext`, `DragGestureTests.ANullPayloadStartsNoDrag`
 - **DD-DRAG-017** — When `ResolvePayloads` returns no payloads (by default, when the payload is null), the drag source shall stop tracking the press and not start a drag.
   - Tests: `DragGestureTests.ANullPayloadStartsNoDrag`, `DragGestureTests.APressWithoutPayloadsEndsAtTheThreshold`
-- **DD-DRAG-018** — When `PlatformInteractionIds.Text` is among `InteractionIds`, the drag source shall add, once and to the first item, the text `ResolvePlatformText` returns for the payload list. By default that is each payload's text (the payload itself when it is a string, otherwise its `ToString()`), joined by newlines.
+- **DD-DRAG-018** — When `PlatformFormats.Text` is among `Formats`, the drag source shall add, once and to the first item, the text `ResolvePlatformText` returns for the payload list. By default that is each payload's text (the payload itself when it is a string, otherwise its `ToString()`), joined by newlines.
   - Tests: `DragGestureTests.PlatformTextIsAStringPayloadOrThePayloadsText`, `DragGestureTests.SeveralPayloadsOfferTheirTextsJoinedByNewlinesOnce`
-- **DD-DRAG-019** — When `PlatformInteractionIds.Files` is among `InteractionIds`, the drag source shall add to each payload's item the storage item `ResolvePlatformFile` returns for that payload, which by default is the payload when it is an `IStorageItem` and nothing otherwise.
+- **DD-DRAG-019** — When `PlatformFormats.Files` is among `Formats`, the drag source shall add to each payload's item the storage item `ResolvePlatformFile` returns for that payload, which by default is the payload when it is an `IStorageItem` and nothing otherwise.
   - Tests: `DragGestureTests.APlatformFileIsAStorageItemPayload`, `DragGestureTests.SeveralFilePayloadsAreSeveralFiles`, `PlatformDropTests.ADragOfSeveralFilesFromThisAppPassesEveryFile`
 
 ### Completion

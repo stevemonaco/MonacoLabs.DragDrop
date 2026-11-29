@@ -67,12 +67,12 @@
                                 DragEndedCommandParameterConverter="{x:Static con:DragStatusConverters.Outcome}"
                                 DragStartedCommand="{Binding DragStartedCommand}"
                                 DragStartedCommandParameterConverter="{x:Static con:DragStatusConverters.DraggedCount}"
-                                InteractionIds="app:guid"
+                                Formats="app:guid"
                                 IsDragging="{Binding IsDraggingFromInbox, Mode=OneWayToSource}"
                                 SourceCollection="{Binding LeftGuids}" />
                         </dd:DragDrop.DragOperation>
                         <dd:DragDrop.DropOperation>
-                            <dd:CollectionDropOperation InteractionIds="app:guid" TargetCollection="{Binding LeftGuids}" />
+                            <dd:CollectionDropOperation AcceptedFormats="app:guid" TargetCollection="{Binding LeftGuids}" />
                         </dd:DragDrop.DropOperation>
                     </ListBox>
                 </Grid>
@@ -98,12 +98,12 @@
                                 DragEndedCommandParameterConverter="{x:Static con:DragStatusConverters.Outcome}"
                                 DragStartedCommand="{Binding DragStartedCommand}"
                                 DragStartedCommandParameterConverter="{x:Static con:DragStatusConverters.DraggedCount}"
-                                InteractionIds="app:guid"
+                                Formats="app:guid"
                                 IsDragging="{Binding IsDraggingFromArchive, Mode=OneWayToSource}"
                                 SourceCollection="{Binding RightGuids}" />
                         </dd:DragDrop.DragOperation>
                         <dd:DragDrop.DropOperation>
-                            <dd:CollectionDropOperation InteractionIds="app:guid" TargetCollection="{Binding RightGuids}" />
+                            <dd:CollectionDropOperation AcceptedFormats="app:guid" TargetCollection="{Binding RightGuids}" />
                         </dd:DragDrop.DropOperation>
                     </ListBox>
                 </Grid>
@@ -123,7 +123,7 @@
                 <TextBlock Text="Drop here to delete" />
                 <dd:DragDrop.DropOperation>
                     <cdd:TrashDropOperation
-                        InteractionIds="app:guid"
+                        AcceptedFormats="app:guid"
                         PayloadCommand="{Binding DeleteCommand}"
                         PayloadCommandParameterConverter="{x:Static con:DragStatusConverters.DeletedCount}" />
                 </dd:DragDrop.DropOperation>

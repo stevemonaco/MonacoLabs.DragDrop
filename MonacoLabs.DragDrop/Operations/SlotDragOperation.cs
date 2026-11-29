@@ -60,7 +60,7 @@ public abstract partial class SlotDragOperation : DragOperationBase
         {
             DragOperation = this,
             DragOrigin = origin,
-            DragIds = InteractionIds.ToList(),
+            Formats = Formats.ToList(),
             PointerId = e.Pointer.Id,
             Slot = _pressedSlot ?? ResolveSlot(origin) ?? throw new InvalidOperationException($"No slot at {origin}")
         };

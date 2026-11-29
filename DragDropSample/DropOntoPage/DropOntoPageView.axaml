@@ -85,11 +85,11 @@
                             <dd:CollectionDragOperation
                                 DragPreviewGrabPoint="50%,50%"
                                 DragPreviewTemplate="{StaticResource MessagePreview}"
-                                InteractionIds="app:message"
+                                Formats="app:message"
                                 SourceCollection="{Binding Inbox}" />
                         </dd:DragDrop.DragOperation>
                         <dd:DragDrop.DropOperation>
-                            <dd:CollectionDropOperation InteractionIds="app:message" TargetCollection="{Binding Inbox}" />
+                            <dd:CollectionDropOperation AcceptedFormats="app:message" TargetCollection="{Binding Inbox}" />
                         </dd:DragDrop.DropOperation>
                     </ListBox>
 
@@ -115,8 +115,8 @@
                             </ListBox.ItemTemplate>
                             <dd:DragDrop.DropOperation>
                                 <cdd:FolderDropOperation
+                                    AcceptedFormats="app:message"
                                     DropMode="Onto"
-                                    InteractionIds="app:message"
                                     PayloadCommand="{Binding FileCommand}" />
                             </dd:DragDrop.DropOperation>
                         </ListBox>
@@ -129,7 +129,7 @@
                                 <dd:CollectionDragOperation
                                     DragPreviewGrabPoint="50%,50%"
                                     DragPreviewTemplate="{StaticResource MessagePreview}"
-                                    InteractionIds="app:message"
+                                    Formats="app:message"
                                     SourceCollection="{Binding SelectedFolder.Messages}" />
                             </dd:DragDrop.DragOperation>
                         </ListBox>
@@ -176,14 +176,14 @@
                     </ListBox.ItemTemplate>
                     <dd:DragDrop.DragOperation>
                         <dd:CollectionDragOperation
-                            InteractionIds="app:fruit"
+                            Formats="app:fruit"
                             SourceCollection="{Binding TopFive}"
                             SwapOnDrop="True" />
                     </dd:DragDrop.DragOperation>
                     <dd:DragDrop.DropOperation>
                         <cdd:RankingDropOperation
+                            AcceptedFormats="app:fruit"
                             DropMode="InsertOrOnto"
-                            InteractionIds="app:fruit"
                             OntoAction="Replace"
                             TargetCollection="{Binding TopFive}" />
                     </dd:DragDrop.DropOperation>
@@ -216,12 +216,12 @@
                     </ListBox.ItemTemplate>
                     <dd:DragDrop.DragOperation>
                         <dd:CollectionDragOperation
-                            InteractionIds="app:fruit"
+                            Formats="app:fruit"
                             SourceCollection="{Binding Candidates}"
                             SwapOnDrop="True" />
                     </dd:DragDrop.DragOperation>
                     <dd:DragDrop.DropOperation>
-                        <dd:CollectionDropOperation InteractionIds="app:fruit" TargetCollection="{Binding Candidates}" />
+                        <dd:CollectionDropOperation AcceptedFormats="app:fruit" TargetCollection="{Binding Candidates}" />
                     </dd:DragDrop.DropOperation>
                 </ListBox>
 

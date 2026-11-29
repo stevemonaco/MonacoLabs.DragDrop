@@ -614,10 +614,10 @@ public class EndToEndTests
     public void SwapOnDropDefaultsToFalse() => Assert.False(new ItemDragOperation().SwapOnDrop);
 
     [AvaloniaFact]
-    public void AnyOneSharedIdIsEnough()
+    public void AnyOneSharedFormatIsEnough()
     {
-        var drop = new ItemDropOperation { InteractionIds = ["app:drinks", "app:desserts"] };
-        var (window, source, target) = Slots(new ItemDragOperation { Payload = "A", InteractionIds = ["app:meals", "app:drinks"] }, drop);
+        var drop = new ItemDropOperation { AcceptedFormats = ["app:drinks", "app:desserts"] };
+        var (window, source, target) = Slots(new ItemDragOperation { Payload = "A", Formats = ["app:meals", "app:drinks"] }, drop);
 
         window.MouseDrag(window.PointIn(source), window.PointIn(target));
 
@@ -625,18 +625,18 @@ public class EndToEndTests
     }
 
     [AvaloniaFact]
-    public void CommaSeparatedIdsFromXamlAreSeparateEntries()
+    public void CommaSeparatedFormatsFromXamlAreSeparateEntries()
     {
-        var view = new InteractionIdsView();
+        var view = new FormatsView();
 
-        Assert.Equal(["app:meal", "app:drink"], DragDrop.GetDragOperation(view.SlotBorder)!.InteractionIds);
+        Assert.Equal(["app:meal", "app:drink"], DragDrop.GetDragOperation(view.SlotBorder)!.Formats);
     }
 
     [AvaloniaFact]
-    public void TheDragsDataHoldsThePayloadUnderEachIdAndTheDragInfoInOneItem()
+    public void TheDragsDataHoldsThePayloadUnderEachFormatAndTheDragInfoInOneItem()
     {
-        var drag = new ItemDragOperation { Payload = "A", InteractionIds = ["app:meals", "app:drinks", PlatformInteractionIds.Text] };
-        var drop = new RecordingDropOperation { InteractionIds = ["app:meals"] };
+        var drag = new ItemDragOperation { Payload = "A", Formats = ["app:meals", "app:drinks", PlatformFormats.Text] };
+        var drop = new RecordingDropOperation { AcceptedFormats = ["app:meals"] };
         IDataTransfer? data = null;
         drop.Probe = e => data ??= e.DataTransfer;
         var (window, source, target) = Slots(drag, drop);
@@ -645,36 +645,36 @@ public class EndToEndTests
 
         Assert.NotNull(data);
         Assert.Single(data.Items);
-        Assert.Equal("A", data.TryGetValue(DragDropIds.PayloadFormat("app:meals")));
-        Assert.Equal("A", data.TryGetValue(DragDropIds.PayloadFormat("app:drinks")));
-        Assert.Same(drop.LastDragInfo, data.TryGetValue(DragDropIds.DragMetadataFormat));
-        Assert.Equal("app:dragmetadata", DragDropIds.DragMetadataFormat.Identifier);
+        Assert.Equal("A", data.TryGetValue(DragDropFormats.PayloadDataFormat("app:meals")));
+        Assert.Equal("A", data.TryGetValue(DragDropFormats.PayloadDataFormat("app:drinks")));
+        Assert.Same(drop.LastDragInfo, data.TryGetValue(DragDropFormats.DragMetadataFormat));
+        Assert.Equal("app:dragmetadata", DragDropFormats.DragMetadataFormat.Identifier);
     }
 
     [AvaloniaFact]
     public void SeveralPayloadsTravelOneItemEachInOrderWithTheDragInfoOnTheFirst()
     {
-        var drag = new CollectionDragOperation { InteractionIds = ["app:meals", "app:drinks"] };
+        var drag = new CollectionDragOperation { Formats = ["app:meals", "app:drinks"] };
 
         IDataTransfer data = DragData.For(drag, ["A", "B", "C"]);
 
         Assert.Equal(3, data.Items.Count);
-        foreach (var id in drag.InteractionIds)
-            Assert.Equal(["A", "B", "C"], data.Items.Select(x => x.TryGetValue(DragDropIds.PayloadFormat(id))));
-        Assert.Equal(["A", "B", "C"], data.Items[0].TryGetValue(DragDropIds.DragMetadataFormat)?.Payloads);
-        Assert.All(data.Items.Skip(1), x => Assert.Null(x.TryGetValue(DragDropIds.DragMetadataFormat)));
+        foreach (var id in drag.Formats)
+            Assert.Equal(["A", "B", "C"], data.Items.Select(x => x.TryGetValue(DragDropFormats.PayloadDataFormat(id))));
+        Assert.Equal(["A", "B", "C"], data.Items[0].TryGetValue(DragDropFormats.DragMetadataFormat)?.Payloads);
+        Assert.All(data.Items.Skip(1), x => Assert.Null(x.TryGetValue(DragDropFormats.DragMetadataFormat)));
     }
 
     [AvaloniaFact]
-    public void TheTargetReadsThePayloadOfItsFirstIdThatHasOne()
+    public void TheTargetReadsThePayloadOfItsFirstAcceptedFormatThatHasOne()
     {
         var item = new DataTransferItem();
-        item.Set(DragDropIds.PayloadFormat("app:a"), "A");
-        item.Set(DragDropIds.PayloadFormat("app:b"), "B");
-        item.Set(DragDropIds.DragMetadataFormat, new DragInfo { DragOperation = new ItemDragOperation(), DragIds = ["app:a", "app:b"] });
+        item.Set(DragDropFormats.PayloadDataFormat("app:a"), "A");
+        item.Set(DragDropFormats.PayloadDataFormat("app:b"), "B");
+        item.Set(DragDropFormats.DragMetadataFormat, new DragInfo { DragOperation = new ItemDragOperation(), Formats = ["app:a", "app:b"] });
         var data = new DataTransfer();
         data.Add(item);
-        var drop = new ItemDropOperation { InteractionIds = ["app:missing", "app:b", "app:a"] };
+        var drop = new ItemDropOperation { AcceptedFormats = ["app:missing", "app:b", "app:a"] };
         var target = new Border { Background = Brushes.Blue, Width = 100, Height = 100 };
         DragDrop.SetDropOperation(target, drop);
         var window = TestWindow.Show(target);
@@ -687,19 +687,19 @@ public class EndToEndTests
     }
 
     [AvaloniaFact]
-    public void TheDragInfoDescribesTheDragWithACopyOfItsIds()
+    public void TheDragInfoDescribesTheDragWithACopyOfItsFormats()
     {
-        var drag = new ItemDragOperation { Payload = "A", InteractionIds = ["app:meals"] };
-        var drop = new RecordingDropOperation { InteractionIds = ["app:meals"] };
+        var drag = new ItemDragOperation { Payload = "A", Formats = ["app:meals"] };
+        var drop = new RecordingDropOperation { AcceptedFormats = ["app:meals"] };
         var (window, source, target) = Slots(drag, drop);
 
         window.MouseDrag(window.PointIn(source, new Point(30, 40)), window.PointIn(target));
-        drag.InteractionIds.Add("app:drinks");
+        drag.Formats.Add("app:drinks");
 
         var info = drop.LastDragInfo!;
         Assert.Same(drag, info.DragOperation);
         Assert.Equal(new Point(30, 40), info.DragOrigin);
-        Assert.Equal(["app:meals"], info.DragIds);
+        Assert.Equal(["app:meals"], info.Formats);
         Assert.NotNull(info.PointerId);
         Assert.Equal("A", info.Payload);
     }

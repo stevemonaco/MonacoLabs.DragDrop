@@ -44,12 +44,12 @@
                         <dd:DragDrop.DragOperation>
                             <cdd:FileDragOperation
                                 AllowedEffects="Copy"
-                                InteractionIds="platform:files"
+                                Formats="platform:files"
                                 SourceCollection="{Binding Files}"
                                 RemoveOnDropOutside="True" />
                         </dd:DragDrop.DragOperation>
                         <dd:DragDrop.DropOperation>
-                            <dd:CollectionDropOperation InteractionIds="platform:files" PayloadCommand="{Binding AddFilesCommand}" />
+                            <dd:CollectionDropOperation AcceptedFormats="platform:files" PayloadCommand="{Binding AddFilesCommand}" />
                         </dd:DragDrop.DropOperation>
                         <ListBox.ItemTemplate>
                             <DataTemplate x:DataType="vm:DroppedFileViewModel">
@@ -91,7 +91,7 @@
                         Classes="slot"
                         Classes.filled="{Binding Image, Converter={x:Static ObjectConverters.IsNotNull}}">
                         <dd:DragDrop.DropOperation>
-                            <cdd:ImageDropOperation InteractionIds="platform:files" PayloadCommand="{Binding SetImageCommand}">
+                            <cdd:ImageDropOperation AcceptedFormats="platform:files" PayloadCommand="{Binding SetImageCommand}">
                                 <cdd:ImageDropOperation.DropAdorner>
                                     <dd:DropHighlightAdorner Kind="Border" />
                                 </cdd:ImageDropOperation.DropAdorner>
@@ -143,13 +143,13 @@
                         <dd:DragDrop.DragOperation>
                             <dd:CollectionDragOperation
                                 AllowedEffects="Move,Copy"
-                                InteractionIds="app:snippet, platform:text"
+                                Formats="app:snippet, platform:text"
                                 SourceCollection="{Binding Snippets}"
                                 RemoveOnDropOutside="True" />
                         </dd:DragDrop.DragOperation>
                         <dd:DragDrop.DropOperation>
                             <dd:CollectionDropOperation
-                                InteractionIds="app:snippet, platform:text"
+                                AcceptedFormats="app:snippet, platform:text"
                                 PayloadCommand="{Binding AddSnippetsCommand}"
                                 TargetCollection="{Binding Snippets}" />
                         </dd:DragDrop.DropOperation>

@@ -9,7 +9,7 @@ using AvaDragDrop = Avalonia.Input.DragDrop;
 namespace MonacoLabs.DragDrop;
 
 /// <summary>
-/// Owns the source-side state of one drag: <c>:dragging</c> on the drag visual, <c>:dragactive</c> and a pseudo-class per interaction id on its window, the pointer-following
+/// Owns the source-side state of one drag: <c>:dragging</c> on the drag visual, <c>:dragactive</c> and a pseudo-class per format on its window, the pointer-following
 /// preview, and whether the drag was dropped on a part of the source's window that isn't a drop target.
 /// </summary>
 internal sealed class DragSession : IDisposable

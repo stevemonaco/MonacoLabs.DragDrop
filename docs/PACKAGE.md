@@ -4,7 +4,7 @@ MVVM-friendly drag and drop for Avalonia 12. You attach drag and drop operations
 
 - Single values (`ItemDragOperation` / `ItemDropOperation`), flat lists (`CollectionDragOperation` / `CollectionDropOperation`) and trees (`TreeDragOperation` / `TreeDropOperation`)
 - Multi-selection drags, insertion lines, drag previews, auto-scroll and hover-expand in trees
-- Interaction ids act as typed channels, so each target accepts only the drags meant for it
+- Formats decide which drags each target accepts: a drag offers its payloads in one or more formats, and a target takes only the formats it accepts
 - Files and text from and to other applications (`platform:files`, `platform:text`)
 - Custom validation by overriding `CanDrop`, with an error message shown on the target
 - Surfaces that draw their own content, such as a tilemap or a canvas (`SlotDragOperation` / `SlotDropOperation`, placement previews)
@@ -27,10 +27,10 @@ Move items between two lists, or reorder them within one:
 <UserControl xmlns:dd="https://github.com/stevemonaco/MonacoLabs.DragDrop" ...>
     <ListBox ItemsSource="{Binding Inbox}" SelectionMode="Multiple">
         <dd:DragDrop.DragOperation>
-            <dd:CollectionDragOperation InteractionIds="message" SourceCollection="{Binding Inbox}" />
+            <dd:CollectionDragOperation Formats="message" SourceCollection="{Binding Inbox}" />
         </dd:DragDrop.DragOperation>
         <dd:DragDrop.DropOperation>
-            <dd:CollectionDropOperation InteractionIds="message" TargetCollection="{Binding Inbox}" />
+            <dd:CollectionDropOperation AcceptedFormats="message" TargetCollection="{Binding Inbox}" />
         </dd:DragDrop.DropOperation>
     </ListBox>
 </UserControl>

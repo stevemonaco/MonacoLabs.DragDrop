@@ -29,7 +29,7 @@ public partial class DesktopPageViewModel : PageViewModel
     public DesktopPageViewModel()
     {
         Title = "Desktop";
-        Description = "Exchange files and text with other applications through the platform:files and platform:text interaction ids. "
+        Description = "Exchange files and text with other applications through the platform:files and platform:text formats. "
             + "Drops from other applications always copy, so the source never deletes its original.";
     }
 

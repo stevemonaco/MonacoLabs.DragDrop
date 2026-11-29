@@ -292,7 +292,7 @@ depends:
 - With `ItemOrder` `Sorted` no container is hovered (DD-COLLECTION-051), so `DropMode` has no effect and nothing is dropped onto.
 - A replace needs a changeable collection like any transfer (DD-COLLECTION-048), so a fixed-size list such as an array of slots is command-only, although its indexer could replace.
 - Swapping onto a null item (an empty slot) puts null in the original's place, which moves the item and leaves its slot empty.
-- `SwapOnDrop` puts the replaced item into the source without validating it against the source's interaction ids or `CanDrop`.
+- `SwapOnDrop` puts the replaced item into the source without validating it against the source's formats or `CanDrop`.
 - A pointer over the attached control but outside its items panel (its padding, a header in its template) hovers nothing and appends.
 - The scroll viewer is looked up when a hover starts and kept until it ends, so a control re-templated in the middle of a hover keeps scrolling the old viewer until the drag leaves.
 - DD-COLLECTION-047 covers only what runs inside the drop handler. A `PayloadCommand` that inserts after an `await`, or app code that inserts before the selected item at any other time, still hits the Avalonia bug it works around.

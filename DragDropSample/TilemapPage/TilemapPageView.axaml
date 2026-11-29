@@ -21,7 +21,7 @@
                 <TextBlock Classes="card-title" Text="Palette" />
                 <v:TileMapView HorizontalAlignment="Center" Map="{Binding Palette}">
                     <dd:DragDrop.DragOperation>
-                        <cdd:TileDragOperation AllowedEffects="Copy" InteractionIds="app:tile" />
+                        <cdd:TileDragOperation AllowedEffects="Copy" Formats="app:tile" />
                     </dd:DragDrop.DragOperation>
                 </v:TileMapView>
             </StackPanel>
@@ -35,12 +35,12 @@
                         <cdd:TileDragOperation
                             AllowedEffects="Move,Copy"
                             DraggedSlot="{Binding DraggedCell, Mode=OneWayToSource}"
-                            InteractionIds="app:tile"
+                            Formats="app:tile"
                             RemoveOnDropOutside="True"
                             SwapOnDrop="True" />
                     </dd:DragDrop.DragOperation>
                     <dd:DragDrop.DropOperation>
-                        <cdd:TileDropOperation InteractionIds="app:tile" />
+                        <cdd:TileDropOperation AcceptedFormats="app:tile" />
                     </dd:DragDrop.DropOperation>
                 </v:TileMapView>
             </StackPanel>

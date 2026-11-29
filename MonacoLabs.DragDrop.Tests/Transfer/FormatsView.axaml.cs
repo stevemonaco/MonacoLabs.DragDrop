@@ -2,9 +2,9 @@ using Avalonia.Controls;
 
 namespace MonacoLabs.DragDrop.Tests;
 
-public partial class InteractionIdsView : UserControl
+public partial class FormatsView : UserControl
 {
-    public InteractionIdsView()
+    public FormatsView()
     {
         InitializeComponent();
     }

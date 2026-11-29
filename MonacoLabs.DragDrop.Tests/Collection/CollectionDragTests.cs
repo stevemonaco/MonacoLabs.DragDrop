@@ -86,7 +86,7 @@ public class CollectionDragTests
         Assert.Equal(["a"], items);
 
         CollectionDragInfo Info(List<string>? collection) =>
-            new() { DragOperation = operation, DragIds = ["app:default"], Items = [new CollectionDragItem("b", collection, 1, null)] };
+            new() { DragOperation = operation, Formats = ["app:default"], Items = [new CollectionDragItem("b", collection, 1, null)] };
     }
 
     [AvaloniaFact]
@@ -98,7 +98,7 @@ public class CollectionDragTests
         var info = new CollectionDragInfo
         {
             DragOperation = operation,
-            DragIds = ["app:default"],
+            Formats = ["app:default"],
             Items = [new CollectionDragItem("b", readOnly, 1, null), new CollectionDragItem("d", fixedSize, 1, null)]
         };
         using var log = RecordingLogSink.Install();
@@ -119,7 +119,7 @@ public class CollectionDragTests
         var info = new CollectionDragInfo
         {
             DragOperation = operation,
-            DragIds = ["app:default"],
+            Formats = ["app:default"],
             Items = [new CollectionDragItem("b", first, 1, null), new CollectionDragItem("x", second, 0, null), new CollectionDragItem("d", first, 3, null)]
         };
 
@@ -140,7 +140,7 @@ public class CollectionDragTests
         var info = new CollectionDragInfo
         {
             DragOperation = operation,
-            DragIds = ["app:default"],
+            Formats = ["app:default"],
             Items = [new CollectionDragItem("d", items, 3, null), new CollectionDragItem("b", items, 1, null)]
         };
         items.InsertRange(0, ["d", "b"]);
@@ -179,7 +179,7 @@ public class CollectionDragTests
         var info = new CollectionDragInfo
         {
             DragOperation = operation,
-            DragIds = ["app:default"],
+            Formats = ["app:default"],
             Items = [new CollectionDragItem("b", readOnly, 1, null), new CollectionDragItem("d", fixedSize, 1, null)]
         };
 
@@ -193,7 +193,7 @@ public class CollectionDragTests
     {
         var items = new ObservableCollection<string> { "b", "a", "c" };
         var operation = new RemovalRecordingDragOperation();
-        var info = new CollectionDragInfo { DragOperation = operation, DragIds = ["app:default"], Items = [new CollectionDragItem("b", items, 0, null)] };
+        var info = new CollectionDragInfo { DragOperation = operation, Formats = ["app:default"], Items = [new CollectionDragItem("b", items, 0, null)] };
 
         operation.DropCompleted(DragDropEffects.Move, info,
             new CollectionDropInfo { HoveredControl = new Border(), DragEventArgs = null!, TargetCollection = items, TargetIndex = 0, MovedWithinCollection = true });
@@ -212,7 +212,7 @@ public class CollectionDragTests
         var info = new CollectionDragInfo
         {
             DragOperation = operation,
-            DragIds = ["app:default"],
+            Formats = ["app:default"],
             Items = [new CollectionDragItem("b", items, 1, null), new CollectionDragItem("d", items, 3, null)]
         };
 

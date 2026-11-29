@@ -731,11 +731,11 @@ public class DragGestureTests
     [AvaloniaFact]
     public void PlatformTextIsAStringPayloadOrThePayloadsText()
     {
-        var operation = new ItemDragOperation { InteractionIds = [PlatformInteractionIds.Text] };
+        var operation = new ItemDragOperation { Formats = [PlatformFormats.Text] };
 
         Assert.Equal("hello", ((IDataTransfer)DragData.For(operation, "hello")).TryGetText());
         Assert.Equal("42", ((IDataTransfer)DragData.For(operation, 42)).TryGetText());
-        Assert.Equal("custom", ((IDataTransfer)DragData.For(new CustomTextDragOperation { InteractionIds = [PlatformInteractionIds.Text] }, 42)).TryGetText());
+        Assert.Equal("custom", ((IDataTransfer)DragData.For(new CustomTextDragOperation { Formats = [PlatformFormats.Text] }, 42)).TryGetText());
     }
 
     [AvaloniaFact]
@@ -743,7 +743,7 @@ public class DragGestureTests
     {
         var window = TestWindow.Show(new Border());
         var file = await TestFiles.CreateAsync(window, "a.txt");
-        var operation = new ItemDragOperation { InteractionIds = [PlatformInteractionIds.Files] };
+        var operation = new ItemDragOperation { Formats = [PlatformFormats.Files] };
 
         Assert.Equal([file], ((IDataTransfer)DragData.For(operation, file)).TryGetFiles());
         Assert.Null(((IDataTransfer)DragData.For(operation, "a.txt")).TryGetFiles());
@@ -752,7 +752,7 @@ public class DragGestureTests
     [AvaloniaFact]
     public void SeveralPayloadsOfferTheirTextsJoinedByNewlinesOnce()
     {
-        var operation = new CollectionDragOperation { InteractionIds = [PlatformInteractionIds.Text] };
+        var operation = new CollectionDragOperation { Formats = [PlatformFormats.Text] };
 
         IDataTransfer data = DragData.For(operation, ["hello", 42]);
 
@@ -766,7 +766,7 @@ public class DragGestureTests
         var window = TestWindow.Show(new Border());
         var first = await TestFiles.CreateAsync(window, "a.txt");
         var second = await TestFiles.CreateAsync(window, "b.txt");
-        var operation = new CollectionDragOperation { InteractionIds = [PlatformInteractionIds.Files] };
+        var operation = new CollectionDragOperation { Formats = [PlatformFormats.Files] };
 
         IDataTransfer data = DragData.For(operation, [first, second]);
 

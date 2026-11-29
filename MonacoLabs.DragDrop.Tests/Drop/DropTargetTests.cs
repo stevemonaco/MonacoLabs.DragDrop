@@ -88,11 +88,11 @@ public class DropTargetTests
     }
 
     [AvaloniaFact]
-    public void ADragCarryingOneOfTheTargetsIdsIsMeantForIt()
+    public void ADragCarryingOneOfTheTargetsAcceptedFormatsIsMeantForIt()
     {
-        var operation = new ItemDropOperation { InteractionIds = ["meals", "drinks"] };
+        var operation = new ItemDropOperation { AcceptedFormats = ["meals", "drinks"] };
         var (window, target) = Show(operation);
-        using var drag = window.SimulateDrag(DragData.For(new ItemDragOperation { InteractionIds = ["snacks", "drinks"] }, "A"));
+        using var drag = window.SimulateDrag(DragData.For(new ItemDragOperation { Formats = ["snacks", "drinks"] }, "A"));
 
         Assert.Equal(DragDropEffects.Move, drag.Enter(window.PointIn(target)));
         Assert.Equal(DragDropEffects.Move, drag.Drop(window.PointIn(target)));
@@ -101,11 +101,11 @@ public class DropTargetTests
     }
 
     [AvaloniaFact]
-    public void ADragWithoutAnyOfTheTargetsIdsIsNotMeantForIt()
+    public void ADragWithoutAnyOfTheTargetsAcceptedFormatsIsNotMeantForIt()
     {
-        var operation = new RejectingDropOperation { InteractionIds = ["meals"] };
+        var operation = new RejectingDropOperation { AcceptedFormats = ["meals"] };
         var (window, target) = Show(operation);
-        using var drag = window.SimulateDrag(DragData.For(new ItemDragOperation { InteractionIds = ["drinks"] }, "A"));
+        using var drag = window.SimulateDrag(DragData.For(new ItemDragOperation { Formats = ["drinks"] }, "A"));
 
         Assert.Equal(DragDropEffects.None, drag.Enter(window.PointIn(target)));
         Assert.False(operation.DropAdorner!.IsAttached);
@@ -392,11 +392,11 @@ public class DropTargetTests
     }
 
     [AvaloniaFact]
-    public void TryGetFilesAndTryGetTextNeedTheirIdAndTheirData()
+    public void TryGetFilesAndTryGetTextNeedTheirFormatAndTheirData()
     {
-        var operation = new ProbingDropOperation { InteractionIds = [DragDropIds.DefaultOperation, PlatformInteractionIds.Files] };
+        var operation = new ProbingDropOperation { AcceptedFormats = [DragDropFormats.Default, PlatformFormats.Files] };
         var (window, target) = Show(operation);
-        using var drag = window.SimulateDrag(DragData.For(new ItemDragOperation { InteractionIds = [DragDropIds.DefaultOperation, PlatformInteractionIds.Text] }, "A"));
+        using var drag = window.SimulateDrag(DragData.For(new ItemDragOperation { Formats = [DragDropFormats.Default, PlatformFormats.Text] }, "A"));
 
         drag.Enter(window.PointIn(target));
 
@@ -407,7 +407,7 @@ public class DropTargetTests
     [AvaloniaFact]
     public async Task TryGetFilesAndTryGetTextSucceedWithTheirIdAndTheirData()
     {
-        var operation = new ProbingDropOperation { InteractionIds = [PlatformInteractionIds.Files, PlatformInteractionIds.Text] };
+        var operation = new ProbingDropOperation { AcceptedFormats = [PlatformFormats.Files, PlatformFormats.Text] };
         var (window, target) = Show(operation);
         var item = new DataTransferItem();
         item.SetFile(await TestFiles.CreateAsync(window, "a.txt"));
@@ -581,7 +581,7 @@ public class DropTargetTests
         drag.Enter(window.PointIn(target));
         Assert.True(operation.DropAdorner!.IsAttached);
 
-        using var other = window.SimulateDrag(DragData.For(new ItemDragOperation { InteractionIds = ["other"] }, "A"));
+        using var other = window.SimulateDrag(DragData.For(new ItemDragOperation { Formats = ["other"] }, "A"));
         Assert.Equal(DragDropEffects.None, other.Over(window.PointIn(target)));
 
         Assert.DoesNotContain(":dropover", target.Classes);
@@ -811,7 +811,7 @@ public class DropTargetTests
     public void TargetsTheDragIsMeantForAreAvailable()
     {
         var scene = AvailabilityScene.Show();
-        var rejecting = new RejectingDropOperation { InteractionIds = ["a"], Message = "no" };
+        var rejecting = new RejectingDropOperation { AcceptedFormats = ["a"], Message = "no" };
         var rejectingTarget = scene.AddTarget(rejecting);
 
         using var drag = HeldMouseDrag.Start(scene.Window, scene.Window.PointIn(scene.Source), scene.Window.PointIn(scene.Matching));
@@ -822,7 +822,7 @@ public class DropTargetTests
     }
 
     [AvaloniaFact]
-    public void TargetsWithoutAMatchingIdAreNotAvailable()
+    public void TargetsWithoutAMatchingFormatAreNotAvailable()
     {
         var scene = AvailabilityScene.Show();
 
@@ -836,7 +836,7 @@ public class DropTargetTests
     public void TheSourceIsNotAvailableForItsOwnSingleValueDrag()
     {
         var scene = AvailabilityScene.Show();
-        DragDrop.SetDropOperation(scene.Source, new ItemDropOperation { InteractionIds = ["a"] });
+        DragDrop.SetDropOperation(scene.Source, new ItemDropOperation { AcceptedFormats = ["a"] });
 
         using var drag = HeldMouseDrag.Start(scene.Window, scene.Window.PointIn(scene.Source), scene.Window.PointIn(scene.Matching));
 
@@ -849,7 +849,7 @@ public class DropTargetTests
     public void AvailabilityEndsWithTheDragAndOnDetach()
     {
         var scene = AvailabilityScene.Show();
-        var detached = scene.AddTarget(new ItemDropOperation { InteractionIds = ["a"] });
+        var detached = scene.AddTarget(new ItemDropOperation { AcceptedFormats = ["a"] });
 
         using (var drag = HeldMouseDrag.Start(scene.Window, scene.Window.PointIn(scene.Source), scene.Window.PointIn(scene.Matching)))
         {
@@ -871,7 +871,7 @@ public class DropTargetTests
 
         scene.Window.MouseDrag(scene.Window.PointIn(scene.Source), scene.Window.PointIn(scene.Matching));
         DragDrop.SetDropOperation(throwing, null);
-        var late = scene.AddTarget(new ItemDropOperation { InteractionIds = ["a"] });
+        var late = scene.AddTarget(new ItemDropOperation { AcceptedFormats = ["a"] });
 
         Assert.DoesNotContain(":dropavailable", scene.Matching.Classes);
         Assert.DoesNotContain(":dropavailable", late.Classes);
@@ -883,7 +883,7 @@ public class DropTargetTests
         var scene = AvailabilityScene.Show();
 
         using var drag = HeldMouseDrag.Start(scene.Window, scene.Window.PointIn(scene.Source), scene.Window.PointIn(scene.Matching));
-        var late = scene.AddTarget(new ItemDropOperation { InteractionIds = ["a"] });
+        var late = scene.AddTarget(new ItemDropOperation { AcceptedFormats = ["a"] });
 
         Assert.Contains(":dropavailable", late.Classes);
         drag.Cancel();
@@ -893,7 +893,7 @@ public class DropTargetTests
     public void AHiddenTargetCanShowItselfThroughAvailabilityAndTakeTheDrop()
     {
         var scene = AvailabilityScene.Show();
-        var operation = new ItemDropOperation { InteractionIds = ["a"] };
+        var operation = new ItemDropOperation { AcceptedFormats = ["a"] };
         var hidden = scene.AddTarget(operation);
         hidden.Background = Brushes.Yellow;
         hidden.Styles.Add(new Style(x => x.OfType<Border>()) { Setters = { new Setter(Visual.IsVisibleProperty, false) } });
@@ -916,7 +916,7 @@ public class DropTargetTests
     {
         var scene = AvailabilityScene.Show();
         var elsewhere = new Border { Width = 50, Height = 50 };
-        DragDrop.SetDropOperation(elsewhere, new ItemDropOperation { InteractionIds = ["a"] });
+        DragDrop.SetDropOperation(elsewhere, new ItemDropOperation { AcceptedFormats = ["a"] });
         var otherWindow = TestWindow.Show(elsewhere);
 
         using (var drag = HeldMouseDrag.Start(scene.Window, scene.Window.PointIn(scene.Source), scene.Window.PointIn(scene.Matching)))
@@ -934,11 +934,11 @@ public class DropTargetTests
         public static AvailabilityScene Show()
         {
             var source = new Border { Background = Brushes.Red, Width = 60, Height = 60 };
-            DragDrop.SetDragOperation(source, new ItemDragOperation { InteractionIds = ["a"], Payload = "A" });
+            DragDrop.SetDragOperation(source, new ItemDragOperation { Formats = ["a"], Payload = "A" });
             var matching = new Border { Background = Brushes.Blue, Width = 60, Height = 60 };
-            DragDrop.SetDropOperation(matching, new ItemDropOperation { InteractionIds = ["a"] });
+            DragDrop.SetDropOperation(matching, new ItemDropOperation { AcceptedFormats = ["a"] });
             var other = new Border { Background = Brushes.Green, Width = 60, Height = 60 };
-            DragDrop.SetDropOperation(other, new ItemDropOperation { InteractionIds = ["b"] });
+            DragDrop.SetDropOperation(other, new ItemDropOperation { AcceptedFormats = ["b"] });
             var panel = new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, Spacing = 20, Children = { source, matching, other } };
             return new AvailabilityScene(TestWindow.Show(panel), panel, source, matching, other);
         }
@@ -1022,7 +1022,7 @@ public class DropTargetTests
 
             public object? TryGetRaw(DataFormat format)
             {
-                if (!Equals(format, DragDropIds.DragMetadataFormat))
+                if (!Equals(format, DragDropFormats.DragMetadataFormat))
                     owner.PayloadReads++;
                 return inner.TryGetRaw(format);
             }

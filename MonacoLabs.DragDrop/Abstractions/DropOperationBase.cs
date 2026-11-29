@@ -25,7 +25,7 @@ public abstract partial class DropOperationBase : AvaloniaObject, IDropOperation
     private DragEventArgs? _hoverEventArgs; // The latest event of the drag hovering this target; null when none is
 
     /// <inheritdoc/>
-    public IList<string> InteractionIds { get; set; } = [DragDropIds.DefaultOperation];
+    public IList<string> AcceptedFormats { get; set; } = [DragDropFormats.Default];
 
     /// <summary>
     /// Whether the drag event handlers also receive events that are already handled. Can only be set while the operation is detached.
@@ -386,7 +386,7 @@ public abstract partial class DropOperationBase : AvaloniaObject, IDropOperation
     }
 
     /// <summary>
-    /// Checks whether the drag is meant for this target at all: it carries one of <see cref="InteractionIds"/>, carries one payload unless
+    /// Checks whether the drag is meant for this target at all: it carries one of <see cref="AcceptedFormats"/>, carries one payload unless
     /// <see cref="AcceptsMultiplePayloads"/>, and, unless <see cref="AllowsSelfDrop"/>, didn't start from <see cref="AttachedControl"/>.
     /// Drags that fail this get no adorner.
     /// </summary>
@@ -450,18 +450,18 @@ public abstract partial class DropOperationBase : AvaloniaObject, IDropOperation
     protected virtual bool CanDrop(DragEventArgs e) => CanGetPayload(e);
 
     /// <summary>
-    /// Checks if the drag carries data for any of <see cref="InteractionIds"/>, either as an in-process payload or as platform data.
+    /// Checks if the drag carries data for any of <see cref="AcceptedFormats"/>, either as an in-process payload or as platform data.
     /// </summary>
     protected virtual bool CanGetPayload(DragEventArgs e)
     {
-        return InteractionIds.Any(x => e.DataTransfer.Contains(DragDropIds.FormatFor(x)));
+        return AcceptedFormats.Any(x => e.DataTransfer.Contains(DragDropFormats.DataFormatFor(x)));
     }
 
     /// <summary>
-    /// Checks if the drag carries an in-process payload for any of <see cref="InteractionIds"/>. False means a platform drop.
+    /// Checks if the drag carries an in-process payload for any of <see cref="AcceptedFormats"/>. False means a platform drop.
     /// </summary>
     protected bool HasInProcessPayload(DragEventArgs e) =>
-        InteractionIds.Any(x => !DragDropIds.IsPlatform(x) && e.DataTransfer.Contains(DragDropIds.PayloadFormat(x)));
+        AcceptedFormats.Any(x => !DragDropFormats.IsPlatform(x) && e.DataTransfer.Contains(DragDropFormats.PayloadDataFormat(x)));
 
     /// <summary>
     /// Tries to get the first in-process payload of the drag (see <see cref="TryGetPayloads"/>). Succeeds when it is a <typeparamref name="TPayload"/>.
@@ -480,15 +480,15 @@ public abstract partial class DropOperationBase : AvaloniaObject, IDropOperation
     }
 
     /// <summary>
-    /// Tries to get every in-process payload of the drag, in order, from the first of <see cref="InteractionIds"/> that carries any.
+    /// Tries to get every in-process payload of the drag, in order, from the first of <see cref="AcceptedFormats"/> that carries any.
     /// Succeeds only when each is a <typeparamref name="TPayload"/>. Overriding this transforms the payloads a drop transfers. The values are read
     /// from the drag's data once per drag; the type check runs on every call.
     /// </summary>
     protected virtual bool TryGetPayloads<TPayload>(DragEventArgs e, [MaybeNullWhen(false)] out IReadOnlyList<TPayload> payloads)
         where TPayload : class
     {
-        var values = InteractionIds
-            .Where(x => !DragDropIds.IsPlatform(x))
+        var values = AcceptedFormats
+            .Where(x => !DragDropFormats.IsPlatform(x))
             .Select(x => PayloadReads.TryGetValues(e.DataTransfer, x))
             .FirstOrDefault(x => x is not null && x.Any(v => v is not null));
 
@@ -503,20 +503,20 @@ public abstract partial class DropOperationBase : AvaloniaObject, IDropOperation
     }
 
     /// <summary>
-    /// Tries to get dropped files and folders when <see cref="PlatformInteractionIds.Files"/> is in <see cref="InteractionIds"/>.
+    /// Tries to get dropped files and folders when <see cref="PlatformFormats.Files"/> is in <see cref="AcceptedFormats"/>.
     /// </summary>
     protected bool TryGetFiles(DragEventArgs e, [MaybeNullWhen(false)] out IReadOnlyList<IStorageItem> files)
     {
-        files = InteractionIds.Contains(PlatformInteractionIds.Files) ? e.DataTransfer.TryGetFiles() : null;
+        files = AcceptedFormats.Contains(PlatformFormats.Files) ? e.DataTransfer.TryGetFiles() : null;
         return files is { Count: > 0 };
     }
 
     /// <summary>
-    /// Tries to get dropped text when <see cref="PlatformInteractionIds.Text"/> is in <see cref="InteractionIds"/>.
+    /// Tries to get dropped text when <see cref="PlatformFormats.Text"/> is in <see cref="AcceptedFormats"/>.
     /// </summary>
     protected bool TryGetText(DragEventArgs e, [MaybeNullWhen(false)] out string text)
     {
-        text = InteractionIds.Contains(PlatformInteractionIds.Text) ? e.DataTransfer.TryGetText() : null;
+        text = AcceptedFormats.Contains(PlatformFormats.Text) ? e.DataTransfer.TryGetText() : null;
         return text is not null;
     }
 
@@ -544,7 +544,7 @@ public abstract partial class DropOperationBase : AvaloniaObject, IDropOperation
     protected bool TryGetDragInfo<TDragMetadata>(DragEventArgs e, [MaybeNullWhen(false)] out TDragMetadata dragMetadata)
         where TDragMetadata : DragInfo
     {
-        if (e.DataTransfer.TryGetValue(DragDropIds.DragMetadataFormat) is TDragMetadata metadata)
+        if (e.DataTransfer.TryGetValue(DragDropFormats.DragMetadataFormat) is TDragMetadata metadata)
         {
             dragMetadata = metadata;
             return true;

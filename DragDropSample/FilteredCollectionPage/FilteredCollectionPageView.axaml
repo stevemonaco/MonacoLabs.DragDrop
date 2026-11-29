@@ -62,12 +62,12 @@
                         <dd:DragDrop.DragOperation>
                             <dd:CollectionDragOperation
                                 AllowedEffects="Move,Copy"
-                                InteractionIds="app:task"
+                                Formats="app:task"
                                 SourceCollection="{Binding Backlog}" />
                         </dd:DragDrop.DragOperation>
                         <dd:DragDrop.DropOperation>
                             <cdd:TaskDropOperation
-                                InteractionIds="app:task"
+                                AcceptedFormats="app:task"
                                 ItemOrder="{Binding BacklogOrder}"
                                 TargetCollection="{Binding Backlog}" />
                         </dd:DragDrop.DropOperation>
@@ -121,11 +121,11 @@
                     <dd:DragDrop.DragOperation>
                         <dd:CollectionDragOperation
                             AllowedEffects="Move,Copy"
-                            InteractionIds="app:task"
+                            Formats="app:task"
                             SourceCollection="{Binding Sprint}" />
                     </dd:DragDrop.DragOperation>
                     <dd:DragDrop.DropOperation>
-                        <cdd:TaskDropOperation InteractionIds="app:task" TargetCollection="{Binding Sprint}" />
+                        <cdd:TaskDropOperation AcceptedFormats="app:task" TargetCollection="{Binding Sprint}" />
                     </dd:DragDrop.DropOperation>
                 </ListBox>
             </Grid>

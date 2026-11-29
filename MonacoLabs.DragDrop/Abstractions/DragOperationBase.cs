@@ -27,11 +27,11 @@ public abstract partial class DragOperationBase : AvaloniaObject, IDragOperation
     private (DragDropEffects Effect, bool DroppedOutside) _dragResult;
 
     /// <summary>
-    /// Channels the drag advertises. A drop target accepts the drag only when it shares one of them. While the drag runs, the source's window
-    /// has <c>:drag-</c> plus each id, with every character other than a letter, digit, <c>-</c> or <c>_</c> as <c>-</c>
+    /// Formats the drag offers its payloads in. A drop target takes the drag only when it accepts one of them. While the drag runs, the source's
+    /// window has <c>:drag-</c> plus each format, with every character other than a letter, digit, <c>-</c> or <c>_</c> as <c>-</c>
     /// (<c>app:message</c> gives <c>:drag-app-message</c>).
     /// </summary>
-    public IList<string> InteractionIds { get; set; } = [DragDropIds.DefaultOperation];
+    public IList<string> Formats { get; set; } = [DragDropFormats.Default];
 
     /// <summary>
     /// Routing strategy of the pointer handlers. Can only be set while the operation is detached.
@@ -352,14 +352,14 @@ public abstract partial class DragOperationBase : AvaloniaObject, IDragOperation
     private protected virtual IDisposable? BeginDragging(DragInfo dragInfo) => null;
 
     /// <summary>
-    /// Resolves the text offered to other applications when <see cref="PlatformInteractionIds.Text"/> is in <see cref="InteractionIds"/>.
+    /// Resolves the text offered to other applications when <see cref="PlatformFormats.Text"/> is in <see cref="Formats"/>.
     /// By default, each payload's text (the payload itself when it is a string, otherwise its <c>ToString()</c>), joined by newlines.
     /// </summary>
     protected virtual string? ResolvePlatformText(IReadOnlyList<object> payloads) =>
         string.Join(Environment.NewLine, payloads.Select(x => x as string ?? x.ToString()));
 
     /// <summary>
-    /// Resolves the file or folder offered to other applications when <see cref="PlatformInteractionIds.Files"/> is in <see cref="InteractionIds"/>.
+    /// Resolves the file or folder offered to other applications when <see cref="PlatformFormats.Files"/> is in <see cref="Formats"/>.
     /// </summary>
     protected virtual IStorageItem? ResolvePlatformFile(object payload) => payload as IStorageItem;
 
@@ -373,7 +373,7 @@ public abstract partial class DragOperationBase : AvaloniaObject, IDragOperation
         dragInfo.GrabOffset = ResolveGrabOffset(triggerEvent, dragInfo, dragVisual);
         var preview = ShowDragPreview ? CreateDragPreview(dragInfo, dragVisual, dragInfo.GrabOffset) : null;
         using var session = new DragSession(TopLevel.GetTopLevel(AttachedControl), dragVisual, dragVisual ?? AttachedControl, preview, RemoveOnDropOutside,
-            [.. InteractionIds.Select(DragDropIds.WindowPseudoClass).Distinct()]);
+            [.. Formats.Select(DragDropFormats.WindowPseudoClass).Distinct()]);
         using var availability = DropTargetRegistry.BeginDrag(data, AllowedEffects);
         DragDropEffects effect;
         using (BeginDragging(dragInfo))
@@ -405,26 +405,26 @@ public abstract partial class DragOperationBase : AvaloniaObject, IDragOperation
     {
         var payload = dragInfo.Payloads[index];
         var item = new DataTransferItem();
-        foreach (var id in InteractionIds)
+        foreach (var format in Formats)
         {
-            if (id == PlatformInteractionIds.Text)
+            if (format == PlatformFormats.Text)
             {
                 if (index == 0 && ResolvePlatformText(dragInfo.Payloads) is { } text)
                     item.SetText(text);
             }
-            else if (id == PlatformInteractionIds.Files)
+            else if (format == PlatformFormats.Files)
             {
                 if (ResolvePlatformFile(payload) is { } file)
                     item.SetFile(file);
             }
             else
             {
-                item.Set(DragDropIds.PayloadFormat(id), payload);
+                item.Set(DragDropFormats.PayloadDataFormat(format), payload);
             }
         }
 
         if (index == 0)
-            item.Set(DragDropIds.DragMetadataFormat, dragInfo);
+            item.Set(DragDropFormats.DragMetadataFormat, dragInfo);
 
         return item;
     }
@@ -438,7 +438,7 @@ public abstract partial class DragOperationBase : AvaloniaObject, IDragOperation
         {
             DragOperation = this,
             DragOrigin = origin,
-            DragIds = InteractionIds.ToList(),
+            Formats = Formats.ToList(),
             PointerId = e.Pointer.Id
         };
     }

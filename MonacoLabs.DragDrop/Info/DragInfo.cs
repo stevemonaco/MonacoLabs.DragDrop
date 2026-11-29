@@ -25,9 +25,9 @@ public class DragInfo
     public Point GrabOffset { get; internal set; }
 
     /// <summary>
-    /// Ids specified by the DragOperation
+    /// A copy of the drag operation's <see cref="Abstractions.IDragOperation.Formats"/> when the drag started.
     /// </summary>
-    public required IList<string> DragIds { get; init; }
+    public required IList<string> Formats { get; init; }
 
     /// <summary>
     /// Id associated with the pointer that started the drag operation
