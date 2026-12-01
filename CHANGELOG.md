@@ -6,7 +6,7 @@ All notable changes to the MonacoLabs.DragDrop package are recorded here. The fo
 
 ## [Unreleased]
 
-## [0.7.0-preview1] - 2026-11-29
+## [0.7.0-preview1] - 2026-12-01
 
 The first public preview, for .NET 10 and Avalonia 12.2. The API may change before 1.0; the
 [guide](https://github.com/stevemonaco/MonacoLabs.DragDrop/blob/main/GUIDE.md) covers all of it.
@@ -39,7 +39,7 @@ The first public preview, for .NET 10 and Avalonia 12.2. The API may change befo
 ### Platforms
 
 - Trim- and NativeAOT-compatible (`IsAotCompatible`), checked by real drags compiled with NativeAOT in CI.
-- Tested on Windows. The sample also builds for the browser through Avalonia's in-process drag; Linux and macOS haven't been checked with real drags.
+- Tested on Windows, and in the browser through Avalonia's in-process drag; Linux and macOS haven't been checked with real drags.
 
 [Unreleased]: https://github.com/stevemonaco/MonacoLabs.DragDrop/compare/v0.7.0-preview1...HEAD
 [0.7.0-preview1]: https://github.com/stevemonaco/MonacoLabs.DragDrop/releases/tag/v0.7.0-preview1

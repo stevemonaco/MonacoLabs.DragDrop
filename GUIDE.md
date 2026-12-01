@@ -1572,7 +1572,7 @@ specs cites its tests or the manual check that covers it.
 | **Windows** | The development target. Real drags are exercised by hand in the sample; the specs' manual checks cover drags to and from Explorer, text into Notepad and browsers, and 100% and 150% scaling. |
 | **Linux** | The headless test suite runs on Linux in CI, but real drags haven't been checked on Linux. |
 | **macOS** | Never run. The Option copy modifier follows the platform convention but is untested on a Mac. |
-| **Browser** (WebAssembly) | Avalonia's browser backend has no platform drag, so drags run on its in-process drag, the same path the headless tests drive. The sample builds and publishes for the browser; drags in a real browser and file or text exchange with the page haven't been checked yet. |
+| **Browser** (WebAssembly) | Avalonia's browser backend has no platform drag, so drags run on its in-process drag, the same path the headless tests drive. The sample's drags have been checked by hand in a browser; file or text exchange with the page hasn't been checked yet. |
 
 **Trimming and NativeAOT.** The package is marked `IsAotCompatible` and raises no trim or AOT warnings. Two internal
 lookups use reflection with a fallback: a reorder calls a collection's public `Move(int, int)` when reflection can see it,
