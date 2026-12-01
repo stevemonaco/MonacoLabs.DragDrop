@@ -23,7 +23,14 @@
                                 <TextBlock Text="{Binding Files.Count}" />
                             </Border>
                         </StackPanel>
-                        <TextBlock Classes="subtle" Text="Drop files or folders from your file manager. Drag one back out to copy it, or drop it on empty space to remove it from the list." />
+                        <TextBlock
+                            Classes="subtle"
+                            IsVisible="{Binding !IsBrowser}"
+                            Text="Drop files or folders from your file manager. Drag one back out to copy it, or drop it on empty space to remove it from the list." />
+                        <TextBlock
+                            Classes="subtle"
+                            IsVisible="{Binding IsBrowser}"
+                            Text="Drop files from your file manager. Drop one on empty space to remove it from the list." />
                     </StackPanel>
                     <Button
                         Grid.Column="1"
@@ -134,7 +141,14 @@
                 <Grid RowDefinitions="Auto,*" RowSpacing="12">
                     <StackPanel Spacing="2">
                         <TextBlock Classes="card-title" Text="Snippets" />
-                        <TextBlock Classes="subtle" Text="Drop text from a browser or editor. Drag a snippet into another app to copy its text, or within the list to reorder it. Drop it on empty space to remove it." />
+                        <TextBlock
+                            Classes="subtle"
+                            IsVisible="{Binding !IsBrowser}"
+                            Text="Drop text from a browser or editor. Drag a snippet into another app to copy its text, or within the list to reorder it. Drop it on empty space to remove it." />
+                        <TextBlock
+                            Classes="subtle"
+                            IsVisible="{Binding IsBrowser}"
+                            Text="Drag a snippet within the list to reorder it, or drop it on empty space to remove it. Dropped text arrives empty in Avalonia 12.2's browser backend, so it adds nothing." />
                     </StackPanel>
                     <ListBox
                         Grid.Row="1"

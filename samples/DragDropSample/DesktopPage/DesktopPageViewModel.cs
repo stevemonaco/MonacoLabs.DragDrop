@@ -3,7 +3,9 @@ using Avalonia.Platform.Storage;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MonacoLabs.DragDrop;
+using System;
 using System.Collections.ObjectModel;
+using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -26,11 +28,16 @@ public partial class DesktopPageViewModel : PageViewModel
     [ObservableProperty]
     public partial string? ImageName { get; set; }
 
+    public bool IsBrowser { get; } = OperatingSystem.IsBrowser();
+
     public DesktopPageViewModel()
     {
         Title = "Desktop";
-        Description = "Exchange files and text with other applications through the platform:files and platform:text formats. "
-            + "Drops from other applications always copy, so the source never deletes its original.";
+        Description = IsBrowser
+            ? "Take files and text dropped from other applications through the platform:files and platform:text formats. "
+                + "In the browser, Avalonia has no platform drag, so nothing dragged here leaves the page, and dropped text arrives empty in Avalonia 12.2."
+            : "Exchange files and text with other applications through the platform:files and platform:text formats. "
+                + "Drops from other applications always copy, so the source never deletes its original.";
     }
 
     [RelayCommand]
@@ -60,9 +67,13 @@ public partial class DesktopPageViewModel : PageViewModel
         if (args.Items.FirstOrDefault() is not IStorageFile file)
             return;
 
+        // Browser file streams only read asynchronously, and Bitmap reads synchronously
         await using var stream = await file.OpenReadAsync();
+        using var memory = new MemoryStream();
+        await stream.CopyToAsync(memory);
+        memory.Position = 0;
         var previous = Image;
-        Image = new Bitmap(stream);
+        Image = new Bitmap(memory);
         ImageName = file.Name;
         previous?.Dispose();
     }
@@ -83,8 +94,9 @@ public partial class DesktopPageViewModel : PageViewModel
         if (!args.IsPlatformDrop)
             return;
 
+        // Avalonia 12.2's browser backend reads dropped text as an empty string
         var index = args.Location?.Index ?? Snippets.Count;
-        foreach (var text in args.Items.OfType<string>())
-            Snippets.Insert(index++, text.Trim());
+        foreach (var text in args.Items.OfType<string>().Select(x => x.Trim()).Where(x => x.Length > 0))
+            Snippets.Insert(index++, text);
     }
 }

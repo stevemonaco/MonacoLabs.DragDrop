@@ -21,7 +21,7 @@ public class CanvasDropOperation : DropOperationBase
 
     protected override bool CanDrop(DragEventArgs e)
     {
-        if (HasInProcessPayload(e))
+        if (HasInProcessPayload(e) || IsPlatformDataPending(e))
             return base.CanDrop(e);
 
         if (!TryGetFiles(e, out var files))

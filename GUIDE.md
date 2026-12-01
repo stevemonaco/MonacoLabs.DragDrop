@@ -1004,6 +1004,7 @@ subclass's `CanDrop` forgets to call the base. Calling `base.CanDrop(e)` in an o
 | `TryGetFiles(e, out ...)`, `TryGetText(e, out ...)` | Platform files or text, when the matching platform format is accepted |
 | `TryGetPlatformItems(e, out ...)` | The files, else the text, as `DropEventArgs.Items` would hold them |
 | `HasInProcessPayload(e)` | False when the drop would be a platform drop |
+| `IsPlatformDataPending(e)` | True while a hover offers accepted platform data that can't be read until the drop (browsers) |
 | `DropLocation`, `HoveredOffset`, `HoveredContainer` | Collection and tree targets: where the payloads would land |
 | `HoveredSlot` | Slot targets: the slot under the pointer |
 | `IsDropValid` | The latest validation result, for notifications |
@@ -1126,6 +1127,10 @@ accepting only `platform:text`. A platform drop:
   string (files win when a target accepts both and the drag carries both);
 - is valid only while that command can execute, since it does nothing else, and always reports Copy or Link.
 
+Browsers show a drag's formats while it hovers but hide its data until the drop. While the files or text a target accepts
+can't be read yet (`IsPlatformDataPending`), the hover is valid when `PayloadCommand` is set; the drop reads the data and
+runs the full check, and reports None if the data still can't be read or the command can't execute it.
+
 ```xml
 <ListBox ItemsSource="{Binding Files}" SelectionMode="Multiple">
     <dd:DragDrop.DragOperation>
@@ -1155,13 +1160,17 @@ private async Task AddFiles(DropEventArgs args)
 ```
 
 `DropLocation` falls back to `ItemsSource`, so the command gets an insertion index without a `TargetCollection`. In
-`CanDrop`, read platform data with `TryGetFiles` and `TryGetText`, as the sample's image well does:
+`CanDrop`, read platform data with `TryGetFiles` and `TryGetText`, and accept a pending drag so it can be dropped in a
+browser, as the sample's image well does:
 
 ```csharp
 public class ImageDropOperation : ItemDropOperation
 {
     protected override bool CanDrop(DragEventArgs e)
     {
+        if (IsPlatformDataPending(e))
+            return true;
+
         if (!TryGetFiles(e, out var files))
             return false;
 
@@ -1572,7 +1581,7 @@ specs cites its tests or the manual check that covers it.
 | **Windows** | The development target. Real drags are exercised by hand in the sample; the specs' manual checks cover drags to and from Explorer, text into Notepad and browsers, and 100% and 150% scaling. |
 | **Linux** | The headless test suite runs on Linux in CI, but real drags haven't been checked on Linux. |
 | **macOS** | Never run. The Option copy modifier follows the platform convention but is untested on a Mac. |
-| **Browser** (WebAssembly) | Avalonia's browser backend has no platform drag, so drags run on its in-process drag, the same path the headless tests drive. The sample's drags have been checked by hand in a browser; file or text exchange with the page hasn't been checked yet. |
+| **Browser** (WebAssembly) | Avalonia's browser backend has no platform drag, so drags run on its in-process drag, the same path the headless tests drive, and nothing dragged in the app leaves the page. Files and text dropped onto the page arrive as platform drops, except that Avalonia 12.2 reads dropped text as an empty string. The sample's drags have been checked by hand in a browser; drops onto the page haven't been checked yet. |
 
 **Trimming and NativeAOT.** The package is marked `IsAotCompatible` and raises no trim or AOT warnings. Two internal
 lookups use reflection with a fallback: a reorder calls a collection's public `Move(int, int)` when reflection can see it,

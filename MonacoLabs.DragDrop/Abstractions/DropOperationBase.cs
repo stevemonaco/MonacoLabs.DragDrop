@@ -217,7 +217,10 @@ public abstract partial class DropOperationBase : AvaloniaObject, IDropOperation
         if (TryGetPayloads<object>(e, out var payloads))
             return CanTransfer(e) || CanExecutePayloadCommand(e, payloads, isPlatformDrop: false, GetDropEffect(e));
 
-        return TryGetPlatformItems(e, out var items) && CanExecutePayloadCommand(e, items, isPlatformDrop: true, GetDropEffect(e));
+        if (TryGetPlatformItems(e, out var items))
+            return CanExecutePayloadCommand(e, items, isPlatformDrop: true, GetDropEffect(e));
+
+        return IsPlatformDataPending(e) && PayloadCommand is not null;
     }
 
     /// <summary>
@@ -519,6 +522,17 @@ public abstract partial class DropOperationBase : AvaloniaObject, IDropOperation
         text = AcceptedFormats.Contains(PlatformFormats.Text) ? e.DataTransfer.TryGetText() : null;
         return text is not null;
     }
+
+    /// <summary>
+    /// Checks whether the drag offers platform data the target accepts that can't be read until the drop, as browsers do while a drag hovers.
+    /// Validation then accepts the hover when <see cref="PayloadCommand"/> is set and checks the data on the drop, so <see cref="CanDrop"/>
+    /// overrides that read platform data should accept a pending drag too.
+    /// </summary>
+    protected bool IsPlatformDataPending(DragEventArgs e) =>
+        e.RoutedEvent != AvaDragDrop.DropEvent
+        && !HasInProcessPayload(e)
+        && ((AcceptedFormats.Contains(PlatformFormats.Files) && e.DataTransfer.Contains(DataFormat.File) && !TryGetFiles(e, out _))
+            || (AcceptedFormats.Contains(PlatformFormats.Text) && e.DataTransfer.Contains(DataFormat.Text) && !TryGetText(e, out _)));
 
     /// <summary>
     /// Tries to get the files, or else the text, of a platform drop.

@@ -80,6 +80,7 @@ MonacoLabs.DragDrop.Abstractions.DropOperationBase.ErrorMessage.get -> string?
 MonacoLabs.DragDrop.Abstractions.DropOperationBase.HandledEventsToo.get -> bool
 MonacoLabs.DragDrop.Abstractions.DropOperationBase.HandledEventsToo.set -> void
 MonacoLabs.DragDrop.Abstractions.DropOperationBase.HasInProcessPayload(Avalonia.Input.DragEventArgs! e) -> bool
+MonacoLabs.DragDrop.Abstractions.DropOperationBase.IsPlatformDataPending(Avalonia.Input.DragEventArgs! e) -> bool
 MonacoLabs.DragDrop.Abstractions.DropOperationBase.AcceptedFormats.get -> System.Collections.Generic.IList<string!>!
 MonacoLabs.DragDrop.Abstractions.DropOperationBase.AcceptedFormats.set -> void
 MonacoLabs.DragDrop.Abstractions.DropOperationBase.IsDropValid.get -> bool

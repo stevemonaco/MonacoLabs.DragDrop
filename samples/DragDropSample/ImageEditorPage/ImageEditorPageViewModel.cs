@@ -106,8 +106,12 @@ public partial class ImageEditorPageViewModel : PageViewModel
     {
         try
         {
+            // Browser file streams only read asynchronously, and Bitmap reads synchronously
             await using var stream = await file.OpenReadAsync();
-            AddLayer(new Bitmap(stream), center);
+            using var memory = new MemoryStream();
+            await stream.CopyToAsync(memory);
+            memory.Position = 0;
+            AddLayer(new Bitmap(memory), center);
         }
         catch (Exception ex)
         {

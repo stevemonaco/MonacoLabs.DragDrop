@@ -6,6 +6,10 @@ All notable changes to the MonacoLabs.DragDrop package are recorded here. The fo
 
 ## [Unreleased]
 
+### Fixed
+
+- Files dropped onto an app in the browser were refused while hovering, because browsers hide a drag's data until the drop. A platform drag whose data can't be read yet is now accepted while hovering when the target has a `PayloadCommand`, and checked in full on the drop; `CanDrop` overrides can test for it with the new `IsPlatformDataPending`.
+
 ## [0.7.0-preview1] - 2026-12-01
 
 The first public preview, for .NET 10 and Avalonia 12.2. The API may change before 1.0; the

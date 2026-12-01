@@ -16,6 +16,9 @@ public class ImageDropOperation : ItemDropOperation
 
     protected override bool CanDrop(DragEventArgs e)
     {
+        if (IsPlatformDataPending(e))
+            return true;
+
         if (!TryGetFiles(e, out var files))
             return false;
 

@@ -38,6 +38,8 @@ depends:
   - Tests: `PlatformDropTests.FilesWinOverTextWhenTheTargetListsBoth`
 - **DD-PLATFORM-007** — When a drag lists a platform id but `ResolvePlatformText` or `ResolvePlatformFile` returns null, the drag shall carry no data for that id.
   - Tests: `PlatformDropTests.APlatformFormatWhoseResolverReturnsNullCarriesNoData`
+- **DD-PLATFORM-012** — While a platform drag hovers and offers files or text the target accepts that can't be read yet (`IsPlatformDataPending`), the drag shall be valid when `PayloadCommand` is set, without calling `CanExecute`. The drop shall read the data and validate it as DD-DROP-038 says, reporting None when it still can't be read.
+  - Tests: `PlatformDropTests.FilesThatCannotBeReadUntilTheDropAreAcceptedWhileHoveringAndPassedOnTheDrop`, `PlatformDropTests.PendingPlatformDataWithoutACommandShowsNone`, `PlatformDropTests.PlatformDataStillUnreadableOnTheDropReportsNone`
 - **DD-PLATFORM-008** — Dragging a file from Explorer onto the Desktop page's file list shall add it, and Explorer shall keep the original.
   - Tests: manual — real OLE drag from Explorer onto `samples/DragDropSample/DesktopPage`. Checked on Win32 2026-11-25.
 - **DD-PLATFORM-009** — Dragging a snippet from the Desktop page into another application's text field (Notepad, a browser) shall insert its text.
@@ -64,10 +66,12 @@ depends:
 ## Platform behavior
 
 - Format support follows Avalonia's platform backends. The sample is only checked on Win32 (DD-PLATFORM-008, 009).
+- Browser (Avalonia 12.2): the backend has no platform drag source, so a drag's platform formats never leave the page. Drops onto the page arrive through HTML drag events, whose data is hidden until the drop (DD-PLATFORM-012). The backend reads text synchronously through `DataTransferItem.getAsString`, whose callback always runs later, so dropped text arrives as an empty string.
 
 ## Decisions
 
 - **Platform data goes to `PayloadCommand`, not the transfer target.** Reason: files and text rarely have the payload's type, so they need a view-model decision (copy the file, create an item from the text). Assigning them to a typed `PayloadTarget` would fail or silently store the wrong type.
+- **Unreadable platform data is checked on the drop, not refused while hovering** (agreed 2026-12-01). Reason: browsers expose only a drag's formats until the drop, and a hover reported as None makes the browser skip the drop entirely, so no file could be dropped onto an Avalonia browser app. Pending is decided per event (not a Drop, no in-process payload, an accepted platform format present but unreadable), so platforms that expose the data while hovering keep the full check. Rejected: calling `CanExecute` with empty `Items` while pending (commands that check their items would refuse every hover).
 - **Platform formats are plain formats.** Reason: one mechanism selects both in-process and platform data, so a source opts into exporting text the same way it opts into any other format. Rejected: separate `ExportsText`/`AcceptsFiles` flags.
 
 ## Non-goals

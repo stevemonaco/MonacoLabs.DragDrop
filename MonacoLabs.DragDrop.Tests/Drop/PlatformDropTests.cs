@@ -158,6 +158,48 @@ public class PlatformDropTests
         Assert.False(withoutText.Contains(DataFormat.Text));
     }
 
+    [AvaloniaFact]
+    public async Task FilesThatCannotBeReadUntilTheDropAreAcceptedWhileHoveringAndPassedOnTheDrop()
+    {
+        DropEventArgs? args = null;
+        var operation = new ItemDropOperation { AcceptedFormats = [PlatformFormats.Files], PayloadCommand = Record(a => args = a) };
+        var (window, target) = Show(operation);
+        var file = await TestFiles.CreateAsync(window, "a.txt");
+        var data = new PendingDataTransfer(DataFormat.File, file);
+        using var drag = window.SimulateDrag(data);
+
+        Assert.Equal(DragDropEffects.Copy, drag.Enter(window.PointIn(target)));
+        Assert.Equal(DragDropEffects.Copy, drag.Over(window.PointIn(target)));
+
+        data.Release();
+        Assert.Equal(DragDropEffects.Copy, drag.Drop(window.PointIn(target)));
+        Assert.True(args?.IsPlatformDrop);
+        Assert.Equal([file], args?.Items);
+    }
+
+    [AvaloniaFact]
+    public void PendingPlatformDataWithoutACommandShowsNone()
+    {
+        var operation = new ItemDropOperation { AcceptedFormats = [PlatformFormats.Text] };
+        var (window, target) = Show(operation);
+        using var drag = window.SimulateDrag(new PendingDataTransfer(DataFormat.Text, "hello"));
+
+        Assert.Equal(DragDropEffects.None, drag.Enter(window.PointIn(target)));
+    }
+
+    [AvaloniaFact]
+    public void PlatformDataStillUnreadableOnTheDropReportsNone()
+    {
+        var ran = false;
+        var operation = new ItemDropOperation { AcceptedFormats = [PlatformFormats.Text], PayloadCommand = Record(_ => ran = true) };
+        var (window, target) = Show(operation);
+        using var drag = window.SimulateDrag(new PendingDataTransfer(DataFormat.Text, "hello"));
+
+        Assert.Equal(DragDropEffects.Copy, drag.Enter(window.PointIn(target)));
+        Assert.Equal(DragDropEffects.None, drag.Drop(window.PointIn(target)));
+        Assert.False(ran);
+    }
+
     private static (Window, Border) Show(ItemDropOperation operation)
     {
         var target = new Border { Background = Brushes.Blue, Width = 100, Height = 100 };
@@ -186,6 +228,21 @@ public class PlatformDropTests
     }
 
     private static RelayCommand Record(Action<DropEventArgs?> record) => new(a => record(a as DropEventArgs));
+
+    // Lists its format but hides the value until released, as a browser does until the drop
+    private sealed class PendingDataTransfer(DataFormat format, object value) : IDataTransfer, IDataTransferItem
+    {
+        private bool _released;
+
+        public IReadOnlyList<DataFormat> Formats => [format];
+        public IReadOnlyList<IDataTransferItem> Items => [this];
+
+        public void Release() => _released = true;
+
+        public object? TryGetRaw(DataFormat requested) => _released && requested.Equals(format) ? value : null;
+
+        public void Dispose() { }
+    }
 
     private sealed class NoTextDragOperation : ItemDragOperation
     {
